@@ -1,9 +1,9 @@
 {
-  "prompt": "Curiosità sorprendenti ma vere su scienza, natura e storia, raccontate in modo semplice e coinvolgente",
+  "prompt": "Curiosità sorprendenti ma vere sugli animali, raccontate in modo semplice e coinvolgente. Ogni video parla di un solo animale",
   "lingua": "inglese",
   "durata_secondi": 40,
   "voce": "en_US-ljspeech-high",
   "modello_gemini": "gemini-flash-latest",
-  "hashtag_fissi": ["#facts", "#didyouknow"],
+  "hashtag_fissi": ["#animals", "#animalfacts"],
   "dicitura_ia": "Made with AI"
 }

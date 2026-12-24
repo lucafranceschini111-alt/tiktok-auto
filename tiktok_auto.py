@@ -39,7 +39,7 @@ def valida(d):
     if not 3 <= len(scene) <= 15:
         raise ValueError(f"numero di scene non valido: {len(scene)}")
     return {"titolo": d["titolo"].strip(), "descrizione": d["descrizione"].strip(),
-            "hashtag": d.get("hashtag", []), "scene": scene}
+            "animale": d.get("animale", "").strip().lower(), "hashtag": d.get("hashtag", []), "scene": scene}
 
 
 def scrivi_testo():
@@ -51,18 +51,20 @@ Titolo, descrizione, hashtag e testo delle scene devono essere tutti in {CFG['li
 Scegli UN argomento specifico, diverso da questi già usati: {[s['titolo'] for s in storico[-60:]]}
 Regole: circa {parole} parole in totale, divise in 5-8 scene. La prima frase deve catturare
 l'attenzione. Solo fatti veri e verificabili: se non sei sicuro, non scriverlo. Niente emoji
-nel testo parlato e numeri scritti in lettere. Per ogni scena dai "ricerca": 2-3 parole in
-INGLESE per trovare un video di repertorio adatto."""
+nel testo parlato e numeri scritti in lettere. Il video usa vere riprese di repertorio: scegli un animale
+comune negli archivi video. "animale" è il suo nome comune in INGLESE, una o due parole (es. "octopus").
+Per ogni scena dai "ricerca": 2-3 parole in INGLESE che iniziano con quel nome e descrivono cosa
+si vede (es. "octopus swimming")."""
     stringa = {"type": "STRING"}
-    schema = {"type": "OBJECT", "required": ["titolo", "descrizione", "hashtag", "scene"], "properties": {
-        "titolo": stringa, "descrizione": stringa, "hashtag": {"type": "ARRAY", "items": stringa},
+    schema = {"type": "OBJECT", "required": ["titolo", "descrizione", "animale", "hashtag", "scene"], "properties": {
+        "titolo": stringa, "descrizione": stringa, "animale": stringa, "hashtag": {"type": "ARRAY", "items": stringa},
         "scene": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["testo", "ricerca"],
                                              "properties": {"testo": stringa, "ricerca": stringa}}}}}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{CFG['modello_gemini']}:generateContent"
     errore = None
-    for tentativo in range(5):
+    for tentativo in range(8):
         if tentativo:
-            time.sleep(15 * tentativo)
+            time.sleep(min(15 * tentativo, 60))
         try:
             r = requests.post(url, timeout=120, headers={"x-goog-api-key": chiave("GEMINI_API_KEY")}, json={
                 "contents": [{"parts": [{"text": richiesta}]}],
@@ -101,14 +103,14 @@ def crea_voce(scene):
 
 
 # ---------- 3. immagini ----------
-def cerca_clip(ricerca, durata, usati):
+def cerca_clip(ricerca, animale, durata, usati):
     """Scarica un video gratuito da Pixabay; None se non disponibile."""
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if not key:
         return None
     try:
         r = requests.get("https://pixabay.com/api/videos/", timeout=30,
-                         params={"key": key, "q": ricerca[:100], "per_page": 30, "safesearch": "true"})
+                         params={"key": key, "q": ricerca[:100], "per_page": 30, "safesearch": "true", "video_type": "film"})
         r.raise_for_status()
         scelte = []
         for v in r.json()["hits"]:
@@ -116,12 +118,14 @@ def cerca_clip(ricerca, durata, usati):
             if v["id"] in usati or not file:
                 continue
             f = max(file, key=lambda f: f["height"])
-            # prima i verticali, poi quelli abbastanza lunghi, poi i più definiti
-            scelte.append((f["width"] > f["height"], v.get("duration", 0) < durata, -min(f["height"], H), v["id"], f["url"]))
+            # prima quelli che mostrano l'animale, poi i verticali, i più lunghi e i più definiti
+            fuori_tema = bool(animale) and animale not in v.get("tags", "").lower()
+            scelte.append((fuori_tema, f["width"] > f["height"], v.get("duration", 0) < durata, -min(f["height"], H), v["id"], f["url"]))
         if not scelte:
             print(f"Nessun video trovato per '{ricerca}'")
             return None
-        *_, ident, link = min(scelte)
+        fuori_tema, *_, ident, link = min(scelte)
+        print(f"Clip per '{ricerca}': {ident}{' (animale non confermato)' if fuori_tema else ''}")
         dest = OUT / f"clip{ident}.mp4"
         with requests.get(link, timeout=120, stream=True) as d:
             d.raise_for_status()
@@ -141,12 +145,14 @@ COLORI = [("0x1b1464", "0x9b2d86"), ("0x0b3d5c", "0x14967f"), ("0x5c1a1b", "0xd9
           ("0x14213d", "0x4361ee"), ("0x2d1b4e", "0xc2416b")]
 
 
-def crea_scena(i, s, usati):
+def crea_scena(i, s, animale, usati):
     dest = OUT / f"scena{i}.mp4"
-    clip = cerca_clip(s.get("ricerca", ""), s["durata"], usati)
+    clip = cerca_clip(s.get("ricerca", ""), animale, s["durata"], usati)
+    if not clip and animale:
+        clip = cerca_clip(animale, animale, s["durata"], usati)
     if clip:
         ingresso = ["-stream_loop", "-1", "-i", clip]
-        filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=brightness=-0.08"
+        filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=saturation=1.15"
     else:  # senza Pixabay: sfondo sfumato animato
         a, b = COLORI[i % len(COLORI)]
         ingresso = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={a}:c1={b}:speed=0.02:r={FPS}:seed={i + 1}"]
@@ -187,7 +193,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
-Style: Testo,DejaVu Sans,84,&H00FFFFFF,&H00000000,&H80000000,-1,1,7,3,5,110,150,0
+Style: Testo,Pixelify Sans,104,&H0000EEFF,&H00000000,&H00000000,-1,1,5,6,8,100,100,360
 
 [Events]
 Format: Layer, Start, End, Style, Text"""]
@@ -198,7 +204,7 @@ Format: Layer, Start, End, Style, Text"""]
         t = inizio
         for b in blocchi:
             fine = t + s["parlato"] * (len(b) + 3) / totale
-            testo = re.sub(r"[{}\\]", "", b)
+            testo = re.sub(r"[{}\\]", "", b).lower()
             righe.append(f"Dialogue: 0,{tempo(t)},{tempo(fine)},Testo,{{\\fscx85\\fscy85\\t(0,90,\\fscx100\\fscy100)}}{testo}")
             t = fine
         inizio += s["durata"]
@@ -215,10 +221,10 @@ def crea():
     print("Argomento:", post["titolo"])
     crea_voce(scene)
     usati = set()
-    file = [crea_scena(i, s, usati) for i, s in enumerate(scene)]
+    file = [crea_scena(i, s, post["animale"], usati) for i, s in enumerate(scene)]
     (OUT / "lista.txt").write_text("".join(f"file '{f.name}'\n" for f in file))
     crea_sottotitoli(scene)
-    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-vf", "ass=sub.ass",
+    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-vf", "ass=sub.ass:fontsdir=../font",
             "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "44100", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "video.mp4"], cwd=OUT)
     tag = []
