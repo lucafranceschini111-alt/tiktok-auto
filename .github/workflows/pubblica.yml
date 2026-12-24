@@ -35,6 +35,10 @@ jobs:
             output/video.mp4
             output/post.json
           retention-days: 7
+      - name: Controlla Buffer (non pubblica)
+        if: github.event_name == 'workflow_dispatch' && !inputs.pubblica
+        continue-on-error: true
+        run: python tiktok_auto.py verifica
       - name: Pubblica
         if: github.event_name == 'schedule' || inputs.pubblica
         run: python tiktok_auto.py pubblica
