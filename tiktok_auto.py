@@ -268,7 +268,8 @@ def pubblica():
     ris = buffer("""mutation($i: CreatePostInput!) { createPost(input: $i) {
         __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }""",
                  {"i": {"channelId": canale["id"], "text": post["didascalia"], "schedulingType": "automatic",
-                        "mode": "shareNow", "aiAssisted": True, "assets": [{"video": {"url": url}}]}})["createPost"]
+                        "mode": "shareNow", "aiAssisted": True,
+                        "metadata": {"tiktok": {"isAiGenerated": True}}, "assets": [{"video": {"url": url}}]}})["createPost"]
     if ris["__typename"] != "PostActionSuccess":
         sys.exit(f"Buffer ha rifiutato il post: {ris.get('message', ris)}")
     storico = json.loads(STORICO.read_text(encoding="utf-8"))

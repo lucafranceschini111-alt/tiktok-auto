@@ -31,7 +31,7 @@ e non pubblica nulla.
 ## Da sapere
 
 - I testi sono scritti da un'IA e possono contenere errori: controlla ogni tanto cosa esce.
-- La didascalia dichiara che il video è fatto con l'IA. Verifica sul primo post se compare anche
-  l'etichetta ufficiale di TikTok per i contenuti IA; se manca, attivala dall'app.
+- Il programma chiede a Buffer di attivare l'etichetta IA di TikTok e lo scrive anche nella didascalia.
+  Controlla sul primo post che l'etichetta compaia davvero.
 - GitHub può avviare con ritardo i lavori pianificati e li sospende dopo 60 giorni senza attività nel repository.
 - I piani gratuiti hanno limiti che possono cambiare: un video al giorno è un uso leggero.
