@@ -1,7 +1,7 @@
 # TikTok automatico
 
 Ogni giorno: scrive un testo dal tuo prompt (Gemini), lo legge con una voce inglese (Piper),
-monta clip di repertorio (Pexels) con i sottotitoli e pubblica su TikTok (Buffer).
+monta clip di repertorio (Pixabay) con i sottotitoli e pubblica su TikTok (Buffer).
 Gira su GitHub Actions, quindi il tuo computer può restare spento.
 
 ## Configurazione (una volta sola)
@@ -10,7 +10,8 @@ Gira su GitHub Actions, quindi il tuo computer può restare spento.
    Buffer deve poter scaricare il video. Prompt e video saranno quindi visibili; le chiavi no.
 2. **Chiavi gratuite**:
    - `GEMINI_API_KEY`: aistudio.google.com, "Get API key"
-   - `PEXELS_API_KEY`: pexels.com/api (senza questa lo sfondo è una sfumatura colorata)
+   - `PIXABAY_API_KEY`: registrati su pixabay.com e apri pixabay.com/api/docs, la chiave compare nella pagina
+     (senza, lo sfondo è una sfumatura colorata)
    - `BUFFER_API_KEY`: crea un account su buffer.com, collega il profilo TikTok, poi genera la chiave
      nelle impostazioni API
 3. Nel repository: Settings > Secrets and variables > Actions > New repository secret, una per chiave.

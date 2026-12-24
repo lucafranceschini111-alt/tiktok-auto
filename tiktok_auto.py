@@ -102,31 +102,38 @@ def crea_voce(scene):
 
 # ---------- 3. immagini ----------
 def cerca_clip(ricerca, durata, usati):
-    """Scarica un video verticale gratuito da Pexels; None se non disponibile."""
-    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    """Scarica un video gratuito da Pixabay; None se non disponibile."""
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if not key:
         return None
     try:
-        r = requests.get("https://api.pexels.com/videos/search", timeout=30, headers={"Authorization": key},
-                         params={"query": ricerca, "orientation": "portrait", "per_page": 15})
+        r = requests.get("https://pixabay.com/api/videos/", timeout=30,
+                         params={"key": key, "q": ricerca[:100], "per_page": 30, "safesearch": "true"})
         r.raise_for_status()
-        video = [v for v in r.json()["videos"] if v["id"] not in usati]
-        video.sort(key=lambda v: v["duration"] < durata)  # prima quelli abbastanza lunghi
-        for v in video:
-            file = [f for f in v["video_files"] if f.get("width") and 700 <= f["width"] <= 1440]
-            if not file:
+        scelte = []
+        for v in r.json()["hits"]:
+            file = [f for f in v["videos"].values() if f.get("url") and 0 < f.get("height", 0) <= 2160]
+            if v["id"] in usati or not file:
                 continue
-            f = min(file, key=lambda f: abs(f["width"] - W))
-            dest = OUT / f"clip{v['id']}.mp4"
-            with requests.get(f["link"], timeout=120, stream=True) as d:
-                d.raise_for_status()
-                with open(dest, "wb") as fh:
-                    for pezzo in d.iter_content(1 << 20):
-                        fh.write(pezzo)
-            usati.add(v["id"])
-            return dest
+            f = max(file, key=lambda f: f["height"])
+            # prima i verticali, poi quelli abbastanza lunghi, poi i più definiti
+            scelte.append((f["width"] > f["height"], v.get("duration", 0) < durata, -min(f["height"], H), v["id"], f["url"]))
+        if not scelte:
+            print(f"Nessun video trovato per '{ricerca}'")
+            return None
+        *_, ident, link = min(scelte)
+        dest = OUT / f"clip{ident}.mp4"
+        with requests.get(link, timeout=120, stream=True) as d:
+            d.raise_for_status()
+            with open(dest, "wb") as fh:
+                for pezzo in d.iter_content(1 << 20):
+                    fh.write(pezzo)
+        usati.add(ident)
+        return dest
     except (requests.RequestException, KeyError, ValueError) as e:
-        print(f"Pexels non disponibile per '{ricerca}': {e}")
+        # niente dettagli dell'errore: l'indirizzo contiene la chiave
+        stato = getattr(getattr(e, "response", None), "status_code", "")
+        print(f"Pixabay non disponibile per '{ricerca}': {type(e).__name__} {stato}")
     return None
 
 
@@ -140,7 +147,7 @@ def crea_scena(i, s, usati):
     if clip:
         ingresso = ["-stream_loop", "-1", "-i", clip]
         filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=brightness=-0.08"
-    else:  # senza Pexels: sfondo sfumato animato
+    else:  # senza Pixabay: sfondo sfumato animato
         a, b = COLORI[i % len(COLORI)]
         ingresso = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={a}:c1={b}:speed=0.02:r={FPS}:seed={i + 1}"]
         filtro = "null"
