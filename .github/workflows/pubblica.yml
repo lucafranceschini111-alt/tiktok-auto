@@ -8,8 +8,13 @@ on:
         description: "Pubblica su TikTok (se spento, crea solo il video da scaricare)"
         type: boolean
         default: false
+      prova:
+        description: "Numero di una prova già fatta: pubblica quel video invece di crearne uno nuovo"
+        type: string
+        default: ""
 permissions:
   contents: write
+  actions: read
 concurrency: video-tiktok
 jobs:
   video:
@@ -28,7 +33,14 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install -r requirements.txt
-      - run: python tiktok_auto.py crea
+      - name: Crea il video
+        if: ${{ !inputs.prova }}
+        run: python tiktok_auto.py crea
+      - name: Riprende il video della prova
+        if: ${{ inputs.prova }}
+        env:
+          PROVA: ${{ inputs.prova }}
+        run: gh run download "$PROVA" -n video -D output && ls -l output && cat output/post.json
       - uses: actions/upload-artifact@v4
         with:
           name: video
