@@ -1,0 +1,7 @@
+output/
+voci/
+__pycache__/
+venv/
+.env
+video-di-prova.mp4
+tiktok-auto.zip

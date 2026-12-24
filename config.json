@@ -1,0 +1,9 @@
+{
+  "prompt": "Curiosità sorprendenti ma vere su scienza, natura e storia, raccontate in modo semplice e coinvolgente",
+  "lingua": "inglese",
+  "durata_secondi": 40,
+  "voce": "en_US-ljspeech-high",
+  "modello_gemini": "gemini-flash-latest",
+  "hashtag_fissi": ["#facts", "#didyouknow"],
+  "dicitura_ia": "Made with AI"
+}

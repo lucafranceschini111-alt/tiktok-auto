@@ -1,0 +1,48 @@
+name: Video TikTok
+on:
+  schedule:
+    - cron: "17 16 * * *" # ogni giorno alle 16:17 UTC (17:17 in Italia d'inverno, 18:17 d'estate)
+  workflow_dispatch:
+    inputs:
+      pubblica:
+        description: "Pubblica su TikTok (se spento, crea solo il video da scaricare)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: video-tiktok
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - run: python tiktok_auto.py crea
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: |
+            output/video.mp4
+            output/post.json
+          retention-days: 7
+      - name: Pubblica
+        if: github.event_name == 'schedule' || inputs.pubblica
+        run: python tiktok_auto.py pubblica
+      - name: Salva lo storico
+        if: github.event_name == 'schedule' || inputs.pubblica
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add storico.json
+          git commit -m "Aggiorna storico"
+          git push

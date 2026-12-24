@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Crea un video verticale da un prompt e lo pubblica su TikTok tramite Buffer.
+
+  python tiktok_auto.py crea      genera output/video.mp4 e output/post.json
+  python tiktok_auto.py pubblica  mette online il video e lo invia a Buffer
+  python tiktok_auto.py verifica  controlla chiave Buffer e canale TikTok
+"""
+import json, os, re, subprocess, sys, time, wave
+from pathlib import Path
+
+import requests
+
+BASE = Path(__file__).resolve().parent
+OUT = BASE / "output"
+VOCI = BASE / "voci"
+STORICO = BASE / "storico.json"
+CFG = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
+W, H, FPS = 1080, 1920, 30
+PAUSA = 0.25  # secondi di silenzio dopo ogni scena
+
+
+def chiave(nome):
+    v = os.environ.get(nome, "").strip()
+    if not v:
+        sys.exit(f"Manca la chiave {nome}: vedi README.md")
+    return v
+
+
+def esegui(cmd, **kw):
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
+    if r.returncode:
+        sys.exit(f"Errore in {cmd[0]}:\n{r.stderr[-2000:]}")
+    return r.stdout
+
+
+# ---------- 1. testo ----------
+def valida(d):
+    scene = [s for s in d["scene"] if s["testo"].strip()]
+    if not 3 <= len(scene) <= 15:
+        raise ValueError(f"numero di scene non valido: {len(scene)}")
+    return {"titolo": d["titolo"].strip(), "descrizione": d["descrizione"].strip(),
+            "hashtag": d.get("hashtag", []), "scene": scene}
+
+
+def scrivi_testo():
+    storico = json.loads(STORICO.read_text(encoding="utf-8"))
+    parole = int(CFG["durata_secondi"] * 2.4)
+    richiesta = f"""Scrivi il testo di un video TikTok in {CFG['lingua']}.
+Tema del canale: {CFG['prompt']}
+Titolo, descrizione, hashtag e testo delle scene devono essere tutti in {CFG['lingua']}.
+Scegli UN argomento specifico, diverso da questi già usati: {[s['titolo'] for s in storico[-60:]]}
+Regole: circa {parole} parole in totale, divise in 5-8 scene. La prima frase deve catturare
+l'attenzione. Solo fatti veri e verificabili: se non sei sicuro, non scriverlo. Niente emoji
+nel testo parlato e numeri scritti in lettere. Per ogni scena dai "ricerca": 2-3 parole in
+INGLESE per trovare un video di repertorio adatto."""
+    stringa = {"type": "STRING"}
+    schema = {"type": "OBJECT", "required": ["titolo", "descrizione", "hashtag", "scene"], "properties": {
+        "titolo": stringa, "descrizione": stringa, "hashtag": {"type": "ARRAY", "items": stringa},
+        "scene": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["testo", "ricerca"],
+                                             "properties": {"testo": stringa, "ricerca": stringa}}}}}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{CFG['modello_gemini']}:generateContent"
+    errore = None
+    for tentativo in range(5):
+        if tentativo:
+            time.sleep(15 * tentativo)
+        try:
+            r = requests.post(url, timeout=120, headers={"x-goog-api-key": chiave("GEMINI_API_KEY")}, json={
+                "contents": [{"parts": [{"text": richiesta}]}],
+                "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}})
+            if r.status_code in (400, 401, 403, 404):
+                sys.exit(f"Gemini ha rifiutato la richiesta ({r.status_code}): {r.text[:500]}")
+            r.raise_for_status()
+            parti = r.json()["candidates"][0]["content"]["parts"]
+            return valida(json.loads("".join(p.get("text", "") for p in parti if not p.get("thought"))))
+        except (requests.RequestException, KeyError, IndexError, ValueError) as e:
+            errore = e
+            print(f"Gemini, tentativo {tentativo + 1} fallito: {e}")
+    sys.exit(f"Impossibile generare il testo: {errore}")
+
+
+# ---------- 2. voce ----------
+def durata_wav(p):
+    with wave.open(str(p)) as w:
+        return w.getnframes() / w.getframerate()
+
+
+def crea_voce(scene):
+    modello = VOCI / f"{CFG['voce']}.onnx"
+    if not modello.exists():
+        VOCI.mkdir(exist_ok=True)
+        esegui([sys.executable, "-m", "piper_tts.download_voices", "--download-dir", VOCI, CFG["voce"]])
+    from piper_tts import PiperVoice
+    voce = PiperVoice.load(str(modello))
+    for i, s in enumerate(scene):
+        s["wav"] = OUT / f"voce{i}.wav"
+        with wave.open(str(s["wav"]), "wb") as w:
+            voce.synthesize_wav(s["testo"], w)
+        s["parlato"] = durata_wav(s["wav"])
+        # durata arrotondata al fotogramma, così audio e video restano allineati
+        s["durata"] = round((s["parlato"] + PAUSA) * FPS) / FPS
+
+
+# ---------- 3. immagini ----------
+def cerca_clip(ricerca, durata, usati):
+    """Scarica un video verticale gratuito da Pexels; None se non disponibile."""
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        r = requests.get("https://api.pexels.com/videos/search", timeout=30, headers={"Authorization": key},
+                         params={"query": ricerca, "orientation": "portrait", "per_page": 15})
+        r.raise_for_status()
+        video = [v for v in r.json()["videos"] if v["id"] not in usati]
+        video.sort(key=lambda v: v["duration"] < durata)  # prima quelli abbastanza lunghi
+        for v in video:
+            file = [f for f in v["video_files"] if f.get("width") and 700 <= f["width"] <= 1440]
+            if not file:
+                continue
+            f = min(file, key=lambda f: abs(f["width"] - W))
+            dest = OUT / f"clip{v['id']}.mp4"
+            with requests.get(f["link"], timeout=120, stream=True) as d:
+                d.raise_for_status()
+                with open(dest, "wb") as fh:
+                    for pezzo in d.iter_content(1 << 20):
+                        fh.write(pezzo)
+            usati.add(v["id"])
+            return dest
+    except (requests.RequestException, KeyError, ValueError) as e:
+        print(f"Pexels non disponibile per '{ricerca}': {e}")
+    return None
+
+
+COLORI = [("0x1b1464", "0x9b2d86"), ("0x0b3d5c", "0x14967f"), ("0x5c1a1b", "0xd9722e"),
+          ("0x14213d", "0x4361ee"), ("0x2d1b4e", "0xc2416b")]
+
+
+def crea_scena(i, s, usati):
+    dest = OUT / f"scena{i}.mp4"
+    clip = cerca_clip(s.get("ricerca", ""), s["durata"], usati)
+    if clip:
+        ingresso = ["-stream_loop", "-1", "-i", clip]
+        filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=brightness=-0.08"
+    else:  # senza Pexels: sfondo sfumato animato
+        a, b = COLORI[i % len(COLORI)]
+        ingresso = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={a}:c1={b}:speed=0.02:r={FPS}:seed={i + 1}"]
+        filtro = "null"
+    esegui(["ffmpeg", "-y", *ingresso, "-i", s["wav"], "-t", f"{s['durata']:.4f}",
+            "-map", "0:v:0", "-map", "1:a:0", "-vf", f"{filtro},fps={FPS},setsar=1,format=yuv420p",
+            "-af", "aresample=44100,apad", "-ac", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-c:a", "pcm_s16le", dest.with_suffix(".mov")])
+    return dest.with_suffix(".mov")
+
+
+# ---------- 4. sottotitoli ----------
+def tempo(t):
+    c = round(t * 100)
+    return f"{c // 360000}:{c // 6000 % 60:02d}:{c // 100 % 60:02d}.{c % 100:02d}"
+
+
+def gruppi(testo, massimo=22):
+    blocco = []
+    for p in testo.split():
+        if blocco and len(" ".join(blocco + [p])) > massimo:
+            yield " ".join(blocco)
+            blocco = []
+        blocco.append(p)
+        if re.search(r"[.!?,;:]$", p):
+            yield " ".join(blocco)
+            blocco = []
+    if blocco:
+        yield " ".join(blocco)
+
+
+def crea_sottotitoli(scene):
+    righe = [f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: Testo,DejaVu Sans,84,&H00FFFFFF,&H00000000,&H80000000,-1,1,7,3,5,110,150,0
+
+[Events]
+Format: Layer, Start, End, Style, Text"""]
+    inizio = 0.0
+    for s in scene:
+        blocchi = list(gruppi(s["testo"]))
+        totale = sum(len(b) + 3 for b in blocchi)
+        t = inizio
+        for b in blocchi:
+            fine = t + s["parlato"] * (len(b) + 3) / totale
+            testo = re.sub(r"[{}\\]", "", b)
+            righe.append(f"Dialogue: 0,{tempo(t)},{tempo(fine)},Testo,{{\\fscx85\\fscy85\\t(0,90,\\fscx100\\fscy100)}}{testo}")
+            t = fine
+        inizio += s["durata"]
+    (OUT / "sub.ass").write_text("\n".join(righe) + "\n", encoding="utf-8")
+
+
+def crea():
+    OUT.mkdir(exist_ok=True)
+    for f in OUT.iterdir():
+        f.unlink()
+    testo = os.environ.get("TESTO_PROVA")  # per provare senza Gemini: percorso di un JSON già pronto
+    post = valida(json.loads(Path(testo).read_text(encoding="utf-8"))) if testo else scrivi_testo()
+    scene = post["scene"]
+    print("Argomento:", post["titolo"])
+    crea_voce(scene)
+    usati = set()
+    file = [crea_scena(i, s, usati) for i, s in enumerate(scene)]
+    (OUT / "lista.txt").write_text("".join(f"file '{f.name}'\n" for f in file))
+    crea_sottotitoli(scene)
+    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-vf", "ass=sub.ass",
+            "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "44100", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "video.mp4"], cwd=OUT)
+    tag = []
+    for h in CFG["hashtag_fissi"] + post["hashtag"][:5]:
+        h = "#" + re.sub(r"\W", "", h)
+        if len(h) > 1 and h.lower() not in [x.lower() for x in tag]:
+            tag.append(h)
+    didascalia = f"{post['descrizione']}\n\n{CFG['dicitura_ia']}\n{' '.join(tag)}"
+    (OUT / "post.json").write_text(json.dumps({"titolo": post["titolo"], "didascalia": didascalia},
+                                              ensure_ascii=False, indent=2), encoding="utf-8")
+    print("Video pronto:", OUT / "video.mp4", f"({sum(s['durata'] for s in scene):.0f} s)")
+
+
+# ---------- 5. pubblicazione ----------
+def buffer(query, variabili=None):
+    r = requests.post("https://api.buffer.com", timeout=60, json={"query": query, "variables": variabili or {}},
+                      headers={"Authorization": f"Bearer {chiave('BUFFER_API_KEY')}"})
+    try:
+        d = r.json()
+    except ValueError:
+        sys.exit(f"Risposta inattesa da Buffer ({r.status_code}): {r.text[:500]}")
+    if r.status_code >= 400 or d.get("errors"):
+        sys.exit(f"Errore Buffer ({r.status_code}): {json.dumps(d, ensure_ascii=False)[:1000]}")
+    return d["data"]
+
+
+def canale_tiktok():
+    for org in buffer("query { account { organizations { id } } }")["account"]["organizations"]:
+        canali = buffer("query($i: ChannelsInput!) { channels(input: $i) { id name service } }",
+                        {"i": {"organizationId": org["id"]}})["channels"]
+        for c in canali:
+            if c["service"].lower() == "tiktok":
+                return c
+    sys.exit("Nessun profilo TikTok collegato a Buffer.")
+
+
+def pubblica():
+    post = json.loads((OUT / "post.json").read_text(encoding="utf-8"))
+    canale = canale_tiktok()
+    # Buffer scarica il video da un indirizzo pubblico: usiamo una release del repository
+    repo = chiave("GITHUB_REPOSITORY")
+    tag = time.strftime("video-%Y%m%d-%H%M%S")
+    esegui(["gh", "release", "create", tag, OUT / "video.mp4", "--repo", repo, "--title", post["titolo"], "--notes", ""])
+    url = f"https://github.com/{repo}/releases/download/{tag}/video.mp4"
+    if requests.head(url, allow_redirects=True, timeout=60).status_code != 200:
+        sys.exit("Il video non è raggiungibile pubblicamente: il repository deve essere pubblico.")
+    ris = buffer("""mutation($i: CreatePostInput!) { createPost(input: $i) {
+        __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }""",
+                 {"i": {"channelId": canale["id"], "text": post["didascalia"], "schedulingType": "automatic",
+                        "mode": "shareNow", "aiAssisted": True, "assets": [{"video": {"url": url}}]}})["createPost"]
+    if ris["__typename"] != "PostActionSuccess":
+        sys.exit(f"Buffer ha rifiutato il post: {ris.get('message', ris)}")
+    storico = json.loads(STORICO.read_text(encoding="utf-8"))
+    storico.append({"data": time.strftime("%Y-%m-%d %H:%M"), "titolo": post["titolo"], "video": url})
+    STORICO.write_text(json.dumps(storico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Inviato a Buffer per @{canale['name']}: {post['titolo']}")
+
+
+def verifica():
+    print("Tutto a posto. Profilo TikTok collegato:", canale_tiktok()["name"])
+
+
+if __name__ == "__main__":
+    comandi = {"crea": crea, "pubblica": pubblica, "verifica": verifica}
+    if len(sys.argv) != 2 or sys.argv[1] not in comandi:
+        sys.exit(__doc__)
+    comandi[sys.argv[1]]()
