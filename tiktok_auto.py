@@ -60,23 +60,25 @@ si vede (es. "octopus swimming")."""
         "titolo": stringa, "descrizione": stringa, "animale": stringa, "hashtag": {"type": "ARRAY", "items": stringa},
         "scene": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["testo", "ricerca"],
                                              "properties": {"testo": stringa, "ricerca": stringa}}}}}
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{CFG['modello_gemini']}:generateContent"
+    modelli = [CFG["modello_gemini"], "gemini-flash-lite-latest"]  # il secondo se il primo è sovraccarico
     errore = None
     for tentativo in range(8):
         if tentativo:
-            time.sleep(min(15 * tentativo, 60))
+            time.sleep(min(5 * tentativo, 30))
+        modello = modelli[tentativo % 2]
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modello}:generateContent"
         try:
-            r = requests.post(url, timeout=120, headers={"x-goog-api-key": chiave("GEMINI_API_KEY")}, json={
+            r = requests.post(url, timeout=60, headers={"x-goog-api-key": chiave("GEMINI_API_KEY")}, json={
                 "contents": [{"parts": [{"text": richiesta}]}],
                 "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}})
-            if r.status_code in (400, 401, 403, 404):
+            if r.status_code in (400, 401, 403, 404) and modello == modelli[0]:
                 sys.exit(f"Gemini ha rifiutato la richiesta ({r.status_code}): {r.text[:500]}")
             r.raise_for_status()
             parti = r.json()["candidates"][0]["content"]["parts"]
             return valida(json.loads("".join(p.get("text", "") for p in parti if not p.get("thought"))))
         except (requests.RequestException, KeyError, IndexError, ValueError) as e:
             errore = e
-            print(f"Gemini, tentativo {tentativo + 1} fallito: {e}")
+            print(f"Gemini, tentativo {tentativo + 1} ({modello}) fallito: {type(e).__name__} {str(e)[:60]}")
     sys.exit(f"Impossibile generare il testo: {errore}")
 
 
@@ -117,7 +119,9 @@ def cerca_clip(ricerca, animale, durata, usati):
             file = [f for f in v["videos"].values() if f.get("url") and 0 < f.get("height", 0) <= 2160]
             if v["id"] in usati or not file:
                 continue
-            f = max(file, key=lambda f: f["height"])
+            # la versione più leggera che riempie lo schermo in altezza; se manca, la più grande
+            grandi = [f for f in file if f["height"] >= 1080]
+            f = min(grandi, key=lambda f: f["height"]) if grandi else max(file, key=lambda f: f["height"])
             # prima quelli che mostrano l'animale, poi i verticali, i più lunghi e i più definiti
             fuori_tema = bool(animale) and animale not in v.get("tags", "").lower()
             scelte.append((fuori_tema, f["width"] > f["height"], v.get("duration", 0) < durata, -min(f["height"], H), v["id"], f["url"]))
