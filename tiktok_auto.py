@@ -5,7 +5,7 @@
   python tiktok_auto.py pubblica  mette online il video e lo invia a Buffer
   python tiktok_auto.py verifica  controlla chiave Buffer e canale TikTok
 """
-import json, os, re, subprocess, sys, time, wave
+import array, json, os, re, subprocess, sys, time, wave
 from pathlib import Path
 
 import requests
@@ -39,7 +39,8 @@ def valida(d):
     if not 3 <= len(scene) <= 15:
         raise ValueError(f"numero di scene non valido: {len(scene)}")
     return {"titolo": d["titolo"].strip(), "descrizione": d["descrizione"].strip(),
-            "animale": d.get("animale", "").strip().lower(), "hashtag": d.get("hashtag", []), "scene": scene}
+            "animale": d.get("animale", "").strip().lower(),
+            "da_evitare": [x.strip().lower() for x in d.get("da_evitare", []) if x.strip()], "hashtag": d.get("hashtag", []), "scene": scene}
 
 
 def scrivi_testo():
@@ -53,11 +54,12 @@ Regole: circa {parole} parole in totale, divise in 5-8 scene. La prima frase dev
 l'attenzione. Solo fatti veri e verificabili: se non sei sicuro, non scriverlo. Niente emoji
 nel testo parlato e numeri scritti in lettere. Il video usa vere riprese di repertorio: scegli un animale
 comune negli archivi video. "animale" è il suo nome comune in INGLESE, una o due parole (es. "octopus").
+"da_evitare": da 3 a 8 nomi in INGLESE di animali simili che non devono comparire (es. per "cat": lion, tiger, dog).
 Per ogni scena dai "ricerca": 2-3 parole in INGLESE che iniziano con quel nome e descrivono cosa
 si vede (es. "octopus swimming")."""
     stringa = {"type": "STRING"}
-    schema = {"type": "OBJECT", "required": ["titolo", "descrizione", "animale", "hashtag", "scene"], "properties": {
-        "titolo": stringa, "descrizione": stringa, "animale": stringa, "hashtag": {"type": "ARRAY", "items": stringa},
+    schema = {"type": "OBJECT", "required": ["titolo", "descrizione", "animale", "da_evitare", "hashtag", "scene"], "properties": {
+        "titolo": stringa, "descrizione": stringa, "animale": stringa, "da_evitare": {"type": "ARRAY", "items": stringa}, "hashtag": {"type": "ARRAY", "items": stringa},
         "scene": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["testo", "ricerca"],
                                              "properties": {"testo": stringa, "ricerca": stringa}}}}}
     modelli = [CFG["modello_gemini"], "gemini-flash-lite-latest"]  # il secondo se il primo è sovraccarico
@@ -97,15 +99,36 @@ def crea_voce(scene):
     voce = PiperVoice.load(str(modello))
     for i, s in enumerate(scene):
         s["wav"] = OUT / f"voce{i}.wav"
+        s["frasi"] = []  # (testo, inizio, fine) di ogni frase, misurati sull'audio
+        suoni, t = array.array("h"), 0.0
+        for frase in re.split(r"(?<=[.!?])\s+", s["testo"].strip()):
+            pezzi = list(voce.synthesize(frase))
+            if not pezzi:
+                continue
+            hz = pezzi[0].sample_rate
+            audio = array.array("h", b"".join(p.audio_int16_bytes for p in pezzi))
+            forti = [k for k in range(0, len(audio), 50) if abs(audio[k]) > 500] or [0, len(audio)]
+            s["frasi"].append((frase, t + forti[0] / hz, t + forti[-1] / hz))
+            suoni.extend(audio)
+            suoni.extend([0] * int(hz * 0.12))
+            t = len(suoni) / hz
         with wave.open(str(s["wav"]), "wb") as w:
-            voce.synthesize_wav(s["testo"], w)
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(hz)
+            w.writeframes(suoni.tobytes())
         s["parlato"] = durata_wav(s["wav"])
         # durata arrotondata al fotogramma, così audio e video restano allineati
         s["durata"] = round((s["parlato"] + PAUSA) * FPS) / FPS
 
 
 # ---------- 3. immagini ----------
-def cerca_clip(ricerca, animale, durata, usati):
+def contiene(etichette, nome):
+    """Vero se una delle etichette è proprio quel nome, al singolare o al plurale."""
+    return bool({nome, nome + "s", nome + "es"} & etichette)
+
+
+def cerca_clip(ricerca, animale, da_evitare, durata, usati):
     """Scarica un video gratuito da Pixabay; None se non disponibile."""
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if not key:
@@ -123,10 +146,15 @@ def cerca_clip(ricerca, animale, durata, usati):
             grandi = [f for f in file if f["height"] >= 1080]
             f = min(grandi, key=lambda f: f["height"]) if grandi else max(file, key=lambda f: f["height"])
             # prima quelli che mostrano l'animale, poi i verticali, i più lunghi e i più definiti
-            fuori_tema = bool(animale) and animale not in v.get("tags", "").lower()
+            etichette = {e.strip() for e in v.get("tags", "").lower().split(",")}
+            fuori_tema = bool(animale) and (not contiene(etichette, animale) or
+                                            any(contiene(etichette, x) for x in da_evitare))
             scelte.append((fuori_tema, f["width"] > f["height"], v.get("duration", 0) < durata, -min(f["height"], H), v["id"], f["url"]))
         if not scelte:
             print(f"Nessun video trovato per '{ricerca}'")
+            return None
+        if min(scelte)[0] and ricerca != animale:
+            print(f"Nessuna clip sicura per '{ricerca}', cerco '{animale}'")
             return None
         fuori_tema, *_, ident, link = min(scelte)
         print(f"Clip per '{ricerca}': {ident}{' (animale non confermato)' if fuori_tema else ''}")
@@ -149,11 +177,11 @@ COLORI = [("0x1b1464", "0x9b2d86"), ("0x0b3d5c", "0x14967f"), ("0x5c1a1b", "0xd9
           ("0x14213d", "0x4361ee"), ("0x2d1b4e", "0xc2416b")]
 
 
-def crea_scena(i, s, animale, usati):
+def crea_scena(i, s, animale, da_evitare, usati):
     dest = OUT / f"scena{i}.mp4"
-    clip = cerca_clip(s.get("ricerca", ""), animale, s["durata"], usati)
+    clip = cerca_clip(s.get("ricerca", ""), animale, da_evitare, s["durata"], usati)
     if not clip and animale:
-        clip = cerca_clip(animale, animale, s["durata"], usati)
+        clip = cerca_clip(animale, animale, da_evitare, s["durata"], usati)
     if clip:
         ingresso = ["-stream_loop", "-1", "-i", clip]
         filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=saturation=1.15"
@@ -174,18 +202,22 @@ def tempo(t):
     return f"{c // 360000}:{c // 6000 % 60:02d}:{c // 100 % 60:02d}.{c % 100:02d}"
 
 
-def gruppi(testo, massimo=22):
+def gruppi(parole, massimo=16):
+    """Divide le parole in blocchi brevi, senza superare la punteggiatura."""
     blocco = []
-    for p in testo.split():
-        if blocco and len(" ".join(blocco + [p])) > massimo:
-            yield " ".join(blocco)
+    for p in parole:
+        if blocco and len(" ".join(x[0] for x in blocco + [p])) > massimo:
+            yield blocco
             blocco = []
         blocco.append(p)
-        if re.search(r"[.!?,;:]$", p):
-            yield " ".join(blocco)
+        if re.search(r"[.!?,;:]$", p[0]):
+            yield blocco
             blocco = []
     if blocco:
-        yield " ".join(blocco)
+        yield blocco
+
+
+GIALLO, ACCESO = "&H00E6FF&", "&HFFFFFF&"  # colori in formato BGR
 
 
 def crea_sottotitoli(scene):
@@ -197,20 +229,30 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
-Style: Testo,Pixelify Sans,104,&H0000EEFF,&H00000000,&H00000000,-1,1,5,6,8,100,100,360
+Style: Testo,Pixelify Sans,138,&H0000E6FF,&H00000000,&H00000000,-1,1,8,9,5,90,90,0
 
 [Events]
 Format: Layer, Start, End, Style, Text"""]
     inizio = 0.0
     for s in scene:
-        blocchi = list(gruppi(s["testo"]))
-        totale = sum(len(b) + 3 for b in blocchi)
-        t = inizio
-        for b in blocchi:
-            fine = t + s["parlato"] * (len(b) + 3) / totale
-            testo = re.sub(r"[{}\\]", "", b).lower()
-            righe.append(f"Dialogue: 0,{tempo(t)},{tempo(fine)},Testo,{{\\fscx85\\fscy85\\t(0,90,\\fscx100\\fscy100)}}{testo}")
-            t = fine
+        blocchi = []
+        for frase, da, a in s["frasi"]:
+            testi = [re.sub(r"[{}\\\\]", "", p).lower() for p in frase.split()]
+            # tempo di ogni parola: lunghezza, più una pausa dopo la punteggiatura
+            pesi = [len(p) + 2 + (4 if re.search(r"[,;:]$", p) else 0) for p in testi]
+            t, parole = inizio + da, []
+            for p, peso in zip(testi, pesi):
+                parole.append((p, t))
+                t += (a - da) * peso / sum(pesi)
+            blocchi += gruppi(parole)
+        for n, blocco in enumerate(blocchi):
+            fine_blocco = blocchi[n + 1][0][1] if n + 1 < len(blocchi) else inizio + s["durata"]
+            for i, (_, da) in enumerate(blocco):
+                a = blocco[i + 1][1] if i + 1 < len(blocco) else fine_blocco
+                testo = " ".join(f"{{\\1c{ACCESO if j == i else GIALLO}}}{p}" for j, (p, _) in enumerate(blocco))
+                # ogni blocco entra con un piccolo rimbalzo
+                pop = "\\fscx70\\fscy70\\t(0,80,\\fscx110\\fscy110)\\t(80,150,\\fscx100\\fscy100)" if i == 0 else ""
+                righe.append(f"Dialogue: 0,{tempo(da)},{tempo(a)},Testo,{{\\pos({W // 2},560){pop}}}{testo}")
         inizio += s["durata"]
     (OUT / "sub.ass").write_text("\n".join(righe) + "\n", encoding="utf-8")
 
@@ -225,7 +267,7 @@ def crea():
     print("Argomento:", post["titolo"])
     crea_voce(scene)
     usati = set()
-    file = [crea_scena(i, s, post["animale"], usati) for i, s in enumerate(scene)]
+    file = [crea_scena(i, s, post["animale"], post["da_evitare"], usati) for i, s in enumerate(scene)]
     (OUT / "lista.txt").write_text("".join(f"file '{f.name}'\n" for f in file))
     crea_sottotitoli(scene)
     esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-vf", "ass=sub.ass:fontsdir=../font",
@@ -236,7 +278,7 @@ def crea():
         h = "#" + re.sub(r"\W", "", h)
         if len(h) > 1 and h.lower() not in [x.lower() for x in tag]:
             tag.append(h)
-    didascalia = f"{post['descrizione']}\n\n{CFG['dicitura_ia']}\n{' '.join(tag)}"
+    didascalia = f"{post['descrizione']}\n\n{' '.join(tag)}"
     (OUT / "post.json").write_text(json.dumps({"titolo": post["titolo"], "didascalia": didascalia},
                                               ensure_ascii=False, indent=2), encoding="utf-8")
     print("Video pronto:", OUT / "video.mp4", f"({sum(s['durata'] for s in scene):.0f} s)")

@@ -4,6 +4,5 @@
   "durata_secondi": 40,
   "voce": "en_US-ljspeech-high",
   "modello_gemini": "gemini-flash-latest",
-  "hashtag_fissi": ["#animals", "#animalfacts"],
-  "dicitura_ia": "Made with AI"
+  "hashtag_fissi": ["#animals", "#animalfacts"]
 }
