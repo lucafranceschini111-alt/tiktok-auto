@@ -5,7 +5,7 @@ J=json.load(open('tempi.json')); W=json.load(open('parole.json')); FPS=30; D=J[-
 for f in sorted(glob.glob('pezzi*/pun*.json')): PUN.update({int(k):v for k,v in json.load(open(f)).items()})
 VF='/home/user/tiktok-auto/font/PixelifySans.ttf'
 def F(s,p=700): return ImageFont.truetype('Jersey20.ttf',round(s*1.32))
-FT={s:F(s) for s in(34,40,46,52,60,72,76,84,96,120,150)}; PS={s:ImageFont.truetype('PressStart2P.ttf',s) for s in(30,34,44,48,54,104)}
+FT={s:F(s) for s in(34,40,46,52,60,72,76,84,96,120,130,140,150)}; PS={s:ImageFont.truetype('PressStart2P.ttf',s) for s in(30,34,44,48,54,104)}
 GI,BI,NE,CI,RO=(255,221,51),(255,255,255),(8,14,26),(120,240,255),(255,92,92)
 def testo(d,x,y,s,t,c=BI,anc='mm',b=None,al=255): d.text((x,y),t,font=FT[s],fill=c+(al,),anchor=anc,stroke_width=b or max(4,s//11),stroke_fill=NE+(al,))
 def numero(d,x,y,s,t,c): d.text((x,y),t,font=PS[s],fill=c+(255,),anchor='mm',stroke_width=max(6,s//8),stroke_fill=NE+(255,))
@@ -76,9 +76,9 @@ def grafica(im,k,T):
     elif n=='scontro': tit('THE CHARGE',quando(n,'gorilla'),GO)
     elif n=='zampe': tit('BEAR CLAWS',quando(n,'claws')-.1,OR,240)
     elif n=='vince':
-        if t>2.05: testo(d,540,290,140,'GRIZZLY',GI); testo(d,540,400,60,'WINS 1 VS 1',BI)
+        if t>2.05: testo(d,540,185,130,'GRIZZLY',GI); testo(d,540,283,60,'WINS 1 VS 1',BI)
     elif n=='vero':
-        tit('THEY NEVER MEET',quando(n,'never'),GI,330,2.42); tit('AFRICA',2.45,GO,330,3.90); tit('NORTH AMERICA',3.92,OR,330)
+        tit('THEY NEVER MEET',quando(n,'never'),GI,330,2.42); tit('AFRICA',2.45,GO,235,3.90); tit('NORTH AMERICA',3.92,OR,235)
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im
