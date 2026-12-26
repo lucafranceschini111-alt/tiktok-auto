@@ -3,12 +3,15 @@
 
   python tiktok_auto.py crea      genera output/video.mp4 e output/post.json
   python tiktok_auto.py pubblica  mette online il video e lo invia a Buffer
+  python tiktok_auto.py stile     dice se oggi tocca a "riprese" o "disegni"
   python tiktok_auto.py verifica  controlla chiave Buffer e canale TikTok
 """
-import array, json, os, re, subprocess, sys, time, wave
+import hashlib, json, os, re, subprocess, sys, time, wave
 from pathlib import Path
 
 import requests
+
+from musica import crea_musica
 
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "output"
@@ -16,7 +19,13 @@ VOCI = BASE / "voci"
 STORICO = BASE / "storico.json"
 CFG = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
 W, H, FPS = 1080, 1920, 30
-PAUSA = 0.25  # secondi di silenzio dopo ogni scena
+PAUSA = 0.12  # secondi di silenzio dopo ogni scena
+
+URL_VOCE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+FILE_VOCE = {"kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+             "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"}
+# voce più presente: via i rimbombi, più chiarezza, volume compatto
+SUONO = "highpass=f=75,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3500:t=q:w=1:g=3,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2,loudnorm=I=-14:TP=-1.5"
 
 
 def chiave(nome):
@@ -45,23 +54,38 @@ def valida(d):
 
 def scrivi_testo():
     storico = json.loads(STORICO.read_text(encoding="utf-8"))
-    parole = int(CFG["durata_secondi"] * 2.4)
+    parole = int(CFG["durata_secondi"] * 3.1)
     richiesta = f"""Scrivi il testo di un video TikTok in {CFG['lingua']}.
 Tema del canale: {CFG['prompt']}
 Titolo, descrizione, hashtag e testo delle scene devono essere tutti in {CFG['lingua']}.
 Scegli UN argomento specifico, diverso da questi già usati: {[s['titolo'] for s in storico[-60:]]}
-Regole: circa {parole} parole in totale, divise in 5-8 scene. La prima frase deve catturare
-l'attenzione. Solo fatti veri e verificabili: se non sei sicuro, non scriverlo. Niente emoji
-nel testo parlato e numeri scritti in lettere. Il video usa vere riprese di repertorio: scegli un animale
+Regole: circa {parole} parole in totale, divise in 8-11 scene.
+Ogni scena è UNA frase breve (al massimo due brevissime): a ogni scena cambia l'immagine, quindi il ritmo è veloce.
+Il testo viene letto ad alta voce da un narratore energico: scrivilo per tenere incollati allo schermo.
+- Prima frase: massimo 12 parole, il fatto più assurdo detto subito, come una cosa che non può essere vera.
+  Mai iniziare con "Did you know", "Have you ever", "Discover", "Welcome" o "Today".
+- Parla direttamente a chi guarda ("you"), con parole semplici e frasi da 4 a 12 parole.
+- A metà video riaccendi la curiosità con una frase che promette qualcosa di ancora più strano, poi mantienila.
+- Alterna domande brevi, risposte secche ed esclamazioni. Usa "!" nei momenti forti (3-5 volte) e "..." prima di una rivelazione (al massimo 2).
+- Il fatto più sorprendente dopo il primo va nell'ultima scena. L'ultima frase deve ricollegarsi alla prima.
+  Niente saluti, niente "follow for more", niente morale finale.
+Solo fatti veri e verificabili: se non sei sicuro, non scriverlo, e non esagerare i fatti per fare effetto.
+Niente emoji nel testo parlato e numeri scritti in lettere. Il video usa vere riprese di repertorio: scegli un animale
 comune negli archivi video. "animale" è il suo nome comune in INGLESE, una o due parole (es. "octopus").
 "da_evitare": da 3 a 8 nomi in INGLESE di animali simili che non devono comparire (es. per "cat": lion, tiger, dog).
 Per ogni scena dai "ricerca": 2-3 parole in INGLESE che iniziano con quel nome e descrivono cosa
-si vede (es. "octopus swimming")."""
+si vede (es. "octopus swimming").
+Per ogni scena dai anche "disegno": 20-35 parole in INGLESE che descrivono un'illustrazione realistica di quello
+che la frase racconta. Un solo soggetto grande e ben visibile, cosa fa, dove si trova, che luce c'è, da che distanza lo vediamo.
+Ripeti in ogni disegno le stesse caratteristiche dell'animale (specie, colore), cambia ogni volta inquadratura e ambiente.
+Mai scritte, numeri, schemi, frecce, persone riconoscibili, sangue o ferite.
+"descrizione": una frase con le parole che uno scriverebbe nella ricerca di TikTok per trovare questo argomento
+(es. "Why do octopuses have three hearts?"), poi una domanda breve e concreta a cui viene voglia di rispondere nei commenti."""
     stringa = {"type": "STRING"}
     schema = {"type": "OBJECT", "required": ["titolo", "descrizione", "animale", "da_evitare", "hashtag", "scene"], "properties": {
         "titolo": stringa, "descrizione": stringa, "animale": stringa, "da_evitare": {"type": "ARRAY", "items": stringa}, "hashtag": {"type": "ARRAY", "items": stringa},
-        "scene": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["testo", "ricerca"],
-                                             "properties": {"testo": stringa, "ricerca": stringa}}}}}
+        "scene": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["testo", "ricerca", "disegno"],
+                                             "properties": {"testo": stringa, "ricerca": stringa, "disegno": stringa}}}}}
     modelli = [CFG["modello_gemini"], "gemini-flash-lite-latest"]  # il secondo se il primo è sovraccarico
     errore = None
     for tentativo in range(8):
@@ -90,33 +114,67 @@ def durata_wav(p):
         return w.getnframes() / w.getframerate()
 
 
+def scarica_voce():
+    """Voce gratuita Kokoro: due file, scaricati la prima volta e controllati."""
+    VOCI.mkdir(exist_ok=True)
+    for nome, impronta in FILE_VOCE.items():
+        dest = VOCI / nome
+        for tentativo in range(4):
+            if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() == impronta:
+                break
+            time.sleep(5 * tentativo)
+            print("Scarico la voce:", nome)
+            try:
+                with requests.get(URL_VOCE + nome, timeout=120, stream=True) as d:
+                    d.raise_for_status()
+                    with open(dest, "wb") as fh:
+                        for pezzo in d.iter_content(1 << 20):
+                            fh.write(pezzo)
+            except requests.RequestException as e:
+                print("Download non riuscito:", type(e).__name__)
+        else:
+            sys.exit(f"Impossibile scaricare la voce ({nome})")
+
+
+def frasi(testo):
+    """Divide in frasi; quelle di una o due parole restano unite alla successiva, così suonano naturali."""
+    out, attesa = [], ""
+    for f in re.split(r"(?<=[.!?])\s+", testo.strip()):
+        attesa = f"{attesa} {f}".strip()
+        if len(attesa.split()) >= 3:
+            out.append(attesa)
+            attesa = ""
+    if attesa:
+        out = out[:-1] + [f"{out[-1]} {attesa}"] if out else [attesa]
+    return out
+
+
 def crea_voce(scene):
-    modello = VOCI / f"{CFG['voce']}.onnx"
-    if not modello.exists():
-        VOCI.mkdir(exist_ok=True)
-        esegui([sys.executable, "-m", "piper_tts.download_voices", "--download-dir", VOCI, CFG["voce"]])
-    from piper_tts import PiperVoice
-    voce = PiperVoice.load(str(modello))
+    import numpy as np
+    from kokoro_onnx import Kokoro
+    scarica_voce()
+    voce = Kokoro(*(str(VOCI / nome) for nome in FILE_VOCE))
     for i, s in enumerate(scene):
         s["wav"] = OUT / f"voce{i}.wav"
         s["frasi"] = []  # (testo, inizio, fine) di ogni frase, misurati sull'audio
-        suoni, t = array.array("h"), 0.0
-        for frase in re.split(r"(?<=[.!?])\s+", s["testo"].strip()):
-            pezzi = list(voce.synthesize(frase))
-            if not pezzi:
+        suoni, t = [], 0.0
+        for frase in frasi(s["testo"]):
+            audio, hz = voce.create(frase, voice=CFG["voce"], speed=CFG["velocita_voce"], lang="en-us")
+            forti = np.flatnonzero(np.abs(audio) > 0.012)
+            if not len(forti):
                 continue
-            hz = pezzi[0].sample_rate
-            audio = array.array("h", b"".join(p.audio_int16_bytes for p in pezzi))
-            forti = [k for k in range(0, len(audio), 50) if abs(audio[k]) > 500] or [0, len(audio)]
-            s["frasi"].append((frase, t + forti[0] / hz, t + forti[-1] / hz))
-            suoni.extend(audio)
-            suoni.extend([0] * int(hz * 0.12))
-            t = len(suoni) / hz
+            # via i silenzi in testa e in coda: il ritmo resta serrato
+            audio = audio[max(0, forti[0] - int(hz * 0.01)):forti[-1] + int(hz * 0.05)]
+            s["frasi"].append((frase, t, t + len(audio) / hz))
+            suoni += [audio, np.zeros(int(hz * 0.11), dtype=audio.dtype)]
+            t += len(audio) / hz + int(hz * 0.11) / hz
+        if not suoni:
+            sys.exit(f"La voce non ha prodotto audio per la scena {i + 1}")
         with wave.open(str(s["wav"]), "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
             w.setframerate(hz)
-            w.writeframes(suoni.tobytes())
+            w.writeframes((np.clip(np.concatenate(suoni), -1, 1) * 32767).astype("<i2").tobytes())
         s["parlato"] = durata_wav(s["wav"])
         # durata arrotondata al fotogramma, così audio e video restano allineati
         s["durata"] = round((s["parlato"] + PAUSA) * FPS) / FPS
@@ -173,6 +231,14 @@ def cerca_clip(ricerca, animale, da_evitare, durata, usati):
     return None
 
 
+def stacco(s):
+    """Istante, dentro la scena, in cui l'inquadratura si stringe di colpo; None se la scena è già corta."""
+    if s["durata"] < 2.4:
+        return None
+    inizi = [da for _, da, _ in s["frasi"][1:] if 0.9 <= da <= s["durata"] - 0.9]
+    return round((min(inizi, key=lambda x: abs(x - s["durata"] / 2)) if inizi else s["durata"] * 0.52) * FPS) / FPS
+
+
 COLORI = [("0x1b1464", "0x9b2d86"), ("0x0b3d5c", "0x14967f"), ("0x5c1a1b", "0xd9722e"),
           ("0x14213d", "0x4361ee"), ("0x2d1b4e", "0xc2416b")]
 
@@ -185,6 +251,10 @@ def crea_scena(i, s, animale, da_evitare, usati):
     if clip:
         ingresso = ["-stream_loop", "-1", "-i", clip]
         filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=saturation=1.15"
+        # avvicinamento lento e, a metà, stacco più stretto
+        k = round((stacco(s) or 99) * FPS)
+        filtro += (f",fps={FPS},scale={W * 2}:{H * 2}:flags=bilinear,zoompan=z='if(lt(on,{k}),1.02+0.0007*on,1.24+0.0007*(on-{k}))'"
+                   f":x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.45':d=1:s={W}x{H}:fps={FPS}")
     else:  # senza Pixabay: sfondo sfumato animato
         a, b = COLORI[i % len(COLORI)]
         ingresso = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={a}:c1={b}:speed=0.02:r={FPS}:seed={i + 1}"]
@@ -239,7 +309,8 @@ Format: Layer, Start, End, Style, Text"""]
         for frase, da, a in s["frasi"]:
             testi = [re.sub(r"[{}\\\\]", "", p).lower() for p in frase.split()]
             # tempo di ogni parola: lunghezza, più una pausa dopo la punteggiatura
-            pesi = [len(p) + 2 + (4 if re.search(r"[,;:]$", p) else 0) for p in testi]
+            pesi = [len(p) + 2 + (4 if re.search(r"[,;:]$", p) else 7 if re.search(r"[.!?]$", p) else 0) for p in testi]
+            pesi[-1] = len(testi[-1]) + 2  # dopo l'ultima parola non c'è pausa
             t, parole = inizio + da, []
             for p, peso in zip(testi, pesi):
                 parole.append((p, t))
@@ -257,6 +328,22 @@ Format: Layer, Start, End, Style, Text"""]
     (OUT / "sub.ass").write_text("\n".join(righe) + "\n", encoding="utf-8")
 
 
+def stile():
+    """Un video con riprese vere e uno con disegni, a turno (STILE nell'ambiente forza la scelta)."""
+    scelto = os.environ.get("STILE", "").strip()
+    if scelto in ("riprese", "disegni"):
+        return scelto
+    storico = json.loads(STORICO.read_text(encoding="utf-8"))
+    return "riprese" if storico and storico[-1].get("stile") == "disegni" else "disegni"
+
+
+def scene_disegnate(scene):
+    import disegni
+    file = disegni.disegna([s["disegno"] for s in scene], OUT)
+    return [disegni.anima(f, d, s["wav"], OUT / f"scena{i}.mov", s["durata"], stacco(s), i, W, H, FPS)
+            for i, (s, f, d) in enumerate(zip(scene, file, disegni.profondita(file)))]
+
+
 def crea():
     OUT.mkdir(exist_ok=True)
     for f in OUT.iterdir():
@@ -266,20 +353,38 @@ def crea():
     scene = post["scene"]
     print("Argomento:", post["titolo"])
     crea_voce(scene)
-    usati = set()
-    file = [crea_scena(i, s, post["animale"], post["da_evitare"], usati) for i, s in enumerate(scene)]
+    tipo, file = stile(), None
+    print("Stile:", tipo)
+    if tipo == "disegni":
+        try:
+            file = scene_disegnate(scene)
+        except Exception as e:  # meglio un video con riprese vere che nessun video
+            print(f"Disegni non riusciti, passo alle riprese: {type(e).__name__} {str(e)[:200]}")
+            tipo = "riprese"
+    if not file:
+        usati = set()
+        file = [crea_scena(i, s, post["animale"], post["da_evitare"], usati) for i, s in enumerate(scene)]
+    totale, cambi = 0.0, []
+    for s in scene:
+        cambi.append(totale)
+        totale += s["durata"]
+    crea_musica(OUT / "musica.wav", totale, cambi[1:], seme=int(time.time()) // 86400)
     (OUT / "lista.txt").write_text("".join(f"file '{f.name}'\n" for f in file))
     crea_sottotitoli(scene)
-    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-vf", "ass=sub.ass:fontsdir=../font",
-            "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "44100", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-i", "musica.wav",
+            "-filter_complex", f"[0:v]ass=sub.ass:fontsdir=../font[v];[0:a]{SUONO},asplit[voce][guida];[1:a]volume={CFG['volume_musica']},"
+            "aformat=channel_layouts=stereo[m];[m][guida]sidechaincompress=threshold=0.05:ratio=4:attack=15:release=250[sotto];"
+            "[voce][sotto]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=0[a]",
+            "-map", "[v]", "-map", "[a]", "-t", f"{totale:.3f}", "-ar", "44100", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "video.mp4"], cwd=OUT)
     tag = []
     for h in CFG["hashtag_fissi"] + post["hashtag"][:5]:
         h = "#" + re.sub(r"\W", "", h)
         if len(h) > 1 and h.lower() not in [x.lower() for x in tag]:
             tag.append(h)
+    tag = tag[:5]  # TikTok ne accetta cinque
     didascalia = f"{post['descrizione']}\n\n{' '.join(tag)}"
-    (OUT / "post.json").write_text(json.dumps({"titolo": post["titolo"], "didascalia": didascalia},
+    (OUT / "post.json").write_text(json.dumps({"titolo": post["titolo"], "didascalia": didascalia, "stile": tipo},
                                               ensure_ascii=False, indent=2), encoding="utf-8")
     print("Video pronto:", OUT / "video.mp4", f"({sum(s['durata'] for s in scene):.0f} s)")
 
@@ -325,7 +430,7 @@ def pubblica():
     if ris["__typename"] != "PostActionSuccess":
         sys.exit(f"Buffer ha rifiutato il post: {ris.get('message', ris)}")
     storico = json.loads(STORICO.read_text(encoding="utf-8"))
-    storico.append({"data": time.strftime("%Y-%m-%d %H:%M"), "titolo": post["titolo"], "video": url})
+    storico.append({"data": time.strftime("%Y-%m-%d %H:%M"), "titolo": post["titolo"], "stile": post.get("stile", "riprese"), "video": url})
     STORICO.write_text(json.dumps(storico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Inviato a Buffer per @{canale['name']}: {post['titolo']}")
 
@@ -335,7 +440,7 @@ def verifica():
 
 
 if __name__ == "__main__":
-    comandi = {"crea": crea, "pubblica": pubblica, "verifica": verifica}
+    comandi = {"crea": crea, "pubblica": pubblica, "verifica": verifica, "stile": lambda: print(stile())}
     if len(sys.argv) != 2 or sys.argv[1] not in comandi:
         sys.exit(__doc__)
     comandi[sys.argv[1]]()

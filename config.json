@@ -1,8 +1,10 @@
 {
   "prompt": "Curiosità sorprendenti ma vere sugli animali, raccontate in modo semplice e coinvolgente. Ogni video parla di un solo animale",
   "lingua": "inglese",
-  "durata_secondi": 40,
-  "voce": "en_US-ljspeech-high",
+  "durata_secondi": 30,
+  "voce": "am_fenrir",
+  "velocita_voce": 1.12,
+  "volume_musica": 0.16,
   "modello_gemini": "gemini-flash-latest",
   "hashtag_fissi": ["#animals", "#animalfacts"]
 }

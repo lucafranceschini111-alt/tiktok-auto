@@ -12,6 +12,11 @@ on:
         description: "Numero di una prova già fatta: pubblica quel video invece di crearne uno nuovo"
         type: string
         default: ""
+      stile:
+        description: "Immagini: automatico alterna un video con riprese vere e uno con disegni"
+        type: choice
+        options: [automatico, riprese, disegni]
+        default: automatico
 permissions:
   contents: write
   actions: read
@@ -19,7 +24,7 @@ concurrency: video-tiktok
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: "1"
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -33,6 +38,19 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: voci
+          key: voce-kokoro-v1.0
+      - name: Sceglie lo stile di oggi
+        if: ${{ !inputs.prova }}
+        env:
+          STILE: ${{ inputs.stile }}
+        run: S=$(python tiktok_auto.py stile) && echo "Oggi - $S" && echo "STILE=$S" >> "$GITHUB_ENV"
+      - name: Prepara i disegni
+        if: ${{ !inputs.prova && env.STILE == 'disegni' }}
+        continue-on-error: true
+        run: pip install -r requirements-disegni.txt
       - name: Crea il video
         if: ${{ !inputs.prova }}
         run: python tiktok_auto.py crea

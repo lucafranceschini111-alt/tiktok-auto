@@ -1,6 +1,6 @@
 # TikTok automatico
 
-Ogni giorno: scrive un testo dal tuo prompt (Gemini), lo legge con una voce inglese (Piper),
+Ogni giorno: scrive un testo dal tuo prompt (Gemini), lo legge con una voce inglese espressiva (Kokoro),
 monta clip di repertorio (Pixabay) con i sottotitoli e pubblica su TikTok (Buffer).
 Gira su GitHub Actions, quindi il tuo computer può restare spento.
 
