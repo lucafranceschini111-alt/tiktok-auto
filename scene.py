@@ -17,14 +17,14 @@ def scena(n,t,d,T):
     elif n=='morso':
         x=.7*t; b=mix(.06,.62,ls(t,.25,1.5)); b=mix(b,.0,ls(t,2.55,2.68)); b=mix(b,.70,ls(t,3.0,3.45)); av=ls(t,3.0,4.1)*1.1; K['s']=sq.posa(0,(x+av,0,0),(1,0,.03),.06*math.sin(t*1.7),nuoto(t,.6),.55,bocca=b); a=mix(-48,-20,ls(t,0,3)); r=mix(3.0,2.5,u); cx=1.95; camera((x+cx+r*math.cos(math.radians(a)),r*math.sin(math.radians(a)),mix(-.35,-.62,u)),(x+cx+av*.4,0,-.05),36,t=t,scossa=.05*math.exp(-abs(t-2.68)*9)*(t>2.6),f=9,luce=2.6); c=(x+2,0,0); E=[(2.62,(x+2.2,0,-.2),40,.5)]
     elif n=='senso':
-        f=np.array([1.35+.1*math.sin(t*2),-.3,-2.35+.08*math.sin(t*3)]); k=ls(t,.9,3.4); l=mix(np.array([-2.2,1.2,3.0]),np.array([-.55,.35,.95]),k); av=mix(np.array([1,-.55,-.15]),np.array([.75,-.35,-.95]),ls(t,.8,2.2)); K['s']=sq.posa(0,l,av,.12*math.sin(t*1.5),nuoto(t,.75),.85,piega=.25*math.sin(t*1.2),bocca=.25*ls(t,2.4,3.4)); W.PESCI.hide_render=False
+        f=np.array([1.35+.1*math.sin(t*2),-.3,-1.95+.08*math.sin(t*3)]); k=ls(t,.9,3.4); l=mix(np.array([-2.2,1.2,3.0]),np.array([-.55,.35,.95]),k); av=mix(np.array([1,-.55,-.15]),np.array([.75,-.35,-.95]),ls(t,.8,2.2)); K['s']=sq.posa(0,l,av,.12*math.sin(t*1.5),nuoto(t,.75),.85,piega=.25*math.sin(t*1.2),bocca=.25*ls(t,2.4,3.4)); W.PESCI.hide_render=False
         P=W.Pp.copy()*.13; P[:,1]+=np.where(P[:,0]<0,-P[:,0]*.5*math.sin(t*11),0); v=np.zeros((len(W.Pp)*46,3)); z=np.zeros(len(v)); M=np.array([[.9,-.4,0],[.4,.9,0],[0,0,1]]); v[:len(W.Pp)]=P@M.T+f; z[:len(W.Pp)]=.13; cubi(W.PESCI,v,z); K['p']=dict(centro=f)
         cen=[]; ds=[]
         for j in range(5):
             e=t*1.35-j*.5; e=(t-.15-j*.62-(.16 if j%2 else 0))
             if 0<e<1.5: a,b=anello(1,f,(0,1,.12),.3+e*2.5,.075*(1-e/1.5),30+0*j); cen.append(a); ds.append(b)
         if cen: a,b=np.concatenate(cen),np.concatenate(ds); a=np.concatenate([a,np.zeros((150-len(a),3))]); b=np.concatenate([b,np.zeros(150-len(b))]); an[1]=(a,b)
-        camera((.2,-9.6,-.2),(.05,0,.15),36,t=t,f=1.8); c=(0,0,0)
+        camera((.2,-9.6,-.5),(.05,0,-.2),36,t=t,f=1.8); c=(0,0,0)
     elif n=='orca':
         if t<.92: K['o']=orc.posa(0,(0,mix(3.2,1.0,u*3),.2),(.32,-1,.02),.12,nuoto(t,.5),.6,bocca=.05+.22*ls(t,.2,.9)); camera((.35,-6.1,-1.05),(.35,0,.1),36,t=t,f=2.4,luce=2.0); W.SUP.hide_render=False
         else:
