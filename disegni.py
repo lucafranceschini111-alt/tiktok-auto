@@ -82,8 +82,9 @@ def anima(file, d, wav, dest, durata, stacco, n, W, H, FPS):
         my = (Y - H / 2) / zoom + (fy if dopo else H / 2)
         mx += np.clip(W / 2 / zoom - (fx if dopo else W / 2), 0, None) - np.clip((fx if dopo else W / 2) + W / 2 / zoom - W, 0, None)
         my += np.clip(H / 2 / zoom - (fy if dopo else H / 2), 0, None) - np.clip((fy if dopo else H / 2) + H / 2 / zoom - H, 0, None)
+        mx, my = mx.astype(np.float32), my.astype(np.float32)
         vicino = cv2.remap(d, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - 0.5
-        q = cv2.remap(im, mx - sx * vicino, my - sy * vicino, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
+        q = cv2.remap(im, (mx - sx * vicino).astype(np.float32), (my - sy * vicino).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
         ff.stdin.write(q.tobytes())
     ff.stdin.close()
     if ff.wait():
