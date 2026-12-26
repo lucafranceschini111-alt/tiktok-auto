@@ -1,7 +1,7 @@
-name: Disegna leone tigre
+name: Disegna gorilla grizzly
 on:
   push:
-    branches: [duello-leone-tigre]
+    branches: [duello-gorilla-grizzly]
 permissions:
   contents: write
 jobs:

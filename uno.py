@@ -1,2 +1,2 @@
-import sys,time,json; from scene import *; prepara(1080,1920,14,4); r=[]
+import sys,time,json; from scene import *; prepara(1080,1920,14,2); r=[]
 for x in sys.argv[1:]: f=int(x); T=f/FPS; nm,t,d=al(T); t0=time.time(); o=scena(nm,t,d,T); t1=time.time(); W.S_.render.filepath=f'/tmp/claude-0/s/212487285059/scratchpad/u{f:04d}.png'; bpy.ops.render.render(write_still=True); print('TEMPO',f,nm,round(t1-t0,1),round(time.time()-t1,1),flush=True); json.dump({f:o},open(f'/tmp/claude-0/s/212487285059/scratchpad/u{f:04d}.json','w'))

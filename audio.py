@@ -39,27 +39,40 @@ def grilli(t0,t1,g):
     q=t0
     while q<t1: x=tt(.22); metti(q,np.sin(2*np.pi*4300*x)*(np.sin(2*np.pi*32*x)>0)*np.sin(np.pi*x/.22),g*r.uniform(.5,1)); q+=r.uniform(.45,.9)
 def uccello(t0,g): x=tt(.5); f=1900+700*np.sin(2*np.pi*3*x)+300*np.sin(2*np.pi*11*x); metti(t0,eco(np.sin(2*np.pi*np.cumsum(f)/hz)*np.sin(np.pi*x/.5)**2,3,.13,.35),g)
-metti(A['chi']+.0,ringhio(1.1,52),.16)
-passi(A['leone']+.05,B['leone'],.2875,.10); metti(A['criniera']+1.9,fruscio(1.3,200,1500),.22); metti(A['criniera']+.1,fruscio(1.6,150,900),.12)
-metti(A['ruggito']+.30,eco(ruggito(2.0,78),7,.21,.52),.50); metti(A['ruggito']+.32,colpo(48,1.6),.25)
-metti(A['rivali']+.15,ringhio(1.0,66),.20); 
-for q in(1.02,1.42,1.77,2.17,2.52,2.92,3.27): metti(A['rivali']+q+.23,schiaffo(),.17)
-metti(A['rivali']+1.7,ruggito(.9,92),.14); metti(A['rivali']+2.9,ruggito(.9,84),.13)
-for q in(.3,1.5,2.7): uccello(A['tigre']+q,.028)
-passi(A['tigre']+.05,B['tigre'],.2875,.07); grilli(A['tigre'],B['agguato']-1.3,.012); metti(A['tigre']+.05,ringhio(1.0,58),.16)
-metti(A['denti']+.2,ruggito(1.3,88),.22); metti(A['denti']+1.4,ping(2100,.4),.05)
-passi(A['agguato']+.3,A['agguato']+1.7,.42,.05); j=A['agguato']+2.22; metti(j-.55,ringhio(.6,60),.16); metti(j,zampa(),.35); metti(j,fruscio(1.0,150,1800,.55),.45); metti(j+.05,ruggito(1.1,104),.42)
-metti(A['scontro']+.1,ringhio(1.2,54),.18); c=A['scontro']+1.35
+def pugno(): x=tt(.16); return norm(np.sin(2*np.pi*(185*x-260*x*x))*np.exp(-x*32)+.55*np.sin(2*np.pi*410*x)*np.exp(-x*55)+.35*filt(r.normal(0,1,len(x)),500,2200)*np.exp(-x*90))
+def acqua(d=.8): x=tt(d); return norm(filt(r.normal(0,1,len(x)),350,5200)*np.exp(-x*5.5)*np.clip(x/.02,0,1)+.5*filt(r.normal(0,1,len(x)),90,500)*np.exp(-x*9))
+def urlo(d=1.2,f=150): return norm(ruggito(d,f)+.45*ruggito(d,f*1.52))
+GIU=[('gorilla',3),('petto',1),('denti',4)]
+for s,m_ in GIU:
+    for q in range(m_): uccello(A[s]+.3+q*1.15,.024)
+    grilli(A[s],B[s]-.2,.011)
+metti(A['chi']+.0,ringhio(1.1,50),.17); metti(A['chi']+.7,urlo(.9,120),.10)
+passi(A['gorilla']+.05,B['gorilla'],.2875,.09); metti(A['gorilla']+.05,ringhio(.8,84),.14)
+u=A['petto']; metti(u+.25,urlo(1.3,138),.20)
+k=0
+while .6+k/5.2<B['petto']-A['petto']-.05: metti(u+.6+k/5.2,eco(pugno(),4,.16,.42),.34 if k<11 or .6+k/5.2>3.0 else .30); k+=1
+u=A['denti']; metti(u+.05,urlo(.95,132),.30)
+for q in np.arange(1.5,4.8,.42): metti(u+q,norm(filt(r.normal(0,1,int(.14*hz)),900,5200)*np.exp(-tt(.14)*26)),.085)
+passi(A['orso']+.05,B['orso'],.2875,.11); metti(A['orso']+.05,ringhio(1.2,46),.24); uccello(A['orso']+2.2,.018)
+u=A['artigli']; metti(u+.54,zampa(),.50); metti(u+.56,clic(2400,.05),.16); metti(u+.7,ringhio(1.2,50),.20); metti(u+2.0,fruscio(.35),.12); uccello(u+3.2,.022)
+u=A['corsa']
+for q in np.arange(.05,B['corsa']-u,.25): metti(u+q,zampa(),.22); metti(u+q+.07,zampa(.7),.19)
+for q in np.arange(.02,B['corsa']-u,.23): metti(u+q,norm(filt(r.normal(0,1,int(.06*hz)),300,1800)*np.exp(-tt(.06)*70)),.09)
+metti(u+1.4,fruscio(1.2,200,1800),.16)
+u=A['lotta']; x=tt(B['lotta']-u); metti(u,norm(filt(r.normal(0,1,len(x)),300,2600))*np.clip(np.minimum(x/.15,(x[-1]-x)/.15),0,1),.055)
+for q in(.35,1.40,1.65,2.70,2.85,3.90): metti(u+q,acqua(.7),.20)
+metti(u+.15,ruggito(1.1,70),.22)
+for q in(.85,1.25,1.60,2.0,2.35,2.75,3.10,3.5): metti(u+q+.23,schiaffo(),.16)
+metti(u+1.9,ruggito(1.0,82),.15); metti(u+3.1,ruggito(.9,68),.15)
+u=A['scontro']; metti(u+.1,ringhio(1.1,48),.20); c=u+1.35; metti(c-.35,urlo(1.6,142),.34); metti(c+1.1,urlo(1.2,150),.28)
 for q in np.arange(0,B['scontro']-c,.23): metti(c+q,zampa(),.30); metti(c+q+.065,zampa(.7),.26)
-metti(c,ruggito(1.3,80),.20); metti(B['scontro']-1.0,norm(filt(r.normal(0,1,hz),90,900))*(tt(1.)**3),.28)
-metti(A['zampe']+.1,ruggito(1.0,100),.24)
-for q in(1.55,2.22): u=A['zampe']+q; metti(u-.16,fruscio(.24,400,3000,.7),.30); metti(u,schiaffo(),.75); metti(u,colpo(70,.9),.60)
-metti(A['zampe']+1.62,ruggito(.7,76),.18)
-metti(A['vince']+2.3,eco(ruggito(1.5,98),6,.2,.5),.42); metti(A['vince']+2.2,colpo(50,1.6),.40); passi(A['vince']+.05,A['vince']+2.1,.2875,.07)
-passi(A['vero']+.1,A['vero']+2.2,.2875,.06); metti(A['vero']+3.4,ringhio(1.0,62),.18); u=A['vero']+5.22; metti(u-.16,fruscio(.24,400,3000,.7),.30); metti(u,schiaffo(),.8); metti(u,colpo(62,1.3),.70); [metti(u+.02+k*.05,ping(f,.35),.035) for k,f in enumerate((3100,2700,3500))]
-passi(A['branco'],A['branco']+2.85,.19,.08); metti(A['branco']+1.5,ruggito(1.0,74),.20); metti(A['branco']+1.75,ruggito(.9,86),.15); c=A['branco']+2.90
-for q in np.arange(0,B['branco']-c,.125): metti(c+q,zampa(.8),.22)
-metti(c+.1,ruggito(1.1,82),.20); metti(A['fine'],ringhio(1.1,52),.14); metti(A['fine']+2.0,ringhio(.8,60),.14)
+metti(B['scontro']-1.0,norm(filt(r.normal(0,1,hz),90,900))*(tt(1.)**3),.28)
+u=A['zampe']; metti(u+.1,ruggito(1.2,66),.32); metti(u+.8,urlo(.6,146),.18)
+for q in(1.55,2.22): metti(u+q-.16,fruscio(.24,400,3000,.7),.30); metti(u+q,schiaffo(),.75); metti(u+q,colpo(66,.9),.62)
+metti(u+1.68,urlo(.5,128),.15)
+u=A['vince']; passi(u+.05,u+1.7,.2875,.08); metti(u+2.05,eco(ruggito(1.6,74),6,.2,.5),.50); metti(u+2.0,colpo(48,1.6),.42)
+u=A['vero']; metti(u+.0,fruscio(2.2,150,900),.10); metti(u+1.2,ping(1500,.5),.045); metti(u+1.35,ping(1900,.5),.045); metti(u+2.38,fruscio(.35),.16); metti(u+3.86,fruscio(.35),.16); [metti(u+2.5+k/5.2,pugno(),.20) for k in range(7)]; metti(u+4.05,ruggito(1.0,78),.20)
+metti(A['fine'],ringhio(1.1,48),.14); metti(A['fine']+1.9,urlo(.7,126),.10)
 M=M[:N]; env=np.sqrt(np.maximum(sosfilt(butter(1,5,'low',fs=hz,output='sos'),v*v),0)); duck=1-.38*np.clip(env/.06,0,1)
 mix=v+(M*.9+mare*.10)*duck; e=np.clip((D-t)/.04,0,1); mix*=e; sf.write('mix.wav',mix*.8,hz); 
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=9,volume=0.8dB','-ar','48000','-ac','2','audio.wav'],check=True)

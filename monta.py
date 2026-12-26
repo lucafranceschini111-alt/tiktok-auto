@@ -54,38 +54,31 @@ def pix(d,x,y,M,q,c):
 def inizio(n): return next(q for q in J if q['n']==n)
 def quando(n,parola,j=0): return [w['a'] for w in W if w['n']==n and parola in w['p'].lower()][j]-inizio(n)['a']
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); LE,TI=(255,206,110),(255,150,60)
-    def tit(s,a,c,y=330): 
-        if t>a: targa(d,540,y,s,c,ease((t-a)/.25),60)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); GO,OR=(176,190,214),(255,176,92)
+    def tit(s,a,c,y=330,fino=99): 
+        if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     def num(s,a,y=452,c=BI,fino=99): 
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
         testo(d,540,300,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi':
-            l=g('l.criniera'); x=g('t.centro'); targa(d,l[0]-235,l[1]+10,'LION',LE,1,52); targa(d,min(900,g('t.naso')[0]+130),g('t.naso')[1]+150,'TIGER',TI,1,52); testo(d,170,(l[1]+g('t.fronte')[1])/2+60,120,'VS',RO)
-    elif n=='leone':
-        tit('LION',.25,LE); a=quando(n,'two'); num('250 KG / 550 LB',a,452,BI,quando(n,'over')); b=quando(n,'over'); 
-        if t>b:
-            numero(d,540,452,54,'1.2 m / 4 ft',GI); s=g('l.spalla'); y0=s[1]; y1=g('l.manod')[1]; x=max(60,g('l.coda')[0]-0); e=ease((t-b)/.4); yy=y1+(y0-y1)*e; x=s[0]-160
-            for w,c in((15,NE),(6,GI)): d.line((x,y1,x,yy),fill=c+(255,),width=w); [d.line((x-34,y,x+34,y),fill=c+(255,),width=w) for y in(y1,yy)]
-    elif n=='criniera': tit('THE MANE',quando(n,'mane')-.05,LE); num('NECK SHIELD',quando(n,'protect'),452,GI)
-    elif n=='ruggito': tit('THE ROAR',.2,LE); a=quando(n,'eight'); num('8 KM / 5 MILES',a,452,GI)
-    elif n=='rivali': tit('TRAINED FIGHTERS',quando(n,'know'),LE,240)
-    elif n=='tigre': tit('TIGER',.25,TI); a=quando(n,'three'); num('300 KG / 660 LB',a,452,BI,quando(n,'biggest')); num('BIGGEST CAT ALIVE',quando(n,'biggest'),452,GI)
+        if n=='chi': l=g('g.fronte'); x=g('o.naso'); targa(d,l[0]-265,l[1]+20,'GORILLA',GO,1,52); targa(d,min(890,x[0]+110),x[1]+190,'GRIZZLY',OR,1,52); testo(d,165,(l[1]+x[1])/2+70,120,'VS',RO)
+    elif n=='gorilla': tit('GORILLA',.25,GO); num('200+ KG / 440 LB',quando(n,'over'),452,GI)
+    elif n=='petto': tit('CHEST BEAT',quando(n,'beats'),GO,240); num('1 KM / 0.6 MILES',quando(n,'one'),360,GI)
     elif n=='denti':
-        tit('LONGEST FANGS',quando(n,'longest'),TI); num('7-9 CM / 3 IN',quando(n,'long',1),452,GI)
-    elif n=='agguato': tit('AMBUSH HUNTER',.3,TI) if t<2.25 else None
-    elif n=='scontro': tit('THE CHARGE',quando(n,'lion'),LE)
-    elif n=='zampe': tit('FRONT PAWS',quando(n,'strikes'),TI,240)
+        a=quando(n,'mostly'); b=quando(n,'only'); tit('BIG FANGS',quando(n,'look'),GO,240,1.08); tit('PLANT EATER',a,(140,220,110),240,b); tit('FAMILY GUARD',b,GO,240)
+    elif n=='orso': tit('GRIZZLY',.25,OR); num('300+ KG / 660 LB',quando(n,'over'),452,GI)
+    elif n=='artigli':
+        a=quando(n,'gorilla'); tit('CLAWS',.2,OR,240,2.02); num('UP TO 10 CM / 4 IN',quando(n,'long'),360,GI,2.02); tit('FLAT NAILS',quando(n,'flat'),GO,330)
+    elif n=='corsa':
+        tit('TOP SPEED',quando(n,'run'),OR); num('56 KM/H / 35 MPH',quando(n,'faster'),452,GI); u=g('u.testa')
+        if t>.15: targa(d,u[0],u[1]-46,'YOU',BI,1,46)
+    elif n=='lotta': tit('REAL FIGHTER',quando(n,'fight'),OR)
+    elif n=='scontro': tit('THE CHARGE',quando(n,'gorilla'),GO)
+    elif n=='zampe': tit('BEAR CLAWS',quando(n,'claws')-.1,OR,240)
     elif n=='vince':
-        a=quando(n,'tiger')
-        if t>a: testo(d,540,290,150,'TIGER',GI); testo(d,540,400,60,'WINS 1 VS 1',BI)
+        if t>2.05: testo(d,540,290,140,'GRIZZLY',GI); testo(d,540,400,60,'WINS 1 VS 1',BI)
     elif n=='vero':
-        a=quando(n,'twenty')
-        if t>a: targa(d,540,330,'TURKEY 2011',GI,ease((t-a)/.25),60,True)
-        tit('1 BLOW',quando(n,'single'),(255,110,110),440)
-    elif n=='branco':
-        tit('LIONS = A TEAM',quando(n,'lions'),LE); num('3 VS 1',quando(n,'against'),452,GI)
+        tit('THEY NEVER MEET',quando(n,'never'),GI,330,2.42); tit('AFRICA',2.45,GO,330,3.90); tit('NORTH AMERICA',3.92,OR,330)
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im

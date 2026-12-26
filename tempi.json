@@ -2,218 +2,201 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 2.78675,
+  "b": 3.1024583333333333,
   "frasi": [
    [
-    "Lion versus tiger.",
+    "Gorilla versus grizzly bear.",
     0.25,
-    1.367625
+    1.6833333333333333
    ],
    [
     "Who would really win?",
-    1.487625,
-    2.31675
+    1.8033333333333332,
+    2.632458333333333
    ]
   ]
  },
  {
-  "n": "leone",
-  "a": 2.78675,
-  "b": 7.461541666666666,
+  "n": "gorilla",
+  "a": 3.1024583333333333,
+  "b": 6.975999999999999,
   "frasi": [
    [
-    "Let's start with the lion.",
-    2.78675,
-    3.8735833333333334
+    "Let's start with the gorilla.",
+    3.1024583333333333,
+    4.230208333333334
    ],
    [
-    "Up to two hundred and fifty kilos, and over a meter tall.",
-    3.9935833333333335,
-    7.121541666666667
+    "A big male can weigh over two hundred kilos.",
+    4.350208333333333,
+    6.635999999999999
    ]
   ]
  },
  {
-  "n": "criniera",
-  "a": 7.461541666666666,
-  "b": 11.088958333333334,
+  "n": "petto",
+  "a": 6.975999999999999,
+  "b": 10.9955,
   "frasi": [
    [
-    "The mane makes it look huge.",
-    7.461541666666666,
-    8.762166666666666
-   ],
-   [
-    "And it may even protect the neck in a fight.",
-    8.882166666666667,
-    10.748958333333333
-   ]
-  ]
- },
- {
-  "n": "ruggito",
-  "a": 11.088958333333334,
-  "b": 14.143500000000001,
-  "frasi": [
-   [
-    "Its roar can be heard eight kilometers away!",
-    11.088958333333334,
-    13.2735
-   ]
-  ]
- },
- {
-  "n": "rivali",
-  "a": 14.143500000000001,
-  "b": 18.295791666666666,
-  "frasi": [
-   [
-    "And male lions know how to fight.",
-    14.143500000000001,
-    15.715000000000002
-   ],
-   [
-    "They battle their rivals, to keep their family.",
-    15.835,
-    17.955791666666666
-   ]
-  ]
- },
- {
-  "n": "tigre",
-  "a": 18.295791666666666,
-  "b": 22.31908333333333,
-  "frasi": [
-   [
-    "Now, the tiger.",
-    18.295791666666666,
-    19.092166666666667
-   ],
-   [
-    "Up to three hundred kilos. The biggest cat on Earth!",
-    19.212166666666665,
-    21.97908333333333
+    "When it beats its chest, you can hear it one kilometer away!",
+    6.975999999999999,
+    9.975499999999998
    ]
   ]
  },
  {
   "n": "denti",
-  "a": 22.31908333333333,
-  "b": 25.951708333333332,
+  "a": 10.9955,
+  "b": 15.973875,
   "frasi": [
    [
-    "It has the longest fangs of any living cat.",
-    22.31908333333333,
-    24.230041666666665
+    "And look at those teeth.",
+    10.9955,
+    11.971541666666667
    ],
    [
-    "About as long as your finger.",
-    24.350041666666666,
-    25.611708333333333
+    "But it mostly eats plants. It only fights to protect its family.",
+    12.091541666666666,
+    15.633875
    ]
   ]
  },
  {
-  "n": "agguato",
-  "a": 25.951708333333332,
-  "b": 29.53933333333333,
+  "n": "orso",
+  "a": 15.973875,
+  "b": 19.82620833333333,
   "frasi": [
    [
-    "And it hunts alone.",
-    25.951708333333332,
-    26.854625
+    "Now, the grizzly bear.",
+    15.973875,
+    16.993375
    ],
    [
-    "It hides... it waits... and it jumps!",
-    26.974625,
-    28.71933333333333
+    "The biggest males weigh over three hundred kilos.",
+    17.113374999999998,
+    19.48620833333333
+   ]
+  ]
+ },
+ {
+  "n": "artigli",
+  "a": 19.82620833333333,
+  "b": 24.623499999999996,
+  "frasi": [
+   [
+    "Its claws can be as long as your fingers.",
+    19.82620833333333,
+    21.80545833333333
+   ],
+   [
+    "And the gorilla? It has flat nails, just like you!",
+    21.92545833333333,
+    24.283499999999997
+   ]
+  ]
+ },
+ {
+  "n": "corsa",
+  "a": 24.623499999999996,
+  "b": 28.676,
+  "frasi": [
+   [
+    "The bear looks slow... but it isn't.",
+    24.623499999999996,
+    26.251999999999995
+   ],
+   [
+    "It can run faster than any human on Earth!",
+    26.371999999999996,
+    28.255999999999997
+   ]
+  ]
+ },
+ {
+  "n": "lotta",
+  "a": 28.676,
+  "b": 33.02079166666667,
+  "frasi": [
+   [
+    "And big males really do fight.",
+    28.676,
+    30.17383333333333
+   ],
+   [
+    "They battle in the river, for the best fishing spot.",
+    30.293833333333332,
+    32.45079166666667
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 29.53933333333333,
-  "b": 33.1655,
+  "a": 33.02079166666667,
+  "b": 36.82945833333333,
   "frasi": [
    [
     "So, what happens when they meet?",
-    29.53933333333333,
-    30.79295833333333
+    33.02079166666667,
+    34.27441666666667
    ],
    [
-    "The lion charges, head on.",
-    30.912958333333332,
-    32.2955
+    "The gorilla charges, screaming.",
+    34.394416666666665,
+    35.90945833333333
    ]
   ]
  },
  {
   "n": "zampe",
-  "a": 33.1655,
-  "b": 36.608375,
+  "a": 36.82945833333333,
+  "b": 39.81916666666666,
   "frasi": [
    [
-    "But the tiger stands up, and strikes with its front paws.",
-    33.1655,
-    35.888375
+    "But the bear stands up, and swings its claws.",
+    36.82945833333333,
+    38.94916666666666
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 36.608375,
-  "b": 40.17208333333333,
+  "a": 39.81916666666666,
+  "b": 43.44491666666666,
   "frasi": [
    [
-    "So, one on one, most experts pick... the tiger.",
-    36.608375,
-    39.302083333333336
+    "So, one on one, the safest bet is... the grizzly.",
+    39.81916666666666,
+    42.42491666666666
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 40.17208333333333,
-  "b": 46.25808333333333,
+  "a": 43.44491666666666,
+  "b": 49.465416666666655,
   "frasi": [
    [
-    "And it really happened.",
-    40.17208333333333,
-    41.160333333333334
+    "But don't worry. In the wild, they will never meet!",
+    43.44491666666666,
+    45.74016666666666
    ],
    [
-    "In twenty eleven, in a zoo in Turkey, a tiger killed a lion with a single blow.",
-    41.28033333333333,
-    45.91808333333333
-   ]
-  ]
- },
- {
-  "n": "branco",
-  "a": 46.25808333333333,
-  "b": 50.94254166666666,
-  "frasi": [
-   [
-    "But in the wild, lions bring their brothers.",
-    46.25808333333333,
-    48.286125
-   ],
-   [
-    "And against three lions, the tiger should run!",
-    48.406124999999996,
-    50.42254166666666
+    "Gorillas live in Africa. Grizzlies live in North America.",
+    45.86016666666666,
+    49.12541666666666
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 50.94254166666666,
-  "b": 53.86733333333333,
+  "a": 49.465416666666655,
+  "b": 52.39020833333332,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    50.94254166666666,
-    52.74733333333333
+    49.465416666666655,
+    51.27020833333332
    ]
   ]
  }
