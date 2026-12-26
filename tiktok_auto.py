@@ -381,9 +381,12 @@ def crea():
     crea_musica(OUT / "musica.wav", totale, cambi[1:], seme=int(time.time()) // 86400)
     (OUT / "lista.txt").write_text("".join(f"file '{f.name}'\n" for f in file))
     crea_sottotitoli(scene)
-    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-i", "musica.wav",
-            "-filter_complex", f"[0:v]ass=sub.ass:fontsdir=../font[v];[0:a]{SUONO},asplit[voce][guida];[1:a]volume={CFG['volume_musica']},"
-            "aformat=channel_layouts=stereo[m];[m][guida]sidechaincompress=threshold=0.05:ratio=4:attack=15:release=250[sotto];"
+    # prima la voce da sola: il livellamento del volume, fatto insieme al resto, mangiava gli ultimi secondi
+    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-vn", "-af", f"{SUONO},aresample=44100,apad", "-ac", "2",
+            "-t", f"{totale:.3f}", "-c:a", "pcm_s16le", "voce.wav"], cwd=OUT)
+    esegui(["ffmpeg", "-y", "-f", "concat", "-i", "lista.txt", "-i", "musica.wav", "-i", "voce.wav",
+            "-filter_complex", f"[0:v]ass=sub.ass:fontsdir=../font[v];[2:a]asplit[voce][guida];[1:a]volume={CFG['volume_musica']},"
+            "apad,aformat=channel_layouts=stereo[m];[m][guida]sidechaincompress=threshold=0.05:ratio=4:attack=15:release=250[sotto];"
             "[voce][sotto]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=0[a]",
             "-map", "[v]", "-map", "[a]", "-t", f"{totale:.3f}", "-ar", "44100", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "video.mp4"], cwd=OUT)
@@ -396,6 +399,10 @@ def crea():
     didascalia = f"{post['descrizione']}\n\n{' '.join(tag)}"
     (OUT / "post.json").write_text(json.dumps({"titolo": post["titolo"], "didascalia": didascalia, "stile": tipo},
                                               ensure_ascii=False, indent=2), encoding="utf-8")
+    # controllo finale: audio e immagini devono durare uguale
+    durate = [float(x) for x in esegui(["ffprobe", "-v", "error", "-show_entries", "stream=duration", "-of", "csv=p=0", OUT / "video.mp4"]).split()]
+    if len(durate) != 2 or abs(durate[0] - durate[1]) > 0.3 or abs(durate[0] - totale) > 0.5:
+        sys.exit(f"Video difettoso, non lo pubblico: durate {durate}, attesa {totale:.1f}")
     print("Video pronto:", OUT / "video.mp4", f"({sum(s['durata'] for s in scene):.0f} s)")
 
 
