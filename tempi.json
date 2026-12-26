@@ -2,218 +2,218 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.2187083333333333,
+  "b": 2.78675,
   "frasi": [
    [
-    "Great white shark versus orca.",
+    "Lion versus tiger.",
     0.25,
-    1.7995833333333333
+    1.367625
    ],
    [
     "Who would really win?",
-    1.9195833333333334,
-    2.7487083333333335
+    1.487625,
+    2.31675
    ]
   ]
  },
  {
-  "n": "squalo",
-  "a": 3.2187083333333333,
-  "b": 7.113124999999999,
+  "n": "leone",
+  "a": 2.78675,
+  "b": 7.461541666666666,
   "frasi": [
    [
-    "Let's start with the shark.",
-    3.2187083333333333,
-    4.333166666666667
+    "Let's start with the lion.",
+    2.78675,
+    3.8735833333333334
    ],
    [
-    "Up to six meters long, and around two tons.",
-    4.453166666666666,
-    6.773124999999999
+    "Up to two hundred and fifty kilos, and over a meter tall.",
+    3.9935833333333335,
+    7.121541666666667
    ]
   ]
  },
  {
-  "n": "morso",
-  "a": 7.113124999999999,
-  "b": 11.238624999999999,
+  "n": "criniera",
+  "a": 7.461541666666666,
+  "b": 11.088958333333334,
   "frasi": [
    [
-    "Its weapon is the bite.",
-    7.113124999999999,
-    8.2585
+    "The mane makes it look huge.",
+    7.461541666666666,
+    8.762166666666666
    ],
    [
-    "About three hundred teeth, with edges like a saw.",
-    8.378499999999999,
-    10.898625
+    "And it may even protect the neck in a fight.",
+    8.882166666666667,
+    10.748958333333333
    ]
   ]
  },
  {
-  "n": "senso",
-  "a": 11.238624999999999,
-  "b": 14.81375,
+  "n": "ruggito",
+  "a": 11.088958333333334,
+  "b": 14.143500000000001,
   "frasi": [
    [
-    "And it can feel electricity!",
-    11.238624999999999,
-    12.544166666666666
-   ],
-   [
-    "Even the tiny pulse of a beating heart.",
-    12.664166666666667,
-    14.473749999999999
+    "Its roar can be heard eight kilometers away!",
+    11.088958333333334,
+    13.2735
    ]
   ]
  },
  {
-  "n": "orca",
-  "a": 14.81375,
-  "b": 19.391333333333332,
+  "n": "rivali",
+  "a": 14.143500000000001,
+  "b": 18.295791666666666,
   "frasi": [
    [
-    "Now, the orca.",
-    14.81375,
-    15.654708333333334
+    "And male lions know how to fight.",
+    14.143500000000001,
+    15.715000000000002
    ],
    [
-    "Up to eight meters, and six tons. That's three times heavier!",
-    15.774708333333335,
-    19.051333333333336
+    "They battle their rivals, to keep their family.",
+    15.835,
+    17.955791666666666
    ]
   ]
  },
  {
-  "n": "sonar",
-  "a": 19.391333333333332,
-  "b": 24.452124999999995,
+  "n": "tigre",
+  "a": 18.295791666666666,
+  "b": 22.31908333333333,
   "frasi": [
    [
-    "It sees with sound.",
-    19.391333333333332,
-    20.320208333333333
+    "Now, the tiger.",
+    18.295791666666666,
+    19.092166666666667
    ],
    [
-    "It sends out clicks... and the echo tells it exactly where the shark is.",
-    20.44020833333333,
-    24.112125
+    "Up to three hundred kilos. The biggest cat on Earth!",
+    19.212166666666665,
+    21.97908333333333
    ]
   ]
  },
  {
-  "n": "gruppo",
-  "a": 24.452124999999995,
-  "b": 29.217999999999993,
+  "n": "denti",
+  "a": 22.31908333333333,
+  "b": 25.951708333333332,
   "frasi": [
    [
-    "And it's never really alone.",
-    24.452124999999995,
-    25.684499999999996
+    "It has the longest fangs of any living cat.",
+    22.31908333333333,
+    24.230041666666665
    ],
    [
-    "Orcas hunt as a family, and teach each other how to do it.",
-    25.804499999999994,
-    28.877999999999993
+    "About as long as your finger.",
+    24.350041666666666,
+    25.611708333333333
    ]
   ]
  },
  {
-  "n": "sotto",
-  "a": 29.217999999999993,
-  "b": 33.46358333333333,
+  "n": "agguato",
+  "a": 25.951708333333332,
+  "b": 29.53933333333333,
+  "frasi": [
+   [
+    "And it hunts alone.",
+    25.951708333333332,
+    26.854625
+   ],
+   [
+    "It hides... it waits... and it jumps!",
+    26.974625,
+    28.71933333333333
+   ]
+  ]
+ },
+ {
+  "n": "scontro",
+  "a": 29.53933333333333,
+  "b": 33.1655,
   "frasi": [
    [
     "So, what happens when they meet?",
-    29.217999999999993,
-    30.471624999999992
+    29.53933333333333,
+    30.79295833333333
    ],
    [
-    "The orca comes from below... and rams!",
-    30.591624999999993,
-    32.643583333333325
+    "The lion charges, head on.",
+    30.912958333333332,
+    32.2955
    ]
   ]
  },
  {
-  "n": "gira",
-  "a": 33.46358333333333,
-  "b": 36.8545,
+  "n": "zampe",
+  "a": 33.1655,
+  "b": 36.608375,
   "frasi": [
    [
-    "Then, scientists think, it flips the shark upside down.",
-    33.46358333333333,
-    36.3845
-   ]
-  ]
- },
- {
-  "n": "fermo",
-  "a": 36.8545,
-  "b": 41.81641666666667,
-  "frasi": [
-   [
-    "And here's the strange part.",
-    36.8545,
-    38.13041666666667
-   ],
-   [
-    "Upside down, many sharks simply freeze. They can't fight back.",
-    38.250416666666666,
-    41.476416666666665
+    "But the tiger stands up, and strikes with its front paws.",
+    33.1655,
+    35.888375
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 41.81641666666667,
-  "b": 44.058083333333336,
+  "a": 36.608375,
+  "b": 40.17208333333333,
   "frasi": [
    [
-    "So the winner is... the orca.",
-    41.81641666666667,
-    43.238083333333336
+    "So, one on one, most experts pick... the tiger.",
+    36.608375,
+    39.302083333333336
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 44.058083333333336,
-  "b": 49.97233333333334,
+  "a": 40.17208333333333,
+  "b": 46.25808333333333,
   "frasi": [
    [
-    "And this isn't just a theory.",
-    44.058083333333336,
-    45.359125000000006
+    "And it really happened.",
+    40.17208333333333,
+    41.160333333333334
    ],
    [
-    "In South Africa, one orca killed a young great white in under two minutes.",
-    45.479125,
-    49.632333333333335
+    "In twenty eleven, in a zoo in Turkey, a tiger killed a lion with a single blow.",
+    41.28033333333333,
+    45.91808333333333
    ]
   ]
  },
  {
-  "n": "fuga",
-  "a": 49.97233333333334,
-  "b": 52.88966666666667,
+  "n": "branco",
+  "a": 46.25808333333333,
+  "b": 50.94254166666666,
   "frasi": [
    [
-    "After that, the other sharks disappeared for months!",
-    49.97233333333334,
-    52.369666666666674
+    "But in the wild, lions bring their brothers.",
+    46.25808333333333,
+    48.286125
+   ],
+   [
+    "And against three lions, the tiger should run!",
+    48.406124999999996,
+    50.42254166666666
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 52.88966666666667,
-  "b": 55.814458333333334,
+  "a": 50.94254166666666,
+  "b": 53.86733333333333,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    52.88966666666667,
-    54.69445833333334
+    50.94254166666666,
+    52.74733333333333
    ]
   ]
  }

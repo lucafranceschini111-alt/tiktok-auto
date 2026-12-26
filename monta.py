@@ -54,54 +54,40 @@ def pix(d,x,y,M,q,c):
 def inizio(n): return next(q for q in J if q['n']==n)
 def quando(n,parola,j=0): return [w['a'] for w in W if w['n']==n and parola in w['p'].lower()][j]-inizio(n)['a']
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; dd=q['b']-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1])
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); LE,TI=(255,206,110),(255,150,60)
+    def tit(s,a,c,y=330): 
+        if t>a: targa(d,540,y,s,c,ease((t-a)/.25),60)
+    def num(s,a,y=452,c=BI,fino=99): 
+        if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
-        k1=pop(t-.0) if n=='chi' else pop(t); 
-        testo(d,540,300,120,'WHO WINS?' if n=='chi' else 'WHO\'S NEXT?',GI)
-        if n=='chi': 
-            s=g('s.centro'); o=g('o.centro'); targa(d,s[0],g('s.pinna')[1]-62,'GREAT WHITE',CI); targa(d,235,o[1]-175,'ORCA',BI); testo(d,860,(s[1]+o[1])/2+0,120,'VS',RO)
-    elif n=='squalo':
-        a=quando(n,'six'); b=quando(n,'two'); x0,x1=g('s.coda')[0],g('s.naso')[0]; y=g('s.centro')[1]+215
-        if t>.25: targa(d,540,330,'GREAT WHITE SHARK',CI,ease((t-.25)/.25),60)
-        if t>2.0: misura(d,x0-18,x1,y,'6 m  /  20 ft',GI,(t-2.0)/.45)
-        if t>b: numero(d,540,452,54,'2 TONS',BI)
-    elif n=='morso':
-        a=quando(n,'three'); 
-        if t>a: m=int(round(300*ease((t-a)/.9)/5)*5); numero(d,540,322,104,f'{m}',GI); testo(d,540,445,60,'TEETH',BI)
-    elif n=='senso':
-        f=g('p.centro'); a=quando(n,'electricity'); bt=max(math.exp(-(((t-.15)%.62))*9),0) if t>.15 else 0
-        if t>a-.1: targa(d,540,330,'ELECTRIC SENSE',GI,ease((t-a+.1)/.25),60)
-        if t>.15: pix(d,f[0]+120,f[1]-120,CUORE,9+int(4*bt),RO)
-    elif n=='orca':
-        a=quando(n,'eight'); b=quando(n,'six'); c=quando(n,'three')
-        if t>.12: targa(d,540,235,'ORCA',BI,ease((t-.12)/.25),60)
-        if t>a: misura(d,g('o.coda')[0],g('o.naso')[0],g('o.centro')[1]+150,'8 m  /  26 ft',GI,(t-a)/.45); misura(d,g('s.coda')[0]-14,g('s.naso')[0],g('s.centro')[1]+165,'6 m',CI,(t-a-.3)/.45)
-        if t>b: numero(d,540,342,54,'6 TONS',BI) if t<c else numero(d,540,342,54,'3x HEAVIER',GI)
-    elif n=='sonar':
-        if .93<t: targa(d,540,300,'ECHOLOCATION',CI,ease((t-.93)/.25),60)
-        m=g('o.melone'); s=g('s.centro')
-        if 1.15<t<2.75: testo(d,m[0]+190,m[1]-50,60,'CLICK!',CI)
-        if t>2.75: testo(d,min(900,s[0]+260),s[1]+215,60,'ECHO!',GI)
-    elif n=='gruppo':
-        a=quando(n,'family'); 
-        if t>a-.1: targa(d,540,330,'FAMILY HUNTERS',GI,ease((t-a+.1)/.25),60)
-    elif n=='gira':
-        if t>.6: targa(d,540,300,'THE FLIP',GI,ease((t-.6)/.25),60)
-    elif n=='fermo':
-        a=quando(n,'freeze')
-        if t>a: targa(d,540,330,'TONIC IMMOBILITY',CI,ease((t-a)/.25),60)
+        testo(d,540,300,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
+        if n=='chi':
+            l=g('l.criniera'); x=g('t.centro'); targa(d,l[0]-235,l[1]+10,'LION',LE,1,52); targa(d,min(900,g('t.naso')[0]+130),g('t.naso')[1]+150,'TIGER',TI,1,52); testo(d,170,(l[1]+g('t.fronte')[1])/2+60,120,'VS',RO)
+    elif n=='leone':
+        tit('LION',.25,LE); a=quando(n,'two'); num('250 KG / 550 LB',a,452,BI,quando(n,'over')); b=quando(n,'over'); 
+        if t>b:
+            numero(d,540,452,54,'1.2 m / 4 ft',GI); s=g('l.spalla'); y0=s[1]; y1=g('l.manod')[1]; x=max(60,g('l.coda')[0]-0); e=ease((t-b)/.4); yy=y1+(y0-y1)*e; x=s[0]-160
+            for w,c in((15,NE),(6,GI)): d.line((x,y1,x,yy),fill=c+(255,),width=w); [d.line((x-34,y,x+34,y),fill=c+(255,),width=w) for y in(y1,yy)]
+    elif n=='criniera': tit('THE MANE',quando(n,'mane')-.05,LE); num('NECK SHIELD',quando(n,'protect'),452,GI)
+    elif n=='ruggito': tit('THE ROAR',.2,LE); a=quando(n,'eight'); num('8 KM / 5 MILES',a,452,GI)
+    elif n=='rivali': tit('TRAINED FIGHTERS',quando(n,'know'),LE,240)
+    elif n=='tigre': tit('TIGER',.25,TI); a=quando(n,'three'); num('300 KG / 660 LB',a,452,BI,quando(n,'biggest')); num('BIGGEST CAT ALIVE',quando(n,'biggest'),452,GI)
+    elif n=='denti':
+        tit('LONGEST FANGS',quando(n,'longest'),TI); num('7-9 CM / 3 IN',quando(n,'long',1),452,GI)
+    elif n=='agguato': tit('AMBUSH HUNTER',.3,TI) if t<2.25 else None
+    elif n=='scontro': tit('THE CHARGE',quando(n,'lion'),LE)
+    elif n=='zampe': tit('FRONT PAWS',quando(n,'strikes'),TI,240)
     elif n=='vince':
-        a=.95; p=g('o.naso')
-        if t>a: testo(d,540,330,150,'ORCA',GI); testo(d,540,440,60,'WINS',BI)
+        a=quando(n,'tiger')
+        if t>a: testo(d,540,290,150,'TIGER',GI); testo(d,540,400,60,'WINS 1 VS 1',BI)
     elif n=='vero':
-        a=quando(n,'south')
-        if t>a: targa(d,540,330,'SOUTH AFRICA 2023',GI,ease((t-a)/.25),60,True)
-        b=quando(n,'under')
-        if t>b: numero(d,540,440,54,'< 2 MINUTES',BI)
-    elif n=='fuga':
-        a=quando(n,'months')
-        if t>a-.1: targa(d,540,330,'GONE FOR MONTHS',CI,ease((t-a+.1)/.25),60)
-    if n=='sotto' and 0<=t-3.22<.10: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*(1-(t-3.22)/.10))))
+        a=quando(n,'twenty')
+        if t>a: targa(d,540,330,'TURKEY 2011',GI,ease((t-a)/.25),60,True)
+        num('1 BLOW',quando(n,'single'),452,RO)
+    elif n=='branco':
+        tit('LIONS = A TEAM',quando(n,'lions'),LE); num('3 VS 1',quando(n,'against'),452,GI)
+    fl=P.get('flash',0)
+    if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im
 if __name__=='__main__':
     a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-threads','2',out],stdin=subprocess.PIPE)

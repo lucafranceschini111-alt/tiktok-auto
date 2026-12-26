@@ -12,12 +12,9 @@ M=np.zeros(N+hz*6);
 def metti(t,x,g): i=int(t*hz); M[i:i+len(x)]+=x*g if len(M[i:i+len(x)])==len(x) else 0
 tt=lambda d:np.arange(int(d*hz))/hz
 # mare: rombo profondo che respira + bollicine
-n=r.normal(0,1,N); t=np.arange(N)/hz; mare=norm(filt(n,hi=170))*(.75+.25*np.sin(2*np.pi*t/7))+.18*norm(filt(r.normal(0,1,N),350,1100))*(.5+.5*np.sin(2*np.pi*t/5+1)); 
+n=r.normal(0,1,N); t=np.arange(N)/hz; mare=.55*norm(filt(n,hi=220))*(.7+.3*np.sin(2*np.pi*t/6))+.30*norm(filt(r.normal(0,1,N),400,1500))*(.5+.5*np.sin(2*np.pi*t/4.3+1))**2
 f=np.clip(np.minimum(t/.05,(D-t)/.05),0,1); mare*=f
 def bolla(f0,d=.07): x=tt(d); return np.sin(2*np.pi*(f0*x+f0*2.2*x*x))*np.exp(-x*38)*np.clip(x*900,0,1)
-for q in np.cumsum(r.exponential(1.6,60)):
-    if q<D-.5:
-        for k in range(r.integers(2,5)): metti(q+k*r.uniform(.05,.12),bolla(r.uniform(350,900)),.035)
 def sciame(t0,n,d,g): [metti(t0+d*r.random()**1.8,bolla(r.uniform(250,1100),r.uniform(.05,.12)),g*r.uniform(.4,1)) for _ in range(n)]
 def fruscio(d,lo=250,hi=1400,picco=.5): x=tt(d); u=x/d; e=np.where(u<picco,u/picco,(1-u)/(1-picco))**2; return norm(filt(r.normal(0,1,len(x)),lo,hi)*e)
 def colpo(f0=85,d=.9): x=tt(d); return norm(np.sin(2*np.pi*(f0*x*np.exp(-x*2.2)+28*x))*np.exp(-x*5)+.5*filt(r.normal(0,1,len(x)),hi=420)*np.exp(-x*16))
@@ -25,19 +22,44 @@ def clic(f=2600,d=.03): x=tt(d); return np.sin(2*np.pi*f*x)*np.exp(-x*160)
 def eco(x,k=5,rit=.09,q=.5): o=np.zeros(len(x)+int(k*rit*hz)); [o.__setitem__(slice(int(j*rit*hz),int(j*rit*hz)+len(x)),o[int(j*rit*hz):int(j*rit*hz)+len(x)]+x*q**j) for j in range(k)]; return o
 def ping(f,d=.35): x=tt(d); return np.sin(2*np.pi*f*x)*np.exp(-x*12)*np.clip(x*400,0,1)
 for s in list(A)[1:]: metti(A[s]-.16,fruscio(.42),.085)
-metti(A['squalo']+.6,fruscio(1.5,120,700),.16); metti(A['morso']+2.60,colpo(120,.35),.42); metti(A['morso']+2.63,clic(1300,.05),.30); sciame(A['morso']+2.64,16,.6,.10); metti(A['morso']+2.95,fruscio(1.0,150,900),.16)
-for j in range(5): 
-    b=A['senso']+.15+j*.62; metti(b,colpo(62,.22),.33); metti(b+.17,colpo(52,.22),.22); metti(b,norm(filt(np.sign(np.sin(2*np.pi*95*tt(.12)))*r.random(len(tt(.12))),900,5000))*np.exp(-tt(.12)*30),.035)
-metti(A['orca']-.1,fruscio(1.1,90,500,.7),.28); 
-def canto(): x=tt(1.0); f=900+500*np.sin(np.pi*x/1.0)+60*np.sin(2*np.pi*6*x); return np.sin(2*np.pi*np.cumsum(f)/hz)*np.sin(np.pi*x)**1.5
-metti(A['orca']+.05,eco(canto(),5,.17,.45),.07)
-for j in range(5): metti(A['sonar']+1.15+j*.4,eco(clic(3000,.03)+.5*ping(1500,.2)[:len(clic(3000,.03))],6,.07,.5),.20); metti(A['sonar']+1.15+j*.4,ping(1450),.07); metti(A['sonar']+2.75+j*.4,eco(ping(980,.3),4,.1,.45),.06)
-metti(A['gruppo']+.2,eco(canto(),5,.19,.45),.075); c=canto(); metti(A['gruppo']+1.6,eco(np.interp(np.arange(0,len(c),1.3),np.arange(len(c)),c),4,.15,.45),.055); metti(A['gruppo']+3.0,eco(np.interp(np.arange(0,len(c),.85),np.arange(len(c)),c),4,.2,.45),.05)
-u=A['sotto']+3.2; x=tt(1.6); metti(u-1.6,norm(filt(r.normal(0,1,len(x)),90,800))*(x/1.6)**3,.34); metti(u,colpo(75,1.2),.85); metti(u,fruscio(.7,200,2500,.05),.3); sciame(u,60,1.4,.13)
-metti(A['gira']+.5,fruscio(2.1,110,800),.30); sciame(A['gira']+.3,20,1.6,.09); metti(A['fermo']+1.45,colpo(45,1.4),.30); sciame(A['fermo']+.6,9,1.0,.08)
-metti(A['vince']+.8,colpo(55,1.4),.45); metti(A['vince']+.95,eco(canto(),6,.2,.5),.085); 
-for j in range(5): metti(A['vero']+.3+j*1.1,fruscio(.9,130,700),.12)
-for j in range(4): metti(A['fuga']+.1+j*.65,fruscio(.8,130,700),.12)
+def ruggito(d=1.6,f0=72,forte=1.):
+    """voce di felino: corde vocali ruvide dentro una gola grande"""
+    x=tt(d); u=x/d; f=f0*(1+.55*np.sin(np.pi*np.clip(u*1.15,0,1))**1.2)*(1+.035*filt(r.normal(0,1,len(x)),hi=30)/.02*.02); ph=2*np.pi*np.cumsum(f)/hz; g=np.zeros(len(x))
+    for k in range(1,26): g+=np.sin(k*ph+r.uniform(0,6))/k**.75
+    g*=1+.75*np.sin(2*np.pi*np.cumsum(23+9*np.sin(2*np.pi*1.3*x))/hz); g=g/np.max(abs(g))+.55*norm(filt(r.normal(0,1,len(x)),200,2600)); y=np.zeros(len(x))
+    for c,b,a_ in((310,120,1.),(640,170,.8),(1150,260,.42),(2300,500,.16)): y+=a_*filt(g,c-b/2-40,c+b/2+40)
+    y=np.tanh(norm(y)*2.4); e=np.minimum(np.clip(u/.10,0,1),np.clip((1-u)/.45,0,1))**1.1; return norm(y*e+.25*norm(filt(r.normal(0,1,len(x)),60,240))*e)
+def ringhio(d=.7,f0=48): return ruggito(d,f0)
+def zampa(g=1.): return colpo(95,.22)*g
+def schiaffo(): x=tt(.35); return norm(np.sin(2*np.pi*(120*x*np.exp(-x*6)+40*x))*np.exp(-x*13)+.8*filt(r.normal(0,1,len(x)),300,3800)*np.exp(-x*30))
+def passi(t0,t1,T,g):
+    q=t0; k=0
+    while q<t1: metti(q+(k%2)*.02,norm(filt(r.normal(0,1,int(.09*hz)),120,900)*np.exp(-tt(.09)*45)),g); q+=T; k+=1
+def grilli(t0,t1,g):
+    q=t0
+    while q<t1: x=tt(.22); metti(q,np.sin(2*np.pi*4300*x)*(np.sin(2*np.pi*32*x)>0)*np.sin(np.pi*x/.22),g*r.uniform(.5,1)); q+=r.uniform(.45,.9)
+def uccello(t0,g): x=tt(.5); f=1900+700*np.sin(2*np.pi*3*x)+300*np.sin(2*np.pi*11*x); metti(t0,eco(np.sin(2*np.pi*np.cumsum(f)/hz)*np.sin(np.pi*x/.5)**2,3,.13,.35),g)
+metti(A['chi']+.0,ringhio(1.1,52),.16)
+passi(A['leone']+.05,B['leone'],.2875,.10); metti(A['criniera']+1.9,fruscio(1.3,200,1500),.22); metti(A['criniera']+.1,fruscio(1.6,150,900),.12)
+metti(A['ruggito']+.30,eco(ruggito(2.0,78),7,.21,.52),.50); metti(A['ruggito']+.32,colpo(48,1.6),.25)
+metti(A['rivali']+.15,ringhio(1.0,66),.20); 
+for q in(1.02,1.42,1.77,2.17,2.52,2.92,3.27): metti(A['rivali']+q+.23,schiaffo(),.17)
+metti(A['rivali']+1.7,ruggito(.9,92),.14); metti(A['rivali']+2.9,ruggito(.9,84),.13)
+for q in(.3,1.5,2.7): uccello(A['tigre']+q,.028)
+passi(A['tigre']+.05,B['tigre'],.2875,.07); grilli(A['tigre'],B['agguato']-1.3,.012); metti(A['tigre']+.05,ringhio(1.0,58),.16)
+metti(A['denti']+.2,ruggito(1.3,88),.22); metti(A['denti']+1.4,ping(2100,.4),.05)
+passi(A['agguato']+.3,A['agguato']+1.7,.42,.05); j=A['agguato']+2.22; metti(j-.55,ringhio(.6,60),.16); metti(j,zampa(),.35); metti(j,fruscio(1.0,150,1800,.55),.45); metti(j+.05,ruggito(1.1,104),.42)
+metti(A['scontro']+.1,ringhio(1.2,54),.18); c=A['scontro']+1.35
+for q in np.arange(0,B['scontro']-c,.23): metti(c+q,zampa(),.30); metti(c+q+.065,zampa(.7),.26)
+metti(c,ruggito(1.3,80),.20); metti(B['scontro']-1.0,norm(filt(r.normal(0,1,hz),90,900))*(tt(1.)**3),.28)
+metti(A['zampe']+.1,ruggito(1.0,100),.24)
+for q in(1.55,2.22): u=A['zampe']+q; metti(u-.16,fruscio(.24,400,3000,.7),.30); metti(u,schiaffo(),.75); metti(u,colpo(70,.9),.60)
+metti(A['zampe']+1.62,ruggito(.7,76),.18)
+metti(A['vince']+2.3,eco(ruggito(1.5,98),6,.2,.5),.42); metti(A['vince']+2.2,colpo(50,1.6),.40); passi(A['vince']+.05,A['vince']+2.1,.2875,.07)
+passi(A['vero']+.1,A['vero']+2.2,.2875,.06); metti(A['vero']+3.4,ringhio(1.0,62),.18); u=A['vero']+5.22; metti(u-.16,fruscio(.24,400,3000,.7),.30); metti(u,schiaffo(),.8); metti(u,colpo(62,1.3),.70); [metti(u+.02+k*.05,ping(f,.35),.035) for k,f in enumerate((3100,2700,3500))]
+passi(A['branco'],A['branco']+2.85,.19,.08); metti(A['branco']+1.5,ruggito(1.0,74),.20); metti(A['branco']+1.75,ruggito(.9,86),.15); c=A['branco']+2.90
+for q in np.arange(0,B['branco']-c,.125): metti(c+q,zampa(.8),.22)
+metti(c+.1,ruggito(1.1,82),.20); metti(A['fine'],ringhio(1.1,52),.14); metti(A['fine']+2.0,ringhio(.8,60),.14)
 M=M[:N]; env=np.sqrt(np.maximum(sosfilt(butter(1,5,'low',fs=hz,output='sos'),v*v),0)); duck=1-.38*np.clip(env/.06,0,1)
 mix=v+(M*.9+mare*.10)*duck; e=np.clip((D-t)/.04,0,1); mix*=e; sf.write('mix.wav',mix*.8,hz); 
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=9,volume=0.8dB','-ar','48000','-ac','2','audio.wav'],check=True)
