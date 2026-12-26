@@ -1,0 +1,2 @@
+P=/home/user/blender-env/bin/python; N=$($P -c "import monta;print(monta.NF)"); echo $N; for i in 0 1 2 3; do $P monta.py $((N*i/4)) $((N*(i+1)/4)) m$i.mp4 & done; wait
+printf "file m%d.mp4\n" 0 1 2 3 > l.txt; ffmpeg -y -loglevel error -f concat -safe 0 -i l.txt -i audio.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart chi-vince-leone-tigre.mp4; echo FATTO; ls -la chi-vince-leone-tigre.mp4

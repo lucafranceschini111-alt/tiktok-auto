@@ -83,14 +83,14 @@ def grafica(im,k,T):
     elif n=='vero':
         a=quando(n,'twenty')
         if t>a: targa(d,540,330,'TURKEY 2011',GI,ease((t-a)/.25),60,True)
-        num('1 BLOW',quando(n,'single'),452,RO)
+        tit('1 BLOW',quando(n,'single'),(255,110,110),440)
     elif n=='branco':
         tit('LIONS = A TEAM',quando(n,'lions'),LE); num('3 VS 1',quando(n,'against'),452,GI)
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im
 if __name__=='__main__':
-    a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-threads','2',out],stdin=subprocess.PIPE)
+    a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-threads','2',out],stdin=subprocess.PIPE)
     # ogni fotogramma dal giro più recente che lo contiene
     DOVE={}
     for giro in sorted(glob.glob('pezzi*/')):
