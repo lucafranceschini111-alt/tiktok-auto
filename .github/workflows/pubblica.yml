@@ -1,7 +1,10 @@
 name: Video TikTok
 on:
   schedule:
-    - cron: "17 16 * * *" # ogni giorno alle 16:17 UTC (17:17 in Italia d'inverno, 18:17 d'estate)
+    # tre video al giorno (orari UTC; GitHub può partire anche con ore di ritardo)
+    - cron: "23 11 * * *"
+    - cron: "17 16 * * *"
+    - cron: "41 21 * * *"
   workflow_dispatch:
     inputs:
       pubblica:
@@ -13,7 +16,7 @@ on:
         type: string
         default: ""
       stile:
-        description: "Immagini: automatico alterna un video con riprese vere e uno con disegni"
+        description: "Immagini: automatico fa due video disegnati e uno con riprese vere"
         type: choice
         options: [automatico, riprese, disegni]
         default: automatico
@@ -66,6 +69,10 @@ jobs:
             output/video.mp4
             output/post.json
           retention-days: 7
+      - name: Mette la prova in una bozza privata, da guardare
+        if: github.event_name == 'workflow_dispatch' && !inputs.pubblica
+        continue-on-error: true
+        run: gh release create "prova-$GITHUB_RUN_ID" output/video.mp4 output/post.json --draft --title "Prova $GITHUB_RUN_ID" --notes ""
       - name: Controlla Buffer (non pubblica)
         if: github.event_name == 'workflow_dispatch' && !inputs.pubblica
         continue-on-error: true

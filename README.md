@@ -1,6 +1,6 @@
 # TikTok automatico
 
-Ogni giorno: scrive un testo dal tuo prompt (Gemini), lo legge con una voce inglese espressiva (Kokoro),
+Tre volte al giorno (due video con disegni, uno con riprese vere): scrive un testo dal tuo prompt (Gemini), lo legge con una voce inglese espressiva (Kokoro),
 monta clip di repertorio (Pixabay) con i sottotitoli e pubblica su TikTok (Buffer).
 Gira su GitHub Actions, quindi il tuo computer può restare spento.
 
@@ -22,7 +22,7 @@ Gira su GitHub Actions, quindi il tuo computer può restare spento.
 
 - **Prova**: Actions > Video TikTok > Run workflow, con "Pubblica" spento. Scarica il video e guardalo.
 - **Prima pubblicazione**: uguale, con "Pubblica" acceso. Controlla il risultato su TikTok.
-- **Automatico**: da quel momento parte ogni giorno. L'orario è in `.github/workflows/pubblica.yml` (UTC).
+- **Automatico**: da quel momento parte tre volte al giorno. Gli orari sono in `.github/workflows/pubblica.yml` (UTC).
 - **Per fermarlo**: Actions > Video TikTok > menu "..." > Disable workflow.
 
 Il programma pianificato parte appena carichi i file: finché mancano le chiavi, si ferma con un errore
@@ -34,4 +34,4 @@ e non pubblica nulla.
 - Il programma chiede a Buffer di attivare l'etichetta IA di TikTok.
   Controlla sul primo post che l'etichetta compaia davvero.
 - GitHub può avviare con ritardo i lavori pianificati e li sospende dopo 60 giorni senza attività nel repository.
-- I piani gratuiti hanno limiti che possono cambiare: un video al giorno è un uso leggero.
+- I piani gratuiti hanno limiti che possono cambiare: tre video al giorno sono un uso leggero.

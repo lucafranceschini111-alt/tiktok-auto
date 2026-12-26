@@ -52,9 +52,11 @@ def valida(d):
             "da_evitare": [x.strip().lower() for x in d.get("da_evitare", []) if x.strip()], "hashtag": d.get("hashtag", []), "scene": scene}
 
 
-def scrivi_testo():
+def scrivi_testo(tipo):
     storico = json.loads(STORICO.read_text(encoding="utf-8"))
     parole = int(CFG["durata_secondi"] * 3.1)
+    scelta = ("Il video usa disegni creati apposta: vanno bene anche animali rari, abissali o notturni, purché riconoscibili." if tipo == "disegni" else
+              "Il video usa vere riprese di repertorio: scegli un animale filmatissimo (es. cane, gatto, elefante, leone, delfino, gufo, cavallo).")
     richiesta = f"""Scrivi il testo di un video TikTok in {CFG['lingua']}.
 Tema del canale: {CFG['prompt']}
 Titolo, descrizione, hashtag e testo delle scene devono essere tutti in {CFG['lingua']}.
@@ -70,8 +72,7 @@ Il testo viene letto ad alta voce da un narratore energico: scrivilo per tenere 
 - Il fatto più sorprendente dopo il primo va nell'ultima scena. L'ultima frase deve ricollegarsi alla prima.
   Niente saluti, niente "follow for more", niente morale finale.
 Solo fatti veri e verificabili: se non sei sicuro, non scriverlo, e non esagerare i fatti per fare effetto.
-Niente emoji nel testo parlato e numeri scritti in lettere. Il video usa vere riprese di repertorio: scegli un animale
-comune negli archivi video. "animale" è il suo nome comune in INGLESE, una o due parole (es. "octopus").
+Niente emoji nel testo parlato e numeri scritti in lettere. {scelta} "animale" è il suo nome comune in INGLESE, una o due parole (es. "octopus").
 "da_evitare": da 3 a 8 nomi in INGLESE di animali simili che non devono comparire (es. per "cat": lion, tiger, dog).
 Per ogni scena dai "ricerca": 2-3 parole in INGLESE che iniziano con quel nome e descrivono cosa
 si vede (es. "octopus swimming").
@@ -205,24 +206,25 @@ def cerca_clip(ricerca, animale, da_evitare, durata, usati):
             f = min(grandi, key=lambda f: f["height"]) if grandi else max(file, key=lambda f: f["height"])
             # prima quelli che mostrano l'animale, poi i verticali, i più lunghi e i più definiti
             etichette = {e.strip() for e in v.get("tags", "").lower().split(",")}
-            fuori_tema = bool(animale) and (not contiene(etichette, animale) or
+            # "sea otter" vale anche come "otter"
+            fuori_tema = bool(animale) and (not (contiene(etichette, animale) or contiene(etichette, animale.split()[-1])) or
                                             any(contiene(etichette, x) for x in da_evitare))
             scelte.append((fuori_tema, f["width"] > f["height"], v.get("duration", 0) < durata, -min(f["height"], H), v["id"], f["url"]))
         if not scelte:
             print(f"Nessun video trovato per '{ricerca}'")
             return None
-        if min(scelte)[0] and ricerca != animale:
-            print(f"Nessuna clip sicura per '{ricerca}', cerco '{animale}'")
+        if min(scelte)[0]:
+            print(f"Nessuna clip sicura per '{ricerca}'")
             return None
-        fuori_tema, *_, ident, link = min(scelte)
-        print(f"Clip per '{ricerca}': {ident}{' (animale non confermato)' if fuori_tema else ''}")
+        *_, ident, link = min(scelte)
+        print(f"Clip per '{ricerca}': {ident}")
         dest = OUT / f"clip{ident}.mp4"
         with requests.get(link, timeout=120, stream=True) as d:
             d.raise_for_status()
             with open(dest, "wb") as fh:
                 for pezzo in d.iter_content(1 << 20):
                     fh.write(pezzo)
-        usati.add(ident)
+        usati[ident] = dest
         return dest
     except (requests.RequestException, KeyError, ValueError) as e:
         # niente dettagli dell'errore: l'indirizzo contiene la chiave
@@ -248,8 +250,14 @@ def crea_scena(i, s, animale, da_evitare, usati):
     clip = cerca_clip(s.get("ricerca", ""), animale, da_evitare, s["durata"], usati)
     if not clip and animale:
         clip = cerca_clip(animale, animale, da_evitare, s["durata"], usati)
+    salto = 0.0
+    if not clip and usati:  # meglio l'animale giusto già visto, da un altro punto, che uno sbagliato
+        clip = list(usati.values())[i % len(usati)]
+        lungo = float(esegui(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip]))
+        salto = max(0.0, lungo - s["durata"]) * ((i * 0.37 + 0.45) % 1)
+        print(f"Riuso {clip.name} dal secondo {salto:.1f}")
     if clip:
-        ingresso = ["-stream_loop", "-1", "-i", clip]
+        ingresso = ["-stream_loop", "-1", "-ss", f"{salto:.2f}", "-i", clip]
         filtro = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=saturation=1.15"
         # avvicinamento lento e, a metà, stacco più stretto
         k = round((stacco(s) or 99) * FPS)
@@ -329,12 +337,13 @@ Format: Layer, Start, End, Style, Text"""]
 
 
 def stile():
-    """Un video con riprese vere e uno con disegni, a turno (STILE nell'ambiente forza la scelta)."""
+    """Ogni tre video due sono disegnati e uno ha riprese vere (STILE nell'ambiente forza la scelta)."""
     scelto = os.environ.get("STILE", "").strip()
     if scelto in ("riprese", "disegni"):
         return scelto
     storico = json.loads(STORICO.read_text(encoding="utf-8"))
-    return "riprese" if storico and storico[-1].get("stile") == "disegni" else "disegni"
+    ultimi = [s.get("stile", "riprese") for s in storico[-2:]]
+    return "riprese" if ultimi == ["disegni", "disegni"] else "disegni"
 
 
 def scene_disegnate(scene):
@@ -348,13 +357,14 @@ def crea():
     OUT.mkdir(exist_ok=True)
     for f in OUT.iterdir():
         f.unlink()
+    tipo = stile()
+    print("Stile:", tipo)
     testo = os.environ.get("TESTO_PROVA")  # per provare senza Gemini: percorso di un JSON già pronto
-    post = valida(json.loads(Path(testo).read_text(encoding="utf-8"))) if testo else scrivi_testo()
+    post = valida(json.loads(Path(testo).read_text(encoding="utf-8"))) if testo else scrivi_testo(tipo)
     scene = post["scene"]
     print("Argomento:", post["titolo"])
     crea_voce(scene)
-    tipo, file = stile(), None
-    print("Stile:", tipo)
+    file = None
     if tipo == "disegni":
         try:
             file = scene_disegnate(scene)
@@ -362,7 +372,7 @@ def crea():
             print(f"Disegni non riusciti, passo alle riprese: {type(e).__name__} {str(e)[:200]}")
             tipo = "riprese"
     if not file:
-        usati = set()
+        usati = {}  # clip già scaricate
         file = [crea_scena(i, s, post["animale"], post["da_evitare"], usati) for i, s in enumerate(scene)]
     totale, cambi = 0.0, []
     for s in scene:
