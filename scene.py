@@ -1,74 +1,99 @@
 from mondo import *
 import mondo as W
 P_=lambda t,k=1.,**x:{**fermo(t),'t':t,**x}
-C_=lambda t0,**x:{**fermo_c(t0),**x}
-SG,SC=.86,.96   # scala del giaguaro e del caimano
-def rec_m(g):
-    """punto in cui il tronco era stretto tra i denti"""
-    _,k=felini.vertici(g.D,P_(3.24,bocca=.40,testaz=-.10,testa=-.06,collo=-.03),(0,0,0),0,1.); return k['zanna']*.42+k['bocca']*.58
-def nuca(k,p,loc,yaw,sc): # punto dietro la testa del caimano
-    v,K=W.cai.D.vertici(p,loc,yaw,sc); return K['fronte']*.80+K['spalla']*.20
+T_=lambda t0,**x:{**fermo_t(t0),**x}
+SO,ST=1.0,1.12   # scala dell'orso e del tricheco
+def miscela(a,b,k):
+    """pose intermedie, anche dentro le zampe"""
+    if k<=0: return a
+    if k>=1: return b
+    o={}
+    for q in {**a,**b}:
+        x,y=a.get(q),b.get(q)
+        if isinstance(x,dict) or isinstance(y,dict): x=x or dict(x=0,z=0,a=0); y=y or dict(x=0,z=0,a=0); o[q]={w:x.get(w,0)*(1-k)+y.get(w,0)*k for w in {**x,**y}} if 'fk' not in x and 'fk' not in y else (x if k<.5 else y)
+        else: o[q]=(x or 0)*(1-k)+(y or 0)*k
+    return o
+def punto(D,p,nome,yaw=0,sc=1.):
+    """dove sta un punto del corpo se l'animale e' nell'origine"""
+    R,Tr=D.scheletro(p); os_,q=D.CH[nome]; i=D.IX[os_]; return (rz(yaw)*sc)@(R[i]@A(*q)+Tr[i])
+def su(k,t,ps,pd,**x):
+    b=fermo(t); o=dict(t=t,pitch=1.05*k,dz=.03*k+b['dz']*(1-k),dx=.06*k,sch1=.12*k,sch2=.08*k,collo=-.50*k,testa=-.45*k)
+    for n,a in(('as',ps),('ad',pd)): o[n]=dict(fk=a,mix=ls(k,0,.35))
+    o['ps']=dict(x=.04*k,z=0,a=0,y=.05*k); o['pd']=dict(x=.16*k,z=0,a=0,y=-.05*k); o.update(x); return o
+def zampata(e):
+    c=ls(e,-.30,-.06); g=ls(e,-.03,.13); r=ls(e,.22,.60); v0=np.array([.25,.75,-.4,.12]); v1=np.array([1.75,.95,.35,.45]); v2=np.array([.90,.05,-.55,-.35]); v=v0+(v1-v0)*c; v=v+(v2-v)*g; return v+(v0-v)*r
 def scena(n,t,d,T):
-    gia,cai=W.gia,W.cai; K={}; E=[]; u=t/d; an=[[],[]]; c=(0,0,0); fl=0; tinta='#d9b27a'; SP='#e9fff6'
-    for o in gia.o+cai.o: o.hide_render=True
-    W.NIN.location=(0,0,0)
-    if getattr(cai,'sporco',0) and n not in('corazza','denti'): colora(cai.o[0],cai.c); cai.sporco=False
-    LIB=lambda X:[(X+q*1.1,w,1.0) for q in range(-5,6) for w in(-2.2,-1.1,0.,1.1)]
-    TR=dict(tinta='#3f6f86',schiuma='#ffe2c0')
+    ors,tri=W.ors,W.tri; K={}; E=[]; u=t/d; an=[[],[]]; c=(0,0,0); fl=0; tinta='#f4faff'
+    for o in ors.o+tri.o: o.hide_render=True
+    W.NIN.location=(0,0,0); aurora(T)
     if n in('chi','fine'):
-        tt=t if n=='chi' else t-d; ambiente('tramonto',sole=(8.5,46,18)); W.ROC.hide_render=False; W.ROC.location=(.42,1.65,.0); W.ERBA.location=(0,8.2,0); erba(tt); fiume(tt+3,**TR,urti=[(-.2,-1.0,tt+3-(tt*1.0)%1.6,.35)])
-        b=.30+.16*math.sin(tt*2.2); K['g']=gia.posa(0,P_(tt,bocca=b,testaz=-.42,colloz=-.24,collo=-.10,testa=-.10+.03*math.sin(tt*2.2),piega=-.18),(.72,1.65,1.17),yaw=-1.98,sc=1.0)
-        K['c']=cai.posa(0,{**nuota_c(tt,.5),'pitch':.20,'collo':.10,'testa':.20,'testaz':.16,'bocca':.62+.10*math.sin(tt*2.6+1)},(-.62,-1.0,-.06),yaw=-.92,sc=1.30); z=mix(7.1,6.4,ls(tt,-3,3)); camera((.05,-z,1.35),(.05,0,1.42),25,t=tt,luce=1.7)
-    elif n=='giag':
-        v=VEL['passo']*SG; x=v*t; ambiente('giungla'); K['g']=gia.posa(0,{**andatura('passo',t+.3),'t':t,'testaz':-.14*math.sin(t*1.2),'collo':-.12},(x-1.0,0,0),sc=SG); k=ls(t,.6,2.0); a=mix(-10,-60,k); r=mix(3.1,5.5,k); cx=mix(.86,.0,k)-1.0; camera((x+cx+r*math.cos(math.radians(a)),r*math.sin(math.radians(a)),mix(.65,.85,k)),(x+cx,0,mix(.92,.78,k)),mix(23,26,k),t=t,luce=1.9); erba(T,dx=x,togli=[(x-.8+j*.6,0,.5) for j in range(-2,5)]+[(CAM_()[0],CAM_()[1],2.4)]); c=(x-1,0,0)
+        tt=t if n=='chi' else t-d; ambiente('aurora'); aurora(tt+4); W.ROC.hide_render=False; W.ROC.location=(.55,1.75,.34)
+        b=.30+.16*math.sin(tt*2.2); K['o']=ors.posa(0,P_(tt,bocca=b,testaz=-.40,colloz=-.22,collo=-.14,testa=-.12+.03*math.sin(tt*2.2),piega=-.14),(.84,1.80,1.51),yaw=-1.98,sc=1.08)
+        K['t']=tri.posa(0,T_(tt,bocca=.40+.14*math.sin(tt*2.6+1),collo=.12+.03*math.sin(tt*1.6),testa=.10,testaz=-.28,colloz=-.12),(-.92,-.70,0),yaw=-.60,sc=1.0); z=mix(7.3,6.6,ls(tt,-3,3)); camera((.05,-z,1.30),(.05,0,1.50),25.5,t=tt,luce=1.9)
+    elif n=='orso':
+        v=VEL['passo']; x=v*t; ambiente('polo'); K['o']=ors.posa(0,{**andatura('passo',t),'t':t,'testaz':-.14*math.sin(t*1.2),'collo':-.05,'bocca':.05},(x-1.0,0,0),sc=SO); k=ls(t,.6,2.0); a=mix(-14,-66,k); r=mix(3.7,6.6,k); cx=mix(1.0,.12,k)-1.0; camera((x+cx+r*math.cos(math.radians(a)),r*math.sin(math.radians(a)),mix(.85,1.0,k)),(x+cx,0,mix(1.02,.88,k)),mix(23,26.5,k),t=t,luce=1.7); c=(x-1,0,0); q=VEL['passo']; E=[(j*.2875,(v*j*.2875-1.0+(.55 if j%2 else -.55),.2*(-1)**(j//2),.03),9,.7) for j in range(14)]
+    elif n=='naso':
+        ambiente('polo'); W.TERRA.location=(0,8.75,0); W.PIANO.location=(0,301.2,0); W.SEZ.hide_render=False; W.BER.location=(0,2,0); tw=min(t,1.15); x=-1.62+VEL['passo']*.62*tw; k=ls(t,.75,1.45); sn=math.sin(t*13)*.5+math.sin(t*21)*.3; p=miscela({**andatura('passo',tw*.62),'t':t},P_(t),ls(t,1.0,1.25)); p={**p,'collo':-.10-.42*k+.025*sn*k,'testa':-.02-.40*k+.05*sn*k,'dz':p.get('dz',0)-.05*k,'pitch':-.05*k,'bocca':.02,'testaz':.10*math.sin(t*2.1)*k}
+        K['o']=ors.posa(0,p,(x,.62,0),yaw=-.05,sc=SO); foca((-.16,.26,-1.725),t,su=.12*ls(t,2.4,2.9),sc=1.45,yaw=-.55); n0=K['o']['naso']; f0=A(.32,.15,-1.30)
+        for j in range(5):
+            e=((t-1.5)*.62+j/5)%1; 
+            if t-1.5>(1-j/5)*0 and (t-1.5)*.62+j/5>=1 or (t-1.5)*.62>e>0 and t>1.5: q=f0*(1-e)+(n0+A(.02,-.12,-.02))*e+A(.10*math.sin(e*7+t),-.25*math.sin(math.pi*e),0); an[0].append(anello(q,(0,-.35,1),.07+.10*math.sin(math.pi*e),.026*min(1,e*6,(1-e)*6)+.003,30))
+        K['s']={'su':A(-1.02,0,-.02),'giu':A(-1.02,0,-.98)}; camera((-.10,mix(-7.2,-6.5,u),mix(.35,.20,u)),(-.30,0,-.42),mix(27,26,u),t=t,luce=.55,f=50,mano=.6)
     elif n=='nuota':
-        ambiente('riva'); W.ERBA.location=(0,8.2,0); v=1.05; X=v*t-2.4; tp=2.75; g=ls(t,tp-.15,tp+.10)*(1-ls(t,tp+.35,tp+.75)); e=(t-tp+.45)/1.05
-        K['g']=gia.posa(0,{**andatura('passo',t*1.5),'t':t,'pitch':.13+.10*g,'dz':.03*math.sin(t*5.2),'collo':-.10+.25*g,'testa':-.02+.02*math.sin(t*5.2),'bocca':.08+.62*g,'testaz':-.10*math.sin(t*1.4),'coda':.35},(X-.4+.35*g,0,-.68+.10*g),sc=.92)
-        if 0<e<1: salmone(0,(X+1.05+.55*e,-.10,.05+3.3*e*(1-e)*.92),math.atan2(3.3*.92*(1-2*e),.55+1.05)*.8,0.,t)
-        fiume(T,x0=X,ndx=0.,urti=[(v*q-2.4+.45,-.05,T-t+q,.75) for q in np.arange(max(-2,math.floor((t-2.2)/.30)*.30),t,.30)]); q_=int(t/.12); E=[(j*.12,(v*j*.12-2.4+.62,-.15 if j%2 else .15,.18),14,.85) for j in range(max(0,q_-10),q_+1)]+[(tp-.45,(v*tp-2.4+.7,-.1,.2),40,1.7),(tp+.55,(v*tp-2.4+1.7,-.1,.2),40,1.7)]; tinta=SP
-        a=math.radians(mix(-44,-64,ls(t,0,3.))); r=mix(4.6,5.0,u); camera((X+.45+r*math.cos(a),r*math.sin(a),mix(.95,.80,u)),(X+.25,0,.40),21.5,t=t,luce=1.9,f=24); erba(T); c=(X,0,0)
-    elif n=='morso':
-        ambiente('giungla'); t1=1.62
+        ambiente('polo'); v=1.05; X=v*t-2.0; w=t*3.6; K['o']=ors.posa(0,{**andatura('passo',t*1.35),'t':t,'pitch':.10+.02*math.sin(w),'dz':.030*math.sin(w),'collo':.02,'testa':.02-.02*math.sin(w),'bocca':.10+.05*math.sin(t*4),'testaz':-.12*math.sin(t*1.4)},(X-.4,0,-.80),sc=SO)
+        fiume(T,x0=X,ndx=0.,urti=[(v*q-2.0+.75,-.05,T-t+q,.75) for q in np.arange(max(-2,math.floor((t-2.2)/.30)*.30),t,.30)]); q_=int(t/.12); E=[(j*.12,(v*j*.12-2.0+.55,-.22 if j%2 else .22,.18),14,.85) for j in range(max(0,q_-10),q_+1)]; a=math.radians(mix(-34,-62,ls(t,0,3.2))); r=mix(4.7,5.6,u); camera((X+.45+r*math.cos(a),r*math.sin(a),mix(.95,1.05,u)),(X+.25,0,.42),23,t=t,luce=1.0,f=24); c=(X,0,0)
+    elif n=='tric':
+        ambiente('polo'); v=VELT*ST; x=v*t; K['t']=tri.posa(0,{**striscia(t),'bocca':.10+.08*math.sin(t*1.5)},(x-.8,0,0),sc=ST); k=ls(t,.45,1.8); a=mix(-14,-58,k); r=mix(3.3,7.4,k); cx=mix(1.0,-.05,k)-.8; camera((x+cx+r*math.cos(math.radians(a)),r*math.sin(math.radians(a)),mix(.75,1.15,k)),(x+cx,0,mix(1.02,.80,k)),mix(25,29,k),t=t,luce=1.1,scossa=.006); E=[(j*W.marini.PT['T']/2+.1,(v*j*W.marini.PT['T']/2-.8+(.6 if j%2 else -1.2),.5*(-1)**j,.03),16,1.) for j in range(12)]; c=(x-.8,0,0)
+    elif n=='zanne':
+        t1=1.86
         if t<t1:
-            b=.08+.62*ls(t,.10,.75); sn=1.24; r1=max(0,t-sn); b*=1-ls(t,sn-.07,sn); im=math.exp(-r1*9)*(r1>0); K['g']=gia.posa(0,P_(t,bocca=b,testa=.12*ls(t,.1,.8)*(1-ls(t,sn-.07,sn)),testaz=-.12,collo=-.02),(0,0,0)); a=math.radians(mix(-40,-28,u*2.5)); r=mix(2.0,1.62,ls(t,0,1.3)); camera((1.16+r*math.cos(a),r*math.sin(a),1.05),(1.12,0,1.14),22,t=t,luce=2.0,f=30,scossa=.03*im); av=U(.86,-.5,.05)
-            if 0<r1<.6: an[0].append(anello(K['g']['zanna']+av*.12,av,.10+r1*1.5,.05*(1-r1/.6)+.004,30))
+            ambiente('polo'); K['t']=tri.posa(0,T_(t,bocca=.06,collo=.05+.05*ls(t,.1,1.),testa=.04,testaz=-.16+.10*math.sin(t*1.3),colloz=-.06),(0,0,0),sc=ST); a=math.radians(mix(-46,-30,u*2.6)); r=mix(3.3,2.75,ls(t,0,1.5)); camera((1.15+r*math.cos(a),r*math.sin(a),.92),(1.12,0,.98),25,t=t,luce=1.2,f=30)
         else:
-            s=t-t1; tk=1.62; r1=max(0,s-tk); str_=ls(s,.25,tk)*(s<tk); im=math.exp(-r1*7)*(r1>0); tr=.02*str_*math.sin(s*55); K['g']=gia.posa(0,P_(t,bocca=.40*(1-ls(r1,0,.05))+.50*ls(r1,.45,.75)*(1-ls(r1,1.2,1.5)),testaz=-.10+tr*2+.10*math.sin(s*3)*(s<tk),testax=.10*math.sin(s*6)*str_,testa=-.06*str_+.10*ls(r1,.4,.7),collo=-.03),(0,0,0)); m=(K['g']['zanna']*.42+K['g']['bocca']*.58); m0=m if s<tk else rec_m(gia); tronco(m0+A(-.035,0,.0),r1,rx(.10*math.sin(s*6)*str_)); a=math.radians(mix(-30,-22,ls(s,0,3))); r=mix(2.75,2.45,ls(s,0,tk)); camera((1.12+r*math.cos(a),r*math.sin(a),1.12),(1.06,0,1.10),24,t=t,luce=2.0,f=30,scossa=.006*str_+.05*im); E=[(t1+tk,tuple(m0+A(0,q*.05,0)),45,1.5) for q in(-1,1)]; tinta='#e2bd86'; fl=max(0,1-r1/.08)*(r1>0)
-        erba(T,togli=[(0,0,3.6)])
-    elif n=='caim':
-        ambiente('riva'); W.ERBA.location=(0,0,0); v=VELC*SC; x=v*t; K['c']=cai.posa(0,{**cammina(t),'bocca':.06+.05*math.sin(t*1.5)},(x-.5,0,0),sc=SC); k=ls(t,.35,1.5); a=mix(-16,-50,k); r=mix(2.3,5.2,k); cx=mix(1.05,.12,k)-.5; camera((x+cx+r*math.cos(math.radians(a)),r*math.sin(math.radians(a)),mix(.55,1.75,k)),(x+cx,0,mix(.40,.38,k)),mix(23,27.5,k),t=t,luce=1.9); fiume(T,y0=6.6,z0=-.10,nin=True,da=2.3); W.NIN.location=(0,1.2,0); erba(T,togli=LIB(x)+[(CAM_()[0],CAM_()[1],2.4)]+[(q*1.0,3.6+w,1.0) for q in range(-6,7) for w in(0,1.2,2.4,3.4)]); c=(x,0,0)
-    elif n=='denti':
-        ambiente('riva'); tc,tg=3.05,3.45; o=ls(t,.10,.75); b=.10+.66*o+.02*math.sin(t*3); k=ls(t,2.2,2.75); cad=max(0,t-tc); cr=ls(t,tg,tg+.55); K['c']=cai.posa(0,C_(t,bocca=b,testa=.30*o,collo=.10*o,testaz=-.05),(0,0,0),sc=1.25,dente=(0,1.) if t<tc else (4.6*cad*cad+.02,0.) if t<tg else (0,max(.02,cr))); g_=ls(t,tg,tg+.3)*(1-ls(t,4.3,4.6)*.4); cc=cai.c.copy(); cc[cai.D.den]=cc[cai.D.den]*(1-g_)+lin('#ffc21f')*g_; colora(cai.o[0],cc); cai.sporco=True; z_=K['c']['zanna']; h=K['c']['naso']; f0=A(1.18,0,.60); f1=z_+A(-.06,-.02,-.005); a=math.radians(mix(mix(-52,-34,ls(t,0,2.2)),-58,k)); r=mix(mix(2.9,2.35,ls(t,0,1.4)),1.30,k); p=f0*(1-k)+f1*k; camera(p+A(r*math.cos(a),r*math.sin(a),mix(.10,-.02,k)),p,mix(26,20,k),t=t,luce=2.3,f=30,mano=mix(1,.4,k),fuoco=mix(r*.9,r,k)); erba(T,togli=[(0,0,3.8)]); fiume(T,y0=7.4,z0=-.10,nin=False,da=3.0)
-    elif n=='corazza':
-        ambiente('riva'); K['c']=cai.posa(0,C_(t,bocca=.05,testaz=.06*math.sin(t*1.2),codaamp=.16),(0,0,0),sc=SC); k=ls(t,0,3.0); xx=mix(-1.25,.45,k); camera((xx+.55,mix(-1.75,-1.45,k),mix(1.95,1.75,k)),(xx+.10,.05,.34),25,t=t,luce=1.9,f=26); x=cai.D.P[:,0]; pa=cai.D.parte; b=np.exp(-((x-mix(-1.7,1.3,ls(t,.25,1.35)))/.16)**2)*(pa>=50); pu=(pa>=50)*(ls(t,1.5,1.75)*(.45+.35*math.sin((t-1.5)*9))); g=np.clip(b*1.0+pu*.8,0,1)[:,None]; colora(cai.o[0],np.clip(cai.c*(1-g*.75)+lin('#ffd23f')*g*.95,0,1)); cai.sporco=True; erba(T,togli=LIB(0)+[(CAM_()[0],CAM_()[1],1.6),(xx,-1.0,.9)]); fiume(T,y0=6.6,z0=-.10,nin=False,da=2.0)
-    elif n=='occhi':
-        ambiente('riva'); W.ERBA.location=(0,8.2,0); tb=2.78; s=max(0,t-tb); l=ls(s,0,.26); y0=1.10-.42*min(t,tb); fa={**nuota_c(t,.35)}; fa.update(pitch=.10+.16*l,collo=.05+.06*l,testa=-.03+.14*l,bocca=.72*ls(s,.02,.20)+.05*math.sin(t*20)*l)
-        K['c']=cai.posa(0,fa,(.03,y0-.80*l,-.375+.16*l),yaw=-math.pi/2+.10*(1-l)+.05,sc=1.15); fiume(T,urti=[(.03,y0-1.2,T-(t%1.1),.30*(1-l))]+[(0,-.9,T-s,1.3)]*(s>0)); camera((.10,-3.6,.46),(0,0,mix(.26,.44,l)),mix(20,23,l),t=t,luce=2.0,f=26,fuoco=float(np.linalg.norm(A(.1,-3.6,.46)-K['c']['occhio'])),scossa=.03*math.exp(-s*4)*(s>0)); erba(T); tinta=SP; E=[(tb,(.25*q,y0-1.35,.2),60,2.3) for q in(-1,1)]
+            s=t-t1; ambiente('polo'); W.BAN.hide_render=False; h1,h2=.62,2.02; e=ls(s,0,.45); g1=ls(s,.42,h1); q1=ls(s,h1+.12,1.62); al=ls(s,1.66,1.86)*(1-ls(s,1.88,h2)); q2=ls(s,h2+.12,3.2); im=max(math.exp(-(s-h)*7)*(s>=h) for h in(h1,h2)); hk=ls(s,1.70,h2); st_=math.sin(s*30)*.008*(q1*(1-q1)+q2*(1-q2))*4
+            p=dict(t=t,pitch=mix(mix(.62,.40,q1),.20,q2),collo=.30*(1-g1)-.22*g1+.34*al+.10*q1,testa=.18*(1-g1)-.20*g1+.22*al+st_,bocca=.12+.25*(1-g1)+.10*q1,sch1=-.06,sch2=-.04*(1-q2),**{'as':dict(fk=(.35-.5*q2,.1,.1,.15)),'ad':dict(fk=(.35-.5*q2,.1,.1,.15)),'ps':dict(fk=(-.2,-.2,0,0)),'pd':dict(fk=(-.2,-.2,0,0))}); tip=punto(tri.D,p,'zanna',0,ST); tip[1]=0; bers=A(.38+.62*hk+(-.10*q1*(1-hk))-.12*q2,0,.47+.34*al*1.0); lo=bers-tip+A(-.35,0,-.55)*(1-e)*1.0+A(-.12,0,.42)*(1-g1)*e
+            K['t']=tri.posa(0,p,lo,sc=ST); fiume(T,y0=0,z0=-.10,da=-99.,nin=False,urti=[(-.5,-.1,T-s+.08,1.4),(-1.0,-.4,T-s+.9,.8),(-1.2,.2,T-s+1.9,.8),(-1.,-.3,T-s+2.5,.8)]); E=[(t1+.10,(-.35,q*.5,.1),60,2.3) for q in(-1,1)]+[(t1+h,(.40+.6*(j>0),q*.15,.55),34,1.5) for j,h in enumerate((h1,h2)) for q in(-1,1)]; a=math.radians(mix(-68,-54,ls(s,0,3.4))); r=mix(6.2,5.7,ls(s,0,3)); cx=mix(-.22,-.05,ls(s,1.6,3)); camera((cx+r*math.cos(a),r*math.sin(a),1.45),(cx,0,.72),27,t=t,luce=1.1,scossa=.05*im)
+    elif n=='pelle':
+        ambiente('polo'); K['t']=tri.posa(0,T_(t,testaz=-.30+.05*math.sin(t*1.1),colloz=-.12,bocca=.06),(-.30,.55,0),yaw=-.12,sc=ST); e=ls(t,.10,.75); q=A(-.22,-.25,.72)*(1-e)+A(-.26,-1.75,.80)*e; pa=1 if t<2.12 else 2; lu=ls(t,.75,1.0) if pa==1 else ls(t,2.12,2.35); lu*=.62+.38*math.sin(t*7); campione(q,ry(-.10)@rx(.42)@rz(mix(.25,1.05,ls(t,0,4.2))),max(.02,.80*e),pa if t>.7 else 0,lu); P0=lambda z:q+A(.36,-.2,z); K['c']={'pelle':P0(.20),'grasso':P0(-.05)}; camera((.10,mix(-5.6,-5.1,u),1.12),(.0,0,.90),24,t=t,luce=1.2,fuoco=3.6,f=30)
     elif n=='scontro':
-        ambiente('tramonto',sole=(5.2,46,14)); W.ERBA.location=(0,8.2,0); W.ROC.hide_render=False; W.ROC.location=(-2.35,.25,0); ta=1.30; tj=2.95; s=max(0,t-tj); xc=.62; pc={**nuota_c(t,.35),'pitch':.05,'bocca':.04}; K['c']=cai.posa(0,pc,(xc if t>=ta else 2.3+.25*t,0,-.045),yaw=.06,sc=SC)
-        if s<=0: cr=ls(t,1.4,2.3); w=math.sin(t*3.2)*.5*(t<2.2); an_=ls(t,2.55,2.9); K['g']=gia.posa(0,{**P_(t),'dz':-.10-.20*cr-.05*an_,'pitch':-.06*cr-.05*an_,'collo':-.22-.05*cr,'testa':.02+.10*cr-.12,'bocca':.05+.10*cr,'coda':.15,'codaamp':.32,'codav':5.,'as':dict(x=.10*cr+.05*w,z=.05*max(0,w),a=0),'ad':dict(x=.02-.05*w,z=.05*max(0,-w),a=0),'ps':dict(x=.16*cr,z=0,a=0),'pd':dict(x=.10*cr,z=0,a=0)},(-2.35+.16*ls(t,1.3,2.4),.10,1.17),yaw=0,sc=SG)
-        else:
-            q=min(1,s/1.28); e=ls(s,0,.24); K['g']=gia.posa(0,dict(t=t,dz=-.30*(1-e),pitch=.30*(1-e*.0)-.85*q,sch1=.10,sch2=.08,collo=-.16,testa=.04,bocca=.72*ls(s,.05,.35),coda=.5,**{'as':dict(fk=(1.20+.2*math.sin(s*9),.35,.45,.18),mix=e),'ad':dict(fk=(1.0,.45,.45,.18),mix=e),'ps':dict(fk=(-1.05,-.35,-.75,.06),mix=e),'pd':dict(fk=(-.85,-.45,-.75,.06),mix=e)}),(-2.19+2.50*q,.10-.10*q,1.17-1.42*q*q+1.9*q*(1-q)),yaw=0,sc=SG)
-        fiume(T,**TR,urti=[(xc+1.2,0,T-(t%1.2),.25)]); 
-        if t<ta: k=ls(t,0,1.3); camera((mix(-5.0,-4.7,k),-1.0,mix(3.55,3.40,k)),(-.45,.05,.62),27,t=t,fuoco=3.6,luce=1.7,f=24)
-        else: k=ls(t,tj-.10,tj+1.15); cx=mix(-1.05,.45,k); a=math.radians(-84); r=mix(6.2,6.0,ls(t,ta,d)); camera((cx+.55+r*math.cos(a),r*math.sin(a),mix(1.35,1.15,k)),(cx,0,mix(1.18,.86,k)),27,t=t,luce=1.8,scossa=.012*k)
-        E=[(tj,(-1.9,0,1.2),35,1.2)]; erba(T)
+        ambiente('aurora'); tc=1.30; s=max(0,t-tc); ts=1.78; b_=.55; v=VEL['galoppo']*.80; uu=max(0,ts-s); rem=v*uu*uu/(2*b_) if uu<b_ else v*(uu-b_/2); xl=-2.62-rem if t>=tc else -4.9; al=ls(s,1.75,2.15); ro=al*(1-ls(s,3.05,3.4)*.4)
+        if t<tc: k=ls(t,.6,1.2); po=P_(t,bocca=.15+.40*ls(t,.5,.9),collo=-.12-.10*k,dz=-.03-.08*k,testa=.06)
+        else: po=miscela({**andatura('galoppo',s*.80+.1),'t':t,'bocca':.35},P_(t,bocca=.62,collo=-.12+.05*math.sin(t*9),testa=.06,dz=-.12+.06*ls(s,1.8,2.2),pitch=-.05+.10*al,**{'as':dict(x=.22,z=0,a=0),'ad':dict(x=.10,z=0,a=0),'ps':dict(x=.12,z=0,a=0),'pd':dict(x=.02,z=0,a=0)}),ls(s,ts-.45,ts-.05))
+        K['o']=ors.posa(0,po,(xl-.10*al,0,0),sc=SO); K['t']=tri.posa(0,T_(t,pitch=.10*al,sch2=.08*al,collo=.05+.30*al,testa=.05+.14*al,bocca=.05+.62*ro+.03*math.sin(t*33)*ro),(.85,0,0),yaw=math.pi,sc=ST)
+        if t<tc: k=ls(t,0,1.3); W.AUR.rotation_euler=W.BER.rotation_euler=(0,0,math.radians(62)); camera((mix(4.3,3.9,k),mix(-2.75,-2.60,k),1.95),(-1.9,-.28,.98),29,t=t,fuoco=7.8,luce=1.1,f=30)
+        else: k=ls(s,.75,1.75); cx=mix(xl+.35,-1.10,k); a=math.radians(mix(-62,-86,k)); r=mix(6.2,8.0,k); camera((cx+r*math.cos(a),r*math.sin(a),mix(.75,1.05,k)),(cx,0,mix(.92,.98,k)),mix(27,33.5,k),t=t,scossa=.016*(1-k)+.010*ro,luce=1.1); c=(cx,0,0)
+        E=[(tc+j*.156,(-2.62-(v*(ts-j*.156-b_/2)) -.3,.15*(-1)**j,.03),24,1.5) for j in range(9)]+[(tc+ts-.45+j*.12,(-2.1-.9*max(0,1-j*.3),.2*(-1)**j,.03),40,1.9) for j in range(4)]
+        for j in range(3):
+            e=s-2.05-j*.28
+            if 0<e<1.: q=K['t']['bocca']; an[0].append(anello(q+A(-1,0,.12)*(.2+e*1.0),(-1,0,.12),.16+e*.75,.045*(1-e)+.005,30))
     elif n=='attacco':
-        ambiente('tramonto',sole=(4.0,46,13)); W.ERBA.location=(0,8.2,0); tm=.34; ar=1-ls(t,0,.26); r1=max(0,t-tm); im=math.exp(-r1*6)*(r1>0); lo=ls(t,tm,.6)*(1-ls(t,1.7,2.6)); w=t*13; roll=.42*lo*math.sin(w*.62); xc=.10*lo*math.sin(w*.4); pc={**nuota_c(t,.3),'roll':roll,'piega':.38*lo*math.sin(w*.55),'pitch':.05+.06*lo*math.sin(w*.5),'bocca':.05+.50*lo*(.6+.4*math.sin(w*.8)),'testaz':.12*lo*math.sin(w*.6),'codaamp':.10+.30*lo,'codav':9. if lo>.02 else 2.,'coda':.12*lo}; lc=A(xc,0,-.045-.03*ls(t,2.,2.8)); K['c']=cai.posa(0,pc,lc,yaw=.06,sc=SC); nu=nuca(0,pc,lc,.06,SC)
-        pg=dict(t=t,pitch=-.05+.03*lo*math.sin(w*.5),collo=-.62,testa=-.30+.05*lo*math.sin(w*.7),testaz=.10*lo*math.sin(w*.6),testax=roll*.6,roll=roll*.35,bocca=.55*(1-ls(t,tm-.05,tm+.03))+.20,coda=.35,codaamp=.3,codav=6,dz=-.02,**{'as':dict(x=.10,z=.10,a=0,y=.12),'ad':dict(x=.10,z=.10,a=0,y=-.12)}); _,Kg=felini.vertici(gia.D,pg,(0,0,0),-.03,SG); m=(Kg['zanna']+Kg['bocca'])/2; lg=nu+A(-.02,0,-.03)-m; lg=lg+A(-.75,0,.75)*ar; K['g']=gia.posa(0,pg,lg,yaw=-.03,sc=SG)
-        q_=int(t/.22); fiume(T,**TR,onde=1+.8*lo,urti=[(.1,0,T-t+.12,1.5)]+[(.5 if j%2 else -1.2,.15*(-1)**j,T-t+.35+j*.22,.8*max(0,1-j*.11)) for j in range(9)]); E=[(.10,(.35*q,-.2,.2),70,2.6) for q in(-1.5,1.5)]+[(.45+j*.24,((-1.35 if j%2 else .95),-.15,.2),26,2.0-.15*j) for j in range(8)]; tinta='#ffe9cf'; fl=max(0,1-r1/.09)*(r1>0); a=math.radians(mix(-66,-50,u)); r=mix(5.0,4.2,ls(t,0,2.8)); camera((.35+r*math.cos(a),r*math.sin(a),mix(1.25,1.0,u)),(.48,0,.55),24,t=t,luce=1.9,scossa=.05*im+.012*lo); erba(T)
+        ambiente('aurora'); g=[.42,.95,1.48]; bat=[zampata(t-q) if abs(t-q)<.62 else None for q in g]; b0=zampata(-1); a1=bat[0] if bat[0] is not None and t<.95 else bat[2] if bat[2] is not None else b0; a2=bat[1] if bat[1] is not None else b0; th=3.02; r1=max(0,t-th); im=math.exp(-r1*6)*(r1>0); gi=ls(t,1.86,2.50); al=ls(t,2.40,2.80)*(1-ls(t,th-.13,th+.02)); gu=ls(t,th-.13,th+.02)*(1-ls(t,th+.45,th+1.)); col_=sum(math.exp(-max(0,t-q)*9)*(t>q) for q in g)
+        yt=math.pi+math.pi*gi; xt=mix(.62,.10,gi)+.58*ls(t,th-.20,th+.02); ro=ls(t,3.55,3.8); K['t']=tri.posa(0,T_(t,roll=.04*col_,pitch=.16*al-.03*gu+.06*ro,sch2=.10*al,collo=.05+.36*al-.34*gu+.22*ro,testa=.05+.24*al-.36*gu+.14*ro,bocca=.10+.40*al+.50*ro,piega=.55*math.sin(math.pi*gi)*(gi<1),testaz=.25*math.sin(math.pi*gi)),(xt,-.22*(1-gi)-.10*math.sin(math.pi*gi),.03*al),yaw=yt,sc=ST)
+        k=ls(t,-.35,.15); ind=1-math.exp(-r1*3.2); ca=ls(t,th+.05,th+.55); po=su(.62*k*(1-ca),t,a1,a2,bocca=.55,testaz=.12*math.sin(t*6)-.6*im,testax=.35*im,roll=-.16*im+.0,testa=-.20); po['collo']=-.50*.62*(1-ca)-.10; xo=mix(2.25,1.98,k)+.42*ls(t,1.68,2.15)+.95*ind; yo=mix(.78,.05,ls(t,1.8,2.7)); po['dz']=po.get('dz',0)-.12*math.sin(math.pi*min(1,r1/.6)); K['o']=ors.posa(0,po,(xo,yo,0),yaw=math.pi+mix(.22,.03,ls(t,1.8,2.7)),sc=SO)
+        E=[(q,(.95,.10,1.22),46,2.0) for q in g]+[(th,(1.80,-.15,.95),90,2.8),(th+.35,(3.0,0,.05),50,1.8),(2.0,(-.6,-.5,.05),40,1.3)]; fl=max(0,1-r1/.10)*(r1>0); cx=mix(.98,1.42,ls(t,1.8,2.6))+.28*ls(t,3.1,3.8); a=math.radians(mix(-80,-97,u)); r=mix(8.0,7.5,u); camera((cx+r*math.cos(a),r*math.sin(a),1.15),(cx,0,1.0),mix(30,32,ls(t,1.7,2.6)),t=t,scossa=.018*col_+.06*im,luce=1.15)
     elif n=='vince':
-        ambiente('tramonto',sole=(3.0,46,13.5)); W.ERBA.location=(0,8.2,0); W.ROC.hide_render=False; W.ROC.location=(0,.1,0); tr=1.02; g=ls(t,tr,tr+.30)*(1-ls(t,d-.35,d)*.0); K['g']=gia.posa(0,P_(t,bocca=.08+.64*g+.03*math.sin(t*40)*g,collo=.10*g-.10*(1-g),testa=.16*g,sch2=.05*g,testaz=-.35,colloz=-.15,coda=.1),(-.34,.1,1.17),yaw=-.66,sc=.95); q=K['g']['bocca']; av=U(.70,-.66,.24)
+        ambiente('aurora'); aurora(T*1.6); tr=1.02; g=ls(t,tr-.05,tr+.30); K['t']=tri.posa(0,T_(t,bocca=.06+.66*g+.03*math.sin(t*40)*g,pitch=.13*g,sch2=.10*g,collo=.02+.20*g,testa=.03-.14*g,testaz=-.12,colloz=-.05),(-.25,1.0,0),yaw=-math.pi/2+.52,sc=ST*1.03); q=K['t']['bocca']; av=U(.45,-.85,.20)
         for j in range(5):
             e=t-tr-.22-j*.30
-            if 0<e<1.4: an[0].append(anello(q+av*(.25+e*2.2),av,.14+e*.95,.052*(1-e/1.4)+.006,30))
-        fiume(T,**TR); camera((1.6,-5.4,1.35),(.16,0,1.72),mix(26,22.5,u),t=t,luce=1.9,scossa=.012*g); erba(T)
+            if 0<e<1.4: an[0].append(anello(q+av*(.25+e*2.0),av,.16+e*.95,.052*(1-e/1.4)+.006,30))
+        camera((.62,-5.6,mix(.75,.62,u)),(.12,0,mix(1.10,1.42,g)),mix(27,24.5,u),t=t,luce=1.2,scossa=.012*g)
     elif n=='vero':
-        ta=2.16
+        ta=4.06; h0=2.62; h1=3.14; r1=max(0,t-h1); im=math.exp(-r1*6)*(r1>0)
         if t<ta:
-            ambiente('spazio'); k=ls(t,.0,1.25); G_=A(0,0,1.25); R=globo(mix(80,-14,k),G_,.10); p1,M1=sul_globo(R,-13,-56,G_); s1=ls(t,.75,1.25); K['g']=gia.posa(0,P_(t,bocca=.05+.5*ls(t,1.35,1.6),testaz=-.45,collo=-.05),p1,0,.50*max(.02,s1),M1@rz(.55)); up=M1[:,2]; q=G_*(1-k)+(p1+up*.22)*k; ro=math.atan2(-up[0],up[2])*k; camera(q+A(0,mix(-9.0,-6.0,k),0)+(up*.95*k+A(0,0,.4)*(1-k)),q,mix(27,17,k),t=t,luce=2.4,f=60,mano=.4,roll=ro)
+            ambiente('polo'); W.ROC.hide_render=False; W.ROC.location=(-1.75,.35,0); w=ls(t,.95,1.75); la=ls(t,h0-.16,h0+.10); ca=ls(t,h0-.55,h0-.20)*(1-la); hold=np.array([1.55,.75,.35,-.02]); dietro=np.array([2.25,.75,.45,-.02]); giu=np.array([.55,.35,-.25,.10]); ar=hold*(1-ca)+dietro*ca; ar=ar*(1-la)+giu*la; po=su(1.,t,ar,ar*np.array([1,1.03,1,1]),bocca=.10+.35*ls(t,h0-.2,h0),testaz=-.10,testa=-.45-.10*la); po['pitch']=1.05+.12*ca-.28*la; po['collo']=-.62; pg={k_:v_ for k_,v_ in po.items()}; pg['collo']=-.62
+            K['o']=ors.posa(0,pg,(-1.72,.30,1.17),yaw=-.10,sc=.94); hd=T_(t*.6,collo=.02+.05*math.sin(t*1.3)-.30*im,testa=-.08-.35*im+.02*math.sin(t*2),testax=.35*im+.16*math.sin(r1*7)*(r1>.15)*math.exp(-r1*1.2),testaz=.10+.22*math.sin(r1*6)*(r1>.1)*math.exp(-r1),bocca=.04+.35*ls(r1,.05,.25)); K['t']=tri.posa(0,hd,(2.05,.05,0),yaw=math.pi+.18,sc=1.0); cr=K['t']['fronte']; m=(K['o']['manos']+K['o']['manod'])/2+A(.06,0,.16)
+            if t<h0: blocco(m,rz(t*.3)@ry(.2),0,1.0); W.rec_['lancio']=None
+            else:
+                R0,T0=ors.D.scheletro({**pg}); m0=A(-.95,.28,3.12); e=min(1,(t-h0)/(h1-h0)); q=m0*(1-e)+(cr+A(-.05,-.05,.22))*e+A(0,0,1.15*e*(1-e)); mm=ls(t,h0,h0+.06); q=m*(1-mm)+q*mm if r1<=0 else cr+A(-.05,-.05,.20); blocco(q,ry(-e*5)@rz(.4+e),r1,1.0)
+            for j in range(5):
+                a_=t*4.2+j*2*math.pi/5; z_=ls(r1,.15,.35)
+                if z_>0: an[0].append((cr+A(math.cos(a_)*.42,math.sin(a_)*.42,.24+.03*math.sin(a_*2))+np.array([(0,0,0),(1,0,0),(-1,0,0),(0,0,1),(0,0,-1)])*.045,np.full(5,.046*z_)))
+            k=ls(t,.75,1.7); k2=ls(t,h0-.05,h1); camera((mix(mix(-.7,.05,k),.14,k2),mix(-6.4,-9.0,k)+1.2*k2,mix(2.3,1.9,k)),(mix(mix(-1.45,.0,k),.14,k2),0,mix(mix(2.25,1.75,k),1.35,k2)),mix(mix(25,31,k),35,k2),t=t,luce=1.1,scossa=.05*im,f=30); E=[(h1,(float(cr[0]),float(cr[1])-.1,float(cr[2])+.1),26,2.0)]; fl=.7*max(0,1-r1/.08)*(r1>0)
         else:
-            s=t-ta; ambiente('riva'); T0=VEL['passo']*SG*.62; X=T0*s; pg={**andatura('passo',9-s*.62,.9),'t':t,'collo':-.70,'testa':-.22+.03*math.sin(s*6),'testaz':.06*math.sin(s*5),'bocca':.24,'dz':-.09,'pitch':-.03,'coda':.12}; K['g']=gia.posa(0,pg,(X+.95,0,0),yaw=math.pi,sc=SG); m=(K['g']['zanna']+K['g']['bocca'])/2; pc=C_(0.,t=t,bocca=.10,piega=.05*math.sin(s*5),codaamp=.10,codav=3.,pitch=.10,**{'as':dict(fk=(-1.2,-.2,-.3,-.1)),'ad':dict(fk=(-1.2,-.2,-.3,-.1)),'ps':dict(fk=(-1.1,-.4,-.6,-.1)),'pd':dict(fk=(-1.1,-.4,-.6,-.1))}); nu=nuca(0,pc,(0,0,0),0.,SC); lc=m-nu+A(0,0,.035); K['c']=cai.posa(0,pc,lc,yaw=0.,sc=SC); fiume(T,x0=X,y0=6.6,z0=-.10,nin=False,da=1.6); a=math.radians(mix(-138,-116,ls(s,0,3.7))); r=mix(4.8,5.3,ls(s,0,3.7)); camera((X+.36+r*math.cos(a),r*math.sin(a),1.45),(X+.36,0,.55),29.5,t=t,luce=1.9); erba(T,dx=X,togli=LIB(X)+[(CAM_()[0],CAM_()[1],2.4)]+[(q*1.0,3.6+w,1.0) for q in range(-6,7) for w in(0,1.2,2.4,3.4)]); E=[(ta+j*.28,(T0*j*.28-1.3,-.1,.04),12,.7) for j in range(14)]; c=(X,0,0)
+            s=t-ta; ambiente('spazio'); k=ls(s,.0,1.35); G_=A(0,0,1.25); R=globo(mix(-190,-62,k),G_,0.); Q=rx(.50)
+            R=Q@R; cubi(W.GLO,W.rec_['glo']@R.T+G_,.0525); up=R@U(math.cos(math.radians(71))*math.cos(math.radians(-62)),math.cos(math.radians(71))*math.sin(math.radians(-62)),math.sin(math.radians(71))); p1=G_+up*1.15; fx=np.cross([0,-1.,0],up); fx/=np.linalg.norm(fx); M1=np.stack([fx,np.cross(up,fx),up],1); s1=ls(s,.85,1.35); al=.5+.5*math.sin(s*3.6); ar=np.array([1.55,.75,.35,-.02])*(1-al)+np.array([1.95,.75,.45,-.02])*al; po=su(.95,t,ar,ar,bocca=.12+.12*al); po['collo']=-.55
+            gz=M1@rz(-.75); K['o']=ors.posa(0,po,p1,0,.40*max(.02,s1),gz); m=(K['o']['manos']+K['o']['manod'])/2+up*.075
+            if s1>.05: blocco(m,gz,0,.42*s1)
+            q=G_*(1-k)+(p1+up*.36)*k; camera(q+A(0,mix(-9.0,-6.4,k),0)+(up*.35*k+A(0,0,.4)*(1-k)),q,mix(27,18.5,k),t=t,luce=1.8,f=60,mano=.4,roll=math.atan2(-up[0],up[2])*k)
     polvere(E,t,T,c,tinta); anelli(0,an[0]); anelli(1,an[1]); bpy.context.view_layer.update(); o={'flash':round(float(fl),2)}
     for a,q in K.items():
         for b,p in q.items(): v=wcv(W.S_,W.CAM,Vector(p)); o[f'{a}.{b}']=[round(v.x*1080,1),round((1-v.y)*1920,1),round(v.z,2)]

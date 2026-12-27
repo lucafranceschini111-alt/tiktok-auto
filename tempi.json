@@ -2,201 +2,194 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 2.905666666666667,
+  "b": 3.1450833333333335,
   "frasi": [
    [
-    "Jaguar versus caiman.",
+    "Polar bear versus walrus.",
     0.25,
-    1.4865416666666667
+    1.7259583333333333
    ],
    [
     "Who would really win?",
-    1.6065416666666668,
-    2.4356666666666666
+    1.8459583333333334,
+    2.6750833333333333
    ]
   ]
  },
  {
-  "n": "giag",
-  "a": 2.905666666666667,
-  "b": 7.0352500000000004,
+  "n": "orso",
+  "a": 3.1450833333333335,
+  "b": 7.308041666666667,
   "frasi": [
    [
-    "Let's start with the jaguar.",
-    2.905666666666667,
-    4.170625
+    "Let's start with the polar bear.",
+    3.1450833333333335,
+    4.460708333333334
    ],
    [
-    "A big male can weigh over one hundred kilos.",
-    4.290625,
-    6.69525
+    "A big male can weigh over five hundred kilos.",
+    4.580708333333334,
+    6.938041666666667
+   ]
+  ]
+ },
+ {
+  "n": "naso",
+  "a": 7.308041666666667,
+  "b": 11.767208333333334,
+  "frasi": [
+   [
+    "Its nose is incredible.",
+    7.308041666666667,
+    8.540666666666667
+   ],
+   [
+    "It can smell a seal hiding under a meter of snow!",
+    8.660666666666668,
+    11.147208333333335
    ]
   ]
  },
  {
   "n": "nuota",
-  "a": 7.0352500000000004,
-  "b": 11.415375,
+  "a": 11.767208333333334,
+  "b": 15.798541666666669,
   "frasi": [
    [
-    "And unlike most cats, it loves water!",
-    7.0352500000000004,
-    8.825916666666668
-   ],
-   [
-    "It swims, and it hunts, right in the river.",
-    8.945916666666667,
-    10.945375
+    "And it can swim for days. One bear swam for nine days straight!",
+    11.767208333333334,
+    15.278541666666667
    ]
   ]
  },
  {
-  "n": "morso",
-  "a": 11.415375,
-  "b": 16.230083333333333,
+  "n": "tric",
+  "a": 15.798541666666669,
+  "b": 20.904541666666667,
   "frasi": [
    [
-    "But its real weapon is the bite.",
-    11.415375,
-    12.976916666666666
+    "Now, the walrus.",
+    15.798541666666669,
+    16.67754166666667
    ],
    [
-    "For its size, it's the strongest of all the big cats!",
-    13.096916666666665,
-    15.610083333333332
+    "A big male can weigh one and a half tons. That's three polar bears!",
+    16.797541666666667,
+    20.334541666666667
    ]
   ]
  },
  {
-  "n": "caim",
-  "a": 16.230083333333333,
-  "b": 19.398541666666667,
+  "n": "zanne",
+  "a": 20.904541666666667,
+  "b": 26.288708333333336,
   "frasi": [
    [
-    "Now, the caiman.",
-    16.230083333333333,
-    17.031125
+    "Its tusks can grow up to one meter.",
+    20.904541666666667,
+    22.662791666666667
    ],
    [
-    "The biggest males can reach three meters.",
-    17.151125,
-    18.97854166666667
+    "It hooks them into the ice, to pull itself out of the water!",
+    22.782791666666668,
+    25.568708333333333
    ]
   ]
  },
  {
-  "n": "denti",
-  "a": 19.398541666666667,
-  "b": 24.0055,
+  "n": "pelle",
+  "a": 26.288708333333336,
+  "b": 30.575875000000003,
   "frasi": [
    [
-    "Look inside that mouth. More than seventy teeth!",
-    19.398541666666667,
-    21.785958333333333
+    "And its skin is up to four centimeters thick.",
+    26.288708333333336,
+    28.33366666666667
    ],
    [
-    "And when one breaks, a new one grows.",
-    21.905958333333334,
-    23.5855
-   ]
-  ]
- },
- {
-  "n": "corazza",
-  "a": 24.0055,
-  "b": 27.376125000000002,
-  "frasi": [
-   [
-    "Its back is covered in armor.",
-    24.0055,
-    25.346958333333333
-   ],
-   [
-    "Bony plates, right under the skin.",
-    25.466958333333334,
-    26.956125
-   ]
-  ]
- },
- {
-  "n": "occhi",
-  "a": 27.376125000000002,
-  "b": 30.997583333333335,
-  "frasi": [
-   [
-    "It hides in the water. Only its eyes stick out...",
-    27.376125000000002,
-    29.877583333333334
+    "With a huge layer of fat underneath.",
+    28.45366666666667,
+    30.105875000000005
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 30.997583333333335,
-  "b": 35.30020833333334,
+  "a": 30.575875000000003,
+  "b": 35.069250000000004,
   "frasi": [
    [
     "So, what happens when they meet?",
-    30.997583333333335,
-    32.25120833333334
+    30.575875000000003,
+    31.829500000000003
    ],
    [
-    "The jaguar waits on the bank... and jumps!",
-    32.371208333333335,
-    34.48020833333334
+    "The bear charges... but the walrus doesn't run!",
+    31.949500000000004,
+    34.24925
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 35.30020833333334,
-  "b": 39.24058333333333,
+  "a": 35.069250000000004,
+  "b": 40.07908333333334,
   "frasi": [
    [
-    "One bite, on the back of the head. And the caiman can't fight back.",
-    35.30020833333334,
-    38.57058333333334
+    "Claws and teeth can't get through that skin.",
+    35.069250000000004,
+    36.95012500000001
+   ],
+   [
+    "And one hit from those tusks can kill a bear.",
+    37.070125000000004,
+    39.159083333333335
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 39.24058333333333,
-  "b": 42.04379166666667,
+  "a": 40.07908333333334,
+  "b": 42.82004166666667,
   "frasi": [
    [
-    "So, the winner is... the jaguar!",
-    39.24058333333333,
-    40.823791666666665
+    "So, the winner is... the walrus!",
+    40.07908333333334,
+    41.60004166666667
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 42.04379166666667,
-  "b": 47.96029166666667,
+  "a": 42.82004166666667,
+  "b": 50.75795833333334,
   "frasi": [
    [
-    "And this is real. It happens in Brazil!",
-    42.04379166666667,
-    44.17341666666667
+    "But bears are smart.",
+    42.82004166666667,
+    43.785875000000004
    ],
    [
-    "In one study, about one jaguar kill in four was a caiman.",
-    44.29341666666667,
-    47.620291666666674
+    "The Inuit say some bears throw ice at the walrus's head!",
+    43.905875,
+    46.82745833333333
+   ],
+   [
+    "Scientists studied those stories. They think it's rare... but real!",
+    46.94745833333334,
+    50.287958333333336
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 47.96029166666667,
-  "b": 50.885083333333334,
+  "a": 50.75795833333334,
+  "b": 53.682750000000006,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    47.96029166666667,
-    49.76508333333334
+    50.75795833333334,
+    52.56275000000001
    ]
   ]
  }

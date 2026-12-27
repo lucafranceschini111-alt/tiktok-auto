@@ -36,6 +36,14 @@ def targa(d,x,y,t,c,k=1,s=46,num=False):
     f=PS[34] if num else FT[s]; w=f.getlength(t)*min(1,k)/2+26; h=s*.62; x=min(max(x,w+24),1080-w-24)
     d.rectangle((x-w-6,y-h-6,x+w+6,y+h+6),fill=NE+(235,)); d.rectangle((x-w,y-h,x+w,y+h),fill=c+(255,))
     if k>.7: d.text((x,y),t,font=f,fill=NE+(255,),anchor='mm')
+ORS_=["00110000000000","01111110000100","11111111111110","11111111111111","11111111111000","01111111110000","01100110110000","01100110110000"]
+def misurav(d,x,y0,y1,t,t2,c,k,lato=1):
+    """riga di misura verticale con due scritte a fianco"""
+    if k<=0: return
+    x=max(70,x); b=y0+(y1-y0)*ease(k); d.rectangle((x-9,y0,x+9,b),fill=NE+(255,)); d.rectangle((x-4,y0,x+4,b),fill=c+(255,))
+    for Y in(y0,b): d.rectangle((x-30,Y-10,x+30,Y+10),fill=NE+(255,)); d.rectangle((x-25,Y-5,x+25,Y+5),fill=c+(255,))
+    if k>.7:
+        w=PS[34].getlength(t); X=x+lato*(50+w/2); numero(d,X,(y0+y1)/2-26,34,t,c); numero(d,x+lato*(50+PS[30].getlength(t2)/2),(y0+y1)/2+26,30,t2,BI)
 def misura(d,x0,x1,y,t,c,k):
     """riga di misura a quadretti che si allunga"""
     if k<=0: return
@@ -63,28 +71,33 @@ def grafica(im,k,T):
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
         testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi': l=g('g.fronte'); x=g('c.bocca'); targa(d,l[0]-265,l[1]+20,'JAGUAR',GO,1,52); targa(d,190,l[1]+470,'CAIMAN',OR,1,52); testo(d,165,l[1]+235,120,'VS',RO)
-    elif n=='giag': tit('JAGUAR',.25,GO); num('100+ KG / 220 LB',quando(n,'over'),452,GI)
-    elif n=='nuota': tit('GREAT SWIMMER',quando(n,'loves'),GO,330,quando(n,'hunts')); tit('RIVER HUNTER',quando(n,'hunts'),GO)
-    elif n=='morso': tit('THE BITE',quando(n,'bite')-.1,GO,240,1.62); tit('STRONGEST BITE',quando(n,'strongest'),GO,240); num('FOR ITS SIZE',quando(n,'strongest')+.25,360,GI)
-    elif n=='caim':
-        tit('CAIMAN',.2,OR); a=quando(n,'three')-.25; num('3 METERS / 10 FEET',a,452,GI)
-    elif n=='denti':
-        a=quando(n,'new')-.1; tit('70+ TEETH',quando(n,'more'),OR,240,quando(n,'breaks')); tit('TOOTH OUT!',quando(n,'breaks')+.1,OR,240,a); tit('NEW TOOTH!',a,GI,240)
-    elif n=='corazza': tit('NATURAL ARMOR',quando(n,'covered'),OR); num('BONY PLATES',quando(n,'bony'),452,GI)
-    elif n=='occhi': tit('HIDDEN HUNTER',.3,OR,330,2.75)
-    elif n=='scontro': tit('THE JUMP',quando(n,'jumps')-.05,GO,240)
-    elif n=='attacco': tit('ONE BITE',.40,GO,240)
+        if n=='chi': targa(d,300,640,'POLAR BEAR',GO,1,52); testo(d,165,790,120,'VS',RO); targa(d,190,935,'WALRUS',OR,1,52)
+    elif n=='orso': tit('POLAR BEAR',.25,GO); num('500+ KG / 1100 LB',quando(n,'over'),452,GI)
+    elif n=='naso':
+        tit('SUPER NOSE',.35,GO,240); a=quando(n,'under')-.1; s_,b_=g('s.su'),g('s.giu')
+        if t>a: misurav(d,s_[0],s_[1],b_[1],'1 METER','3.3 FEET',GI,(t-a)/.35)
+    elif n=='nuota':
+        a=quando(n,'one'); tit('GREAT SWIMMER',.2,GO,330,a)
+        if t>a: k_=min(9,1+int((t-a)/.20)); targa(d,540,330,f'DAY {k_}',GO if k_<9 else GI,1,60)
+        num('687 KM / 427 MILES',a+1.75,452,GI)
+    elif n=='tric':
+        tit('WALRUS',.2,OR,240); a=quando(n,'one'); num('1500 KG / 3300 LB',a,362,GI); a=quando(n,'three')-.05
+        for q_ in range(3):
+            b_=t-a-q_*.18
+            if b_>0: X=540+(q_-1)*220; e_=ease(b_/.22); Q=int(88*e_); H=int(60*e_); d.rectangle((X-Q-6,520-H-6,X+Q+6,520+H+6),fill=NE+(235,)); d.rectangle((X-Q,520-H,X+Q,520+H),fill=GO+(255,)); pix(d,X,520,ORS_,max(2,int(10*e_)),(255,255,255))
+    elif n=='zanne':
+        if t<1.86:
+            tit('THE TUSKS',.15,OR,240); s_,b_=g('t.radice'),g('t.zannad'); a=quando(n,'one')-.2
+            if t>a: misurav(d,s_[0]-95,s_[1],b_[1],'1 METER','3.3 FEET',GI,(t-a)/.35,-1)
+        else: tit('ICE HOOKS',2.48,OR,330)
+    elif n=='pelle':
+        a=quando(n,'huge')-.1; tit('TOUGH SKIN',.45,OR,240,a); num('4 CM / 1.6 IN',quando(n,'four'),362,GI,a); tit('THICK FAT',a,GI,240); num('UP TO 15 CM / 6 IN',a+.3,362,GI)
+    elif n=='scontro': a=quando(n,'but'); tit('THE CHARGE',1.34,GO,240,a); tit("DOESN'T MOVE",a+.35,OR,240)
+    elif n=='attacco': tit('SKIN TOO THICK',.45,GO,240,1.95); tit('TUSK STRIKE',3.02,OR,240)
     elif n=='vince':
-        if t>1.05: testo(d,540,250,140,'JAGUAR',GI); testo(d,540,355,60,'WINS!',BI)
+        if t>1.05: testo(d,540,250,140,'WALRUS',GI); testo(d,540,355,60,'WINS!',BI)
     elif n=='vero':
-        tit('TRUE STORY',.1,GI,240,1.3); tit('BRAZIL',1.3,GO,240,2.16); a=quando(n,'one',1)-.05 if t>2.16 else 99
-        if t>2.16: tit('REAL STUDY',2.3,GO,240)
-        if t>a:
-            for q_ in range(4):
-                b_=t-a-q_*.16
-                if b_>0: X=540+(q_-1.5)*170; on_=q_==0; e_=ease(b_/.22); Q=int(62*e_); d.rectangle((X-Q-6,430-Q-6,X+Q+6,430+Q+6),fill=NE+(235,)); d.rectangle((X-Q,430-Q,X+Q,430+Q),fill=(OR if on_ else (120,132,150))+(255,)); pix(d,X,430,CAI if on_ else PES_,max(2,int(8*e_)),(70,96,34) if on_ else (60,70,88))
-            if t-a>.8: numero(d,540,560,44,'1 KILL IN 4',GI)
+        tit('SMART BEARS',.1,GO,240,1.05); tit('ICE THROWER',1.1,GO,240,4.06); a=quando(n,'rare')-.1; tit('REAL STUDY',4.3,GO,240,a); tit('RARE BUT REAL',a,GI,240)
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im

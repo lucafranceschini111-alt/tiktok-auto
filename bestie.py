@@ -116,5 +116,39 @@ def orso():
     col[(na<1.07)&(x>1.322)]=lin('#17110f'); col[(np.hypot(ay-.020,z-1.046)<.011)&(x>1.35)]=lin('#030202'); col[(ay<.009)&(x>1.325)&(z<1.025)]=lin('#1c110d'); dentro=(z<.984)&(ell(P,(1.19,0,.97),(.145,.064,.2))<1); col[dentro]=lin('#8e2230'); k=pelle(on); f.add(P[k],col[k],30,VT)
     P=griglia((.86,-.18,.84),(1.36,.18,.99),VT); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); nf=n_(P,46); r_=np.minimum(ell(P,(1.135,0,.945),(.180,.082,.062)),ell(P,(1.245,0,.930),(.060,.050,.040))); on=(r_<=1)&(z<.962); col=lin('#9c7347')*(.80+.42*nf[...,None]); t=z>.962-VT*1.05; q=ell(P,(1.155,0,.96),(.150,.062,.3)); col[t&(q<1)]=lin('#9c2a38'); col[t&(ell(P,(1.17,0,.96),(.12,.034,.3))<1)]=lin('#e0717c'); col[t&(q>=1)]=lin('#2a1512'); k=pelle(on); f.add(P[k],col[k],31,VT)
     denti(f,1.290,.964,.044,6,5,.045); f.chiudi(OS,A(.92,0,1.05),1.10,((.62,.90),(.58,.80))); return f
+def polare():
+    f=Forma(); OS={'bacino':(None,A(-.66,0,.80),A(-.34,0,.86)),'addome':('bacino',A(-.34,0,.86),A(.08,0,.88)),'torace':('addome',A(.08,0,.88),A(.54,0,.94)),'collo':('torace',A(.54,0,.97),A(.88,0,1.05)),'testa':('collo',A(.88,0,1.05),A(1.26,0,1.02)),'mandibola':('testa',A(.98,0,.975),A(1.24,0,.93))}
+    lati(OS,(.46,.20,.82),(.36,.235,.50),(.44,.215,.17),(.54,.215,.045),(-.62,.17,.76),(-.45,.225,.45),(-.72,.205,.17),(-.52,.205,.045)); f.sole=(.50,-.58)
+    f.CH={'naso':('testa',(1.36,0,1.04)),'fronte':('testa',(1.02,0,1.26)),'zanna':('testa',(1.27,.05,.92)),'bocca':('mandibola',(1.26,0,.96)),'spalla':('torace',(.40,0,1.30)),'petto':('torace',(.40,0,.62)),'centro':('addome',(-.10,0,.86)),'groppa':('bacino',(-.66,0,1.12)),'manos':('manos',(.64,.215,.05)),'manod':('manod',(.64,-.215,.05))}
+    P=griglia((-1.10,-.48,0),(1.02,.48,1.42),VB); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); F=np.full(x.shape,9.); parte=np.zeros(x.shape,int)
+    def metti(q,p):
+        nonlocal F
+        parte[(q<F)&(q<1.02)]=p; F=np.minimum(F,q)
+    metti(cono(P,A(-.62,0,.82),A(-.20,0,.82),.300,.325,.95),0); metti(cono(P,A(-.20,0,.82),A(.40,0,.87),.325,.315,.95),0); metti(cono(P,A(.40,0,.95),A(.88,0,1.06),.285,.185,.92),0); metti(ell(P,(.34,0,1.09),(.32,.21,.16)),0); metti(ell(P,(-.98,0,.90),(.07,.055,.07)),0)
+    for l,sg in(('s',1),('d',-1)):
+        k=2 if sg>0 else 5; o=lambda n:OS[n+l]
+        metti(cono(P,A(.44,sg*.19,.82),o('omero')[2],.205,.130,.85),k); metti(cono(P,o('avam')[1],o('avam')[2],.135,.092),k); metti(cono(P,o('mano')[1],A(.49,sg*.215,.08),.088,.090),k); metti(ell(P,(.535,sg*.215,.062),(.125,.102,.068)),k)
+        metti(cono(P,A(-.62,sg*.16,.76),o('femore')[2],.245,.145,.80),k+6); metti(cono(P,o('tibia')[1],o('tibia')[2],.142,.085),k+6); metti(ell(P,(-.60,sg*.205,.060),(.175,.092,.066)),k+6)
+    on=(F<=1)&(z>0); nf=n_(P,28); ng=n_(P,6,3); fl=n_(P*[1,1,.35],22,5); b=lin('#ece3cc'); s_=lin('#d6c7a2'); o_=lin('#fffaf0')
+    k_=np.clip((.60-z)/.34,0,1)[...,None]*(parte>1)[...,None]; col=b*(1-k_)+s_*k_; g=np.clip((z-.98-.06*(ng-.5)*4)/.16,0,1)[...,None]*(parte==0)[...,None]*np.clip((x+.8)/.5,0,1)[...,None]; col=(col*(1-g*.8)+o_*g*.8)*(.80+.42*nf[...,None]*fl[...,None]*2)
+    col[(z<.075)&(parte>1)]*=.86; q=(z<.10)&(parte>1)&((x>.56)|((x>-.54)&(x<-.2)))&(abs((ay-.210)%.042)<.011); col[q]*=.4
+    k=pelle(on); k2=on&~k; k3=pelle(k2)&(z>.45); kk=k|k3; f.add(P[kk],col[kk],parte[kk],np.where((z>.4)[kk],VB*1.17,VB*1.02))
+    r=np.random.default_rng(6); C=np.argwhere(k&(z>.40)); C=C[r.random(len(C))<.24]; p=P[tuple(C.T)]; pa=parte[tuple(C.T)]; cen=np.where((pa==0)[:,None],np.c_[p[:,0],0*p[:,0],0*p[:,0]+.86],np.c_[p[:,0],np.sign(p[:,1])*.19,p[:,2]]); d=p-cen; d/=np.linalg.norm(d,axis=1)[:,None]+1e-6; f.add(p+d*.022+A(-.010,0,-.008),col[tuple(C.T)]*1.04,pa,VB*.8)
+    # artigli: lunghi davanti, corti dietro
+    for sg,p in((1,40),(-1,41)):
+        Q=[]; 
+        for j in range(5):
+            yy=sg*(.215+(j-2)*.041); x0=.640-abs(j-2)*.014
+            for h in range(9): u=h/8; Q+=[(x0+.100*u,yy+dy*VD*.5,.072+.020*math.sin(u*2.4)-.060*u*u) for dy in((-1,1) if h<6 else (0,))]
+        f.add(np.array(Q),np.tile(lin('#2a2420'),(len(Q),1))*np.linspace(1.0,.9,len(Q))[:,None],p,VD*1.15)
+        Q=[(-.440-abs(j-2)*.012+h*.010,sg*(.205+(j-2)*.036),.050-h*.005) for j in range(5) for h in range(4)]; f.add(np.array(Q),np.tile(lin('#2a2420'),(len(Q),1)),8 if sg>0 else 11,VD)
+    # testa
+    P=griglia((.74,-.27,.94),(1.42,.27,1.34),VT); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); Pa=np.stack([x,ay,z],-1); nf=n_(P,46); ng=n_(P,14,2); fl=n_(P*[.5,1,.5],36,5)
+    sk=ell(P,(1.00,0,1.100),(.185,.172,.150)); mu=ell(P,(1.225,0,1.018),(.155,.080,.070)); po=ell(P,(1.14,0,1.075),(.13,.066,.060)); gu=ell(Pa,(.985,.115,1.030),(.140,.105,.115)); lb=ell(Pa,(1.275,.034,1.000),(.070,.048,.046)); ore=ell(Pa,(.945,.140,1.245),(.036,.056,.056)); an=ell(Pa,(.985,.140,1.245),(.03,.034,.034)); na=ell(P,(1.350,0,1.050),(.032,.044,.032)); so=ell(Pa,(1.115,.062,1.160),(.050,.048,.024))
+    F=np.minimum.reduce([sk,mu,po,gu,lb,ore,na,so]); on=(F<=1)&(z>.965)&~((an<1)&(ore>.5)&(x>.97)); col=(lin('#efe7d2')*(1-.10*ng[...,None]))*(.80+.42*nf[...,None]*fl[...,None]*2); m=(np.minimum.reduce([mu,po,lb])<1.03)&(x>1.13); col[m]=(lin('#f6f0e0')*(.84+.32*nf[...,None]))[m]; m=(gu<1.05)&(ay>.10); col[m]=(col*.95)[m]; m=(so<1.1); col[m]=(lin('#efe6cf')*(.84+.32*nf[...,None]))[m]
+    col[(ore<1.05)&(x>=.965)&(an<1.3)]=lin('#6f655a'); occhi(col,P,1.090,1.122,.072,.0265,'#3a2314','#0e0805','#8f8571',.35)
+    col[(na<1.07)&(x>1.322)]=lin('#17110f'); col[(np.hypot(ay-.020,z-1.046)<.011)&(x>1.35)]=lin('#030202'); col[(ay<.009)&(x>1.325)&(z<1.025)]=lin('#3a3230'); dentro=(z<.984)&(ell(P,(1.19,0,.97),(.145,.064,.2))<1); col[dentro]=lin('#8e2230'); k=pelle(on); f.add(P[k],col[k],30,VT)
+    P=griglia((.86,-.18,.84),(1.36,.18,.99),VT); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); nf=n_(P,46); r_=np.minimum(ell(P,(1.135,0,.945),(.180,.082,.062)),ell(P,(1.245,0,.930),(.060,.050,.040))); on=(r_<=1)&(z<.962); col=lin('#e9e0c8')*(.80+.42*nf[...,None]); t=z>.962-VT*1.05; q=ell(P,(1.155,0,.96),(.150,.062,.3)); col[t&(q<1)]=lin('#9c2a38'); col[t&(ell(P,(1.17,0,.96),(.12,.034,.3))<1)]=lin('#e0717c'); col[t&(q>=1)]=lin('#2a1512'); k=pelle(on); f.add(P[k],col[k],31,VT)
+    denti(f,1.290,.964,.044,6,5,.045); f.chiudi(OS,A(.92,0,1.05),1.02,((.62,.90),(.58,.80))); return f
 if __name__=='__main__':
-    for q in(gorilla(),orso()): print(len(q.P),q.P.min(0),q.P.max(0))
+    for q in(gorilla(),polare()): print(len(q.P),q.P.min(0),q.P.max(0))

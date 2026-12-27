@@ -1,7 +1,7 @@
-name: Disegna giaguaro caimano
+name: Disegna orso tricheco
 on:
   push:
-    branches: [duello-giaguaro-caimano]
+    branches: [duello-orso-tricheco]
 permissions:
   contents: write
 jobs:
