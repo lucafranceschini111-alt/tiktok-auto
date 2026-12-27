@@ -1,7 +1,7 @@
-name: Disegna orso tricheco
+name: Disegna trex triceratopo
 on:
   push:
-    branches: [duello-orso-tricheco]
+    branches: [duello-trex-triceratopo]
 permissions:
   contents: write
 jobs:
