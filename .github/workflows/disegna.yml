@@ -1,7 +1,7 @@
-name: Disegna gorilla grizzly
+name: Disegna giaguaro caimano
 on:
   push:
-    branches: [duello-gorilla-grizzly]
+    branches: [duello-giaguaro-caimano]
 permissions:
   contents: write
 jobs:

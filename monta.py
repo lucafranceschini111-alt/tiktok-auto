@@ -45,6 +45,8 @@ def misura(d,x0,x1,y,t,c,k):
     for X in(a,b): d.rectangle((X-10,y-26,X+10,y+26),fill=NE+(255,)); d.rectangle((X-5,y-21,X+5,y+21),fill=c+(255,))
     if k>.5: numero(d,(a+b)/2,y+50,30,t,c)
 CUORE=["0110110","1111111","1111111","0111110","0011100","0001000"]; COR=["1000001","1010101","1111111","1111111","1111111"]
+CAI=["00000000000000","00110000000000","01111000000000","11111111111111","11111111101010","11111110000000","11111111111111","01100011000000"]
+PES_=["00000000000","01110000110","11111101110","10111111100","11111111100","11111101110","01110000110"]
 def pix(d,x,y,M,q,c):
     w,h=len(M[0])*q,len(M)*q
     for o,cc in((5,NE),(0,c)):
@@ -60,25 +62,29 @@ def grafica(im,k,T):
     def num(s,a,y=452,c=BI,fino=99): 
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
-        testo(d,540,300,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi': l=g('g.fronte'); x=g('o.naso'); targa(d,l[0]-265,l[1]+20,'GORILLA',GO,1,52); targa(d,min(890,x[0]+110),x[1]+190,'GRIZZLY',OR,1,52); testo(d,165,(l[1]+x[1])/2+70,120,'VS',RO)
-    elif n=='gorilla': tit('GORILLA',.25,GO); num('200+ KG / 440 LB',quando(n,'over'),452,GI)
-    elif n=='petto': tit('CHEST BEAT',quando(n,'beats'),GO,240); num('1 KM / 0.6 MILES',quando(n,'one'),360,GI)
+        testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
+        if n=='chi': l=g('g.fronte'); x=g('c.bocca'); targa(d,l[0]-265,l[1]+20,'JAGUAR',GO,1,52); targa(d,190,l[1]+470,'CAIMAN',OR,1,52); testo(d,165,l[1]+235,120,'VS',RO)
+    elif n=='giag': tit('JAGUAR',.25,GO); num('100+ KG / 220 LB',quando(n,'over'),452,GI)
+    elif n=='nuota': tit('GREAT SWIMMER',quando(n,'loves'),GO,330,quando(n,'hunts')); tit('RIVER HUNTER',quando(n,'hunts'),GO)
+    elif n=='morso': tit('THE BITE',quando(n,'bite')-.1,GO,240,1.62); tit('STRONGEST BITE',quando(n,'strongest'),GO,240); num('FOR ITS SIZE',quando(n,'strongest')+.25,360,GI)
+    elif n=='caim':
+        tit('CAIMAN',.2,OR); a=quando(n,'three')-.25; num('3 METERS / 10 FEET',a,452,GI)
     elif n=='denti':
-        a=quando(n,'mostly'); b=quando(n,'only'); tit('BIG FANGS',quando(n,'look'),GO,240,1.08); tit('PLANT EATER',a,(140,220,110),240,b); tit('FAMILY GUARD',b,GO,240)
-    elif n=='orso': tit('GRIZZLY',.25,OR); num('300+ KG / 660 LB',quando(n,'over'),452,GI)
-    elif n=='artigli':
-        a=quando(n,'gorilla'); tit('CLAWS',.2,OR,240,2.02); num('UP TO 10 CM / 4 IN',quando(n,'long'),360,GI,2.02); tit('FLAT NAILS',quando(n,'flat'),GO,330)
-    elif n=='corsa':
-        tit('TOP SPEED',quando(n,'run'),OR); num('56 KM/H / 35 MPH',quando(n,'faster'),452,GI); u=g('u.testa')
-        if t>.15: targa(d,u[0],u[1]-46,'YOU',BI,1,46)
-    elif n=='lotta': tit('REAL FIGHTER',quando(n,'fight'),OR)
-    elif n=='scontro': tit('THE CHARGE',quando(n,'gorilla'),GO)
-    elif n=='zampe': tit('BEAR CLAWS',quando(n,'claws')-.1,OR,240)
+        a=quando(n,'new')-.1; tit('70+ TEETH',quando(n,'more'),OR,240,quando(n,'breaks')); tit('TOOTH OUT!',quando(n,'breaks')+.1,OR,240,a); tit('NEW TOOTH!',a,GI,240)
+    elif n=='corazza': tit('NATURAL ARMOR',quando(n,'covered'),OR); num('BONY PLATES',quando(n,'bony'),452,GI)
+    elif n=='occhi': tit('HIDDEN HUNTER',.3,OR,330,2.75)
+    elif n=='scontro': tit('THE JUMP',quando(n,'jumps')-.05,GO,240)
+    elif n=='attacco': tit('ONE BITE',.40,GO,240)
     elif n=='vince':
-        if t>2.05: testo(d,540,185,130,'GRIZZLY',GI); testo(d,540,283,60,'WINS 1 VS 1',BI)
+        if t>1.05: testo(d,540,250,140,'JAGUAR',GI); testo(d,540,355,60,'WINS!',BI)
     elif n=='vero':
-        tit('THEY NEVER MEET',quando(n,'never'),GI,330,2.42); tit('AFRICA',2.45,GO,235,3.90); tit('NORTH AMERICA',3.92,OR,235)
+        tit('TRUE STORY',.1,GI,240,1.3); tit('BRAZIL',1.3,GO,240,2.16); a=quando(n,'one',1)-.05 if t>2.16 else 99
+        if t>2.16: tit('REAL STUDY',2.3,GO,240)
+        if t>a:
+            for q_ in range(4):
+                b_=t-a-q_*.16
+                if b_>0: X=540+(q_-1.5)*170; on_=q_==0; e_=ease(b_/.22); Q=int(62*e_); d.rectangle((X-Q-6,430-Q-6,X+Q+6,430+Q+6),fill=NE+(235,)); d.rectangle((X-Q,430-Q,X+Q,430+Q),fill=(OR if on_ else (120,132,150))+(255,)); pix(d,X,430,CAI if on_ else PES_,max(2,int(8*e_)),(70,96,34) if on_ else (60,70,88))
+            if t-a>.8: numero(d,540,560,44,'1 KILL IN 4',GI)
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im

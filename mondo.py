@@ -1,4 +1,4 @@
-import bpy,sys,os,json,math; QUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,QUI); from felini import *; import bestie; from mathutils import Vector,Matrix
+import bpy,sys,os,json,math; QUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,QUI); from felini import *; import bestie,rettili,felini; from rettili import cammina,VELC,nuota_c,fermo_c; from mathutils import Vector,Matrix
 from bpy_extras.object_utils import world_to_camera_view as wcv
 FPS=30; J=json.load(open(QUI+'/tempi.json')); FINE=J[-1]['b']; NF=int(round(FINE*FPS))
 U=lambda *a:(lambda v:v/np.linalg.norm(v))(np.array(a,float))
@@ -25,9 +25,24 @@ def cubi(o,P,sc): sc=np.asarray(sc,np.float32).reshape(-1,1,1) if np.ndim(sc) el
 from bestie import cono as cono_
 class Bestia:
     def __init__(s,n,k):
-        s.D=dict(gorilla=bestie.gorilla,orso=bestie.orso)[n](); s.o=[]
-        for i in range(k): o=rete(len(s.D.P),materiale(f'{n}{i}',rug=.66,spec=.28),f'{n}{i}'); colora(o,s.D.c*(1 if i==0 else np.array([.72,.66,.62]))); s.o.append(o)
-    def posa(s,k,p,loc=(0,0,0),yaw=0,sc=1.,giro=None): o=s.o[k]; o.hide_render=False; v,K=s.D.vertici(p,loc,yaw,sc,giro); riempi(o,v); return K
+        s.n=n
+        if n=='giag': v0=felini.VB; felini.VB=.0265; s.D=felini.felino('giag'); felini.VB=v0; P,c=s.D[0],s.D[1]
+        else: s.D=rettili.caimano(); P,c=s.D.P,s.D.c
+        s.c=c; s.o=[]
+        for i in range(k): o=rete(len(P),materiale(f'{n}{i}',rug=.62 if n=='giag' else .42,spec=.28 if n=='giag' else .5),f'{n}{i}'); colora(o,c*(1 if i==0 else np.array([.72,.66,.62]))); s.o.append(o)
+    def posa(s,k,p,loc=(0,0,0),yaw=0,sc=1.,giro=None,dente=None):
+        o=s.o[k]; o.hide_render=False
+        if s.n=='giag':
+            v,K=felini.vertici(s.D,p,(0,0,0),yaw,sc)
+            if giro is not None: v=v@giro.T; K={q:giro@w for q,w in K.items()}
+            v=v+np.array(loc,float); K={q:w+np.array(loc,float) for q,w in K.items()}
+        else: v,K=s.D.vertici(p,loc,yaw,sc,giro)
+        if dente: # un dente che cade (cade=metri, gira) e poi ricresce (cresce 0..1)
+            cade,cresce=dente; w=v.reshape(len(s.c),-1,3); d=s.D.den; c0=w[d].reshape(-1,3).mean(0); top=w[d][...,2].max()
+            if cresce<=0: R=rx(cade*3)@ry(cade*2); w[d]=((w[d]-c0)@R.T+c0+A(.10*cade,-.22*cade,-cade)) if cade<1.5 else c0+A(0,0,.02)
+            else: q=w[d]; q[...,2]=top+(q[...,2]-top)*cresce; q[...,:2]=c0[:2]+(q[...,:2]-c0[:2])*(.45+.55*cresce); w[d]=q
+            v=w.reshape(-1,3)
+        riempi(o,v); return K
 AMB=dict( # orizzonte, basso, medio, alto | nebbia, densità | sole (colore, forza) | contro | cielo forza | terra | erba
  savana=(('#ffe9b8','#ffcf87','#8fcbe0','#3f8fca'),'#f6d49a',.022,('#fff0cc',4.3),('#ffd9a0',1.6),.62,('#c99a4e','#946631'),('#dcae45','#c4902f','#f0cf72')),
  sera=(('#ffb35c','#ff7a48','#b2456f','#33285f'),'#f08a58',.026,('#ffd0a0',3.7),('#ff8a50',3.2),.60,('#b0713f','#7d4a29'),('#d9913a','#b9692a','#f0b659')),
@@ -35,14 +50,16 @@ AMB=dict( # orizzonte, basso, medio, alto | nebbia, densità | sole (colore, for
  bosco=(('#eaf5f2','#bfe2ee','#79b7e0','#3a7fc4'),'#cfe4ea',.020,('#fff0cf',4.4),('#dff0ff',1.4),.66,('#7f8f4a','#5d5a35'),('#8fae3e','#6f9434','#d9b548')),
  arena=(('#ffc06a','#ff7f52','#a8457a','#2c2a66'),'#ec8f66',.022,('#ffd2a4',4.0),('#ff9a62',3.4),.66,('#9a7a4a','#6d5230'),('#c79a3e','#a37a30','#e6c25e')),
  spazio=(('#1b2350','#141a40','#0d1230','#080b20'),'#141a40',.0,('#fff4e0',4.6),('#7fa8ff',2.2),.55,('#7f8f4a','#5d5a35'),('#8fae3e','#6f9434','#d9b548')),
+ riva=(('#fff3cf','#d5eee0','#7cc6d8','#3a8fc6'),'#cfe8dc',.011,('#fff0cc',4.4),('#e8ffd8',1.5),.64,('#b39a62','#7c6a40'),('#6fae3e','#4f8f34','#b9c850')),
+ tramonto=(('#ffcf6a','#ff8a4c','#b8456e','#33265f'),'#f0935e',.021,('#ffd2a0',4.1),('#ff9a5a',3.3),.66,('#a8824a','#6d5030'),('#a9a03c','#7f8a34','#e2c25a')),
  zoo=(('#e8f4fa','#bfe0f0','#7fbfe4','#3f8fd0'),'#d3e8f2',.018,('#fff6e4',4.0),('#ffffff',1.0),.70,('#b9a37e','#a6906c'),('#8fae52','#7a9a44','#a9c468')))
 def prepara(w=1080,h=1920,camp=14,fili=4):
-    global S_,CAM,gor,ors,UOM,MAN,RAM,PIN,MON,ACQ,PES,GLO,STE,POLV,ERBA,TERRA,ALB,GIU,ROC,REC,SOLE,ANELLI,RAMPA,BG,Eb,Eh,Ec,Es,AMBO,PIANO,rec_
+    global S_,CAM,gia,cai,PAL,NIN,BAN,UOM,MAN,RAM,TRO,PIN,MON,ACQ,PES,GLO,STE,POLV,ERBA,TERRA,ALB,GIU,ROC,REC,SOLE,ANELLI,RAMPA,BG,Eb,Eh,Ec,Es,AMBO,PIANO,rec_
     bpy.ops.wm.read_factory_settings(use_empty=True); S_=s=bpy.context.scene; MAT.clear(); AMBO=None; ris=(w,h); r=np.random.default_rng(3)
     W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; T=W.node_tree; BG=T.nodes['Background']; g=nodo(T,'ShaderNodeNewGeometry'); sp=nodo(T,'ShaderNodeSeparateXYZ'); T.links.new(g.outputs['Incoming'],sp.inputs[0]); mr=nodo(T,'ShaderNodeMapRange'); mr.inputs[1].default_value=0; mr.inputs[2].default_value=-.62; st=nodo(T,'ShaderNodeMath',operation='SNAP'); st.inputs[1].default_value=.035; T.links.new(sp.outputs[2],mr.inputs[0]); T.links.new(mr.outputs[0],st.inputs[0]); RAMPA=nodo(T,'ShaderNodeValToRGB'); e=RAMPA.color_ramp.elements; e[0].position=0; e[1].position=1; e.new(.16); e.new(.48); T.links.new(st.outputs[0],RAMPA.inputs[0]); T.links.new(RAMPA.outputs[0],BG.inputs[0]); lp=nodo(T,'ShaderNodeLightPath'); m2=nodo(T,'ShaderNodeMapRange'); m2.name='forza'; m2.inputs[4].default_value=1; T.links.new(lp.outputs['Is Camera Ray'],m2.inputs[0]); T.links.new(m2.outputs[0],BG.inputs[1])
     for n,rot,a in(('sole',(.86,-.42,0),.02),('contro',(-1.12,.35,0),.08),('riemp',(1.2,0,0),.5)): l=bpy.data.lights.new(n,'SUN'); l.angle=a; o=bpy.data.objects.new(n,l); o.rotation_euler=rot; s.collection.objects.link(o)
     c=bpy.data.cameras.new('c'); CAM=bpy.data.objects.new('c',c); s.collection.objects.link(CAM); s.camera=CAM; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.clip_end=400; c.dof.use_dof=True
-    gor=Bestia('gorilla',1); ors=Bestia('orso',2)
+    gia=Bestia('giag',1); cai=Bestia('caim',1)
     # terra a blocchi
     c_=.19; X,Y=np.meshgrid(np.arange(-118,119),np.arange(-40,110),indexing='ij'); H=np.round((rumore(X*.07,Y*.07,0)*1.5+rumore(X*.25,Y*.25,4)*.7+rumore(X*.9,Y*.9,2)*.5)/.25)*.25; H=H-H.max(); q=np.clip((abs(Y*c_+.0)-1.2)/2,0,1); H=H*(.045+.12*q)*1.; P=np.stack([X*c_,Y*c_,H-c_/2],-1).reshape(-1,3); TERRA=rete(len(P),materiale('terra',rug=.95,spec=.05),'terra',True); cubi(TERRA,P,c_*1.09); TERRA['n']=len(P); rec_=dict(t=(np.clip((rumore(X*.16,Y*.16,7).ravel()-.3)*2.2,0,1),r.uniform(.80,1.14,len(P))))
     me=bpy.data.meshes.new('piano'); me.from_pydata([(-300,-300,-.5),(300,-300,-.5),(300,300,-.5),(-300,300,-.5)],[],[(0,1,2,3)]); me.attributes.new('col','FLOAT_COLOR','POINT'); me.materials.append(MAT[-1]); PIANO=bpy.data.objects.new('piano',me); s.collection.objects.link(PIANO)
@@ -81,6 +98,24 @@ def prepara(w=1080,h=1920,camp=14,fili=4):
         for k in range(4,H_):
             R_=(H_-k)/(H_-4)*7.2*(.62+.38*(1-(k%5)/5))+.3; q=np.arange(-8,9); G=np.stack(np.meshgrid(q,q,indexing='ij'),-1).reshape(-1,2); d=np.hypot(*G.T); G=G[(d<=R_)&(d>R_-2.1)]; P+=list(np.c_[x+G[:,0]*v,y+G[:,1]*v,np.full(len(G),k*v)-np.hypot(*G.T)*v*.25]); C+=list(cc*(pr.uniform(.6,1.2,len(G))*(.75+.4*(k%5==0)))[:,None]); D+=[v]*len(G)
     PIN=rete(len(P),materiale('pini',rug=.85,spec=.08),'pini',True); colora(PIN,np.clip(np.array(C),0,1)); cubi(PIN,np.array(P),np.array(D)*1.02)
+    # palme sulla riva lontana + cespugli
+    P=[];C=[];D=[]; pr=np.random.default_rng(21)
+    for i in range(34):
+        y=pr.uniform(8.5,30); x=(-1)**i*pr.uniform(1.2,4.5+y*.70); g=pr.uniform(.8,1.35); v=.13*g; H_=int(pr.integers(26,44)); cu=pr.normal(0,.012); P+=[(x+cu*k*k*v*.8+a*v,y+b*v,k*v) for k in range(H_) for a in(0,1) for b in(0,1)]; C+=[lin('#7a5b3c')*pr.uniform(.7,1.2)*(.75 if (j//4)%3==0 else 1) for j in range(H_*4)]; D+=[v]*(H_*4); x2=x+cu*H_*H_*v*.8; cc=lin(['#4f9a3a','#3c8436','#7ab243'][i%3])
+        for f in range(13):
+            a=f*2*math.pi/13+pr.uniform(-.15,.15); e0=pr.uniform(.2,1.1)
+            for k in range(13): d=k*v*.95; z=H_*v+d*e0-d*d*.42/g; w_=max(0,1-abs(k/12-.5)*1.7); P+=[(x2+math.cos(a)*d-math.sin(a)*w*v*.8,y+math.sin(a)*d+math.cos(a)*w*v*.8,z-abs(w)*v*.4) for w in((-1,0,1) if w_>.35 else (0,))]; m_=3 if w_>.35 else 1; C+=[cc*pr.uniform(.7,1.2)]*m_; D+=[v*.95]*m_
+    for i in range(150):
+        y=pr.uniform(5.6,14); x=pr.uniform(-5-y*.7,5+y*.7); R_=pr.uniform(.35,.95); v=.15; q=np.arange(-7,8); G=np.stack(np.meshgrid(q,q,np.arange(0,8),indexing='ij'),-1).reshape(-1,3); d=np.linalg.norm(G*[1,1,1.25],axis=1)*v/R_; m=(d<1+.4*(rumore(G[:,0]*.6+i,G[:,1]*.6,G[:,2]*.6)-.5))&(d>.62); G=G[m]; P+=list(np.c_[x+G[:,0]*v,y+G[:,1]*v,G[:,2]*v]); C+=list(lin(['#4c8c35','#3a7a38','#76a83c'][i%3])*(pr.uniform(.65,1.15,len(G))*(.7+.05*G[:,2]))[:,None]); D+=[v]*len(G)
+    PAL=rete(len(P),materiale('palme',rug=.85,spec=.08),'palme',True); colora(PAL,np.clip(np.array(C),0,1)); cubi(PAL,np.array(P),np.array(D)*1.02)
+    # ninfee giganti: dischi verdi col bordo rialzato, qualche fiore
+    P=[];C=[];D=[]; pr=np.random.default_rng(8); v=.05
+    for i,(x,y,R_) in enumerate(((-2.6,1.6,.52),(-1.2,2.6,.62),(1.5,2.0,.56),(2.9,3.1,.66),(.3,3.8,.60),(-3.9,3.4,.6),(4.6,1.9,.5),(-5.6,2.2,.6),(6.6,3.0,.62),(-1.9,-1.9,.42),(2.2,-2.0,.46),(-7.6,3.4,.6),(8.6,2.4,.6))):
+        q=np.arange(-14,15); G=np.stack(np.meshgrid(q,q,indexing='ij'),-1).reshape(-1,2); d=np.hypot(*G.T)*v; an_=np.arctan2(G[:,1],G[:,0]); m=(d<R_)&~((abs(an_-(i*1.7%6.2-3.1))<.14)&(d>.1)); G=G[m]; d=d[m]; bo=d>R_-v*1.1; c=lin('#5fa63a')*pr.uniform(.85,1.12,len(G))[:,None]; c[(np.sin(an_[m]*9)>.86)]*=1.35; c[bo]=lin('#b3563f')*1.0; P+=list(np.c_[x+G[:,0]*v,y+G[:,1]*v,np.zeros(len(G))]); C+=list(c); D+=[v]*len(G); g=G[bo]; P+=list(np.c_[x+g[:,0]*v,y+g[:,1]*v,np.full(len(g),v)]); C+=[lin('#8fc04a')*pr.uniform(.85,1.1) for _ in g]; D+=[v]*len(g)
+        if i%3==1:
+            for a in range(10):
+                for h in range(4): P.append((x+.1+math.cos(a*.628)*(.03+h*.022),y+math.sin(a*.628)*(.03+h*.022),.05+h*.032)); C.append(lin('#ffd3e4' if h>1 else '#f58fb5')); D.append(.036)
+    rec_['nin']=(np.array(P),np.array(D)); NIN=rete(len(P),materiale('ninfee',rug=.45,spec=.4),'ninfee'); colora(NIN,np.clip(np.array(C),0,1))
     # montagne con la neve
     v=1.15; X_,Y_=np.meshgrid(np.arange(-62,63),np.arange(0,26),indexing='ij'); h_=np.zeros(X_.shape)
     for x0,y0,al,la in((-26,12,13,15),(-8,15,17,17),(13,13,14,14),(31,15,18,18),(-46,14,17,17),(50,13,14,15)): h_=np.maximum(h_,al*np.clip(1-np.hypot(X_-x0,(Y_-y0)*1.25)/la,0,1)**.92)
@@ -89,9 +124,9 @@ def prepara(w=1080,h=1920,camp=14,fili=4):
         for k in range(max(0,int(h_[a,b])-3),int(h_[a,b])): ne=k>8.2+2.2*math.sin(a*1.3)+1.0*math.cos(b*2.1); P.append((X_[a,b]*v,52+Y_[a,b]*v,k*v)); C.append((lin('#f6fbff') if ne else lin('#6d7f96'))*r.uniform(.86,1.08))
     MON=rete(len(P),materiale('monti',rug=.95,spec=.05,nebbia=.55),'monti',True); colora(MON,np.clip(np.array(C),0,1)); cubi(MON,np.array(P),v*1.02)
     # fiume: griglia di cubi che ondeggiano
-    G=np.stack(np.meshgrid(np.arange(-75,76),np.arange(-26,30),indexing='ij'),-1).reshape(-1,2); rec_['acq']=G; ACQ=rete(len(G),materiale('acqua',rug=.12,spec=.8),'acqua',True)
+    G=np.stack(np.meshgrid(np.arange(-75,76),np.arange(-44,30),indexing='ij'),-1).reshape(-1,2); rec_['acq']=G; ACQ=rete(len(G),materiale('acqua',rug=.12,spec=.8),'acqua',True)
     # salmoni
-    v=.026; G=np.stack(np.meshgrid(np.arange(-13,14),np.arange(-3,4),np.arange(-6,7),indexing='ij'),-1).reshape(-1,3); q=np.sqrt((G[:,0]/10.)**2+(G[:,1]/2.4)**2+(G[:,2]/3.4)**2); cod=(G[:,0]<-7)&(abs(G[:,2])<(-G[:,0]-7)*1.0+1)&(G[:,1]==0); pin=(abs(G[:,0]-0)<3)&(G[:,2]>2)&(G[:,2]<5)&(G[:,1]==0); G=G[(q<1)|cod|pin]; c=np.where((G[:,2]>0)[:,None],lin('#c8453a'),lin('#f0b8a0')); c[G[:,0]>6]=lin('#5f7a4a'); c[(G[:,0]==7)&(G[:,2]==1)&(abs(G[:,1])>0)]=lin('#0a0a0a'); rec_['pes']=G*v; PES=[]
+    v=.026; G=np.stack(np.meshgrid(np.arange(-13,14),np.arange(-3,4),np.arange(-6,7),indexing='ij'),-1).reshape(-1,3); q=np.sqrt((G[:,0]/10.)**2+(G[:,1]/2.4)**2+(G[:,2]/3.4)**2); cod=(G[:,0]<-7)&(abs(G[:,2])<(-G[:,0]-7)*1.0+1)&(G[:,1]==0); pin=(abs(G[:,0]-0)<3)&(G[:,2]>2)&(G[:,2]<5)&(G[:,1]==0); G=G[(q<1)|cod|pin]; c=np.where((G[:,2]>0)[:,None],lin('#c9962f'),lin('#f6e3a0')); c[G[:,0]>6]=lin('#9a6a24'); c[(G[:,0]==7)&(G[:,2]==1)&(abs(G[:,1])>0)]=lin('#0a0a0a'); rec_['pes']=G*v; PES=[]
     for i in range(3): o=rete(len(G),materiale(f'pesce{i}',rug=.3,spec=.6),f'pesce{i}'); colora(o,np.clip(c*np.random.default_rng(i).uniform(.8,1.15,len(G))[:,None],0,1)); PES.append(o)
     # corridore: pezzi rigidi (testa, busto, braccia, avambracci, cosce, gambe)
     v=.042; Q=[]; box=lambda p,x,y,z,c: Q.extend([(p,(i+.5)*v,(j+.5)*v,(k+.5)*v,c) for i in range(*x) for j in range(*y) for k in range(*z)])
@@ -111,6 +146,8 @@ def prepara(w=1080,h=1920,camp=14,fili=4):
         a=k*2.4; z=.06+k*.022
         for j in range(1,8): q+=[(math.cos(a)*j*.017,math.sin(a)*j*.017,z+j*.011-j*j*.0012,1+k%2)]+([(math.cos(a)*j*.017-math.sin(a)*w*.014,math.sin(a)*j*.017+math.cos(a)*w*.014,z+j*.011-j*j*.0012,1+k%2) for w in(-1,1)] if 1<j<6 else [])
     q=np.array(q); rec_['ram']=q; RAM=rete(len(q),materiale('ramo',rug=.6),'ramo'); colora(RAM,np.array([lin(c) for c in('#8a6a3a','#6fc043','#4f9a36')])[q[:,3].astype(int)]*r.uniform(.8,1.15,len(q))[:,None])
+    # tronco da spezzare: due meta
+    v=.020; G=np.stack(np.meshgrid(np.arange(-5,6),np.arange(-22,22),np.arange(-5,6),indexing='ij'),-1).reshape(-1,3); q=np.hypot(G[:,0],G[:,2]); fr=np.where(G[:,1]<0,-1,1); lim=1.6*np.sin(G[:,0]*2.1)+1.6*np.sin(G[:,2]*2.7+1); m=(q<4.6)&((q>2.6)|(abs(G[:,1])>19)|(abs(G[:,1])<4)); G=G[m]; q=q[m]; fr=np.where(G[:,1]+.5<lim[m],-1,1); c=np.where((q>3.4)[:,None],lin('#6b4a2e')*(.7+.6*rumore(G[:,0]*.9+9,G[:,1]*.25+9,G[:,2]*.9+9))[:,None],lin('#d9b27a')*(.85+.15*np.sin(q*4))[:,None]); rec_['tro']=((G+[0,.5,0])*v,fr); TRO=rete(len(G),materiale('tronco',rug=.85,spec=.1),'tronco'); colora(TRO,np.clip(c,0,1))
     # mappamondo
     TERRE=[[(-168,66),(-140,70),(-95,72),(-80,73),(-62,60),(-55,52),(-66,45),(-75,38),(-81,30),(-81,25),(-90,30),(-97,26),(-97,20),(-88,21),(-83,10),(-79,8),(-86,12),(-105,20),(-112,28),(-122,36),(-125,48),(-135,58),(-155,58)],[(-79,8),(-60,9),(-50,0),(-35,-7),(-40,-22),(-55,-35),(-66,-50),(-73,-52),(-72,-30),(-76,-14),(-81,-4)],[(-17,15),(-16,28),(-6,35),(10,37),(20,32),(33,31),(43,12),(51,11),(41,-3),(40,-16),(33,-27),(20,-35),(14,-22),(12,-6),(9,4),(-8,5)],[(-10,36),(-9,43),(-2,44),(-4,48),(5,53),(9,57),(5,60),(15,69),(30,71),(60,69),(100,77),(140,73),(178,68),(160,60),(140,55),(130,42),(120,38),(121,28),(108,20),(105,9),(99,8),(98,17),(89,22),(80,8),(72,20),(58,25),(45,13),(34,29),(36,36),(27,37),(22,37),(13,45),(17,40),(8,44),(0,38)],[(-52,60),(-44,60),(-20,70),(-20,82),(-60,82),(-68,76)],[(114,-22),(130,-12),(142,-11),(153,-27),(148,-38),(130,-32),(115,-34)]]
     def dentro(po,x,y):
@@ -143,9 +180,9 @@ def ambiente(n,sole=(6.,46.,9.),alberi=True):
         for m in MAT: T=m.node_tree.nodes; T['neb'].inputs[0].default_value=(*lin(neb),1); T['kneb'].inputs[1].default_value=-k*m['f']
         for nm,(c,f) in(('sole',sol),('contro',con)): l=bpy.data.objects[nm].data; l.color=lin(c); l.energy=f
         S_.world.node_tree.nodes['forza'].inputs[3].default_value=fc; a,b=rec_['t']; c=(lin(terra[0])*(1-a[:,None])+lin(terra[1])*a[:,None])*b[:,None]; colora(TERRA,np.clip(c*1.05,0,1)); PIANO.data.attributes['col'].data.foreach_set('color',np.tile(np.r_[lin(terra[0]),1],4).astype(np.float32)); colora(ERBA,np.clip(np.array([lin(c) for c in erba])[Eb[:,6].astype(int)]*Eb[:,7:8]*(.55+.6*Eb[:,2:3]/Eb[:,3:4]),0,1))
-    ALB.hide_render=not(alberi and n in('savana','sera')); PIN.hide_render=n not in('bosco','arena'); MON.hide_render=n not in('bosco','arena'); ACQ.hide_render=True; GLO.hide_render=STE.hide_render=n!='spazio'; TERRA.hide_render=PIANO.hide_render=ERBA.hide_render=n=='spazio'
-    for o in PES+[UOM,MAN,RAM]: o.hide_render=True
-    GIU.hide_render=n!='giungla'; REC.hide_render=n!='zoo'; ROC.hide_render=True; SOLE.hide_render=n not in('savana','sera','arena'); G=rec_['sole']; cubi(SOLE,np.c_[sole[0]+G[:,0]*.62,np.full(len(G),sole[1]),sole[2]+G[:,1]*.62],.60)
+    ALB.hide_render=not(alberi and n in('savana','sera')); PAL.hide_render=n not in('riva','tramonto'); NIN.hide_render=True; GIU.location=(0,0,0); ERBA.location=(0,0,0); ERBA.hide_render=n=='spazio'; PIN.hide_render=n not in('bosco','arena'); MON.hide_render=n not in('bosco','arena'); ACQ.hide_render=True; GLO.hide_render=STE.hide_render=n!='spazio'; TERRA.hide_render=PIANO.hide_render=n=='spazio'
+    for o in PES+[UOM,MAN,RAM,TRO]: o.hide_render=True
+    GIU.hide_render=n!='giungla'; REC.hide_render=n!='zoo'; ROC.hide_render=True; SOLE.hide_render=n not in('savana','sera','arena','tramonto'); G=rec_['sole']; cubi(SOLE,np.c_[sole[0]+G[:,0]*.62,np.full(len(G),sole[1]),sole[2]+G[:,1]*.62],.60)
 def erba(T,alta=1.,dx=0.,togli=None,h=1.,sotto=0):
     """vento nell'erba; togli: [(x,y,raggio)] zone libere; dx sposta tutto (per le corse)"""
     v=Eb; k=v[:,2]; x=(v[:,0]-dx+20)%40-20+dx; y=v[:,1]; w=np.sin(T*2.1+x*.9+y*.6)*.5+np.sin(T*3.7+x*2.3)*.25; u=k/9; s=np.full(len(v),.034); z=(k+.5)*.034*alta
@@ -157,8 +194,14 @@ def camera(da,a,ang=30,fuoco=None,scossa=0,t=0,roll=0,f=16.,luce=1.0,mano=1.):
     da,a=np.array(da,float),np.array(a,float); m=mano*np.array([math.sin(t*1.3)*.022+math.sin(t*2.9)*.009,math.sin(t*1.1+1)*.02,math.sin(t*1.7+2)*.02]); da=da+m; a=a+m*.5
     if scossa: a=a+scossa*np.array([math.sin(t*71),math.sin(t*83+1),math.sin(t*97+2)])
     CAM.location=da; q=Vector(a-da).to_track_quat('-Z','Y'); CAM.rotation_euler=(q.to_matrix()@Matrix.Rotation(roll,3,'Z')).to_euler(); l=bpy.data.objects['riemp']; l.data.energy=luce; l.rotation_euler=CAM.rotation_euler; CAM.data.angle_y=2*math.atan(math.tan(math.radians(ang)/2)*16/9); CAM.data.dof.focus_distance=float(fuoco or np.linalg.norm(a-da)); CAM.data.dof.aperture_fstop=f*.10
-def fiume(T,cx=0.):
-    G=rec_['acq']; v=.17; x=(G[:,0]*v-cx*0); y=G[:,1]*v; ACQ.hide_render=False; h=.035*np.sin(x*2.3+T*4.2+y*1.1)+.028*np.sin(y*3.1-T*3.1+x*.7)+.020*np.sin(x*5.1+T*6.); s=np.clip((h+.02)/.075,0,1)[:,None]**3; sch=(np.random.default_rng(int(4))).random(len(G)); c=lin('#2c7fae')*(.75+.35*sch[:,None])*(1-s*.75)+lin('#dff4ff')*s*.75; colora(ACQ,np.clip(c,0,1)); cubi(ACQ,np.c_[x,y,np.round(h/.02)*.02+.17-v/2],v*1.03)
+def fiume(T,x0=0.,y0=0.,z0=0.,tinta='#2c8a8a',schiuma='#e2fff2',onde=1.,urti=(),nin=True,ndx=0.,da=-99.):
+    """acqua: superficie a z0+.17 ; urti = [(x,y,istante,forza)] cerchi che si allargano ; x0 = centro in multipli di cubo"""
+    G=rec_['acq']; v=.17; x0=round(x0/v)*v; x=G[:,0]*v+x0; y=G[:,1]*v+y0; ACQ.hide_render=False; h=onde*(.030*np.sin(x*2.3+T*3.4+y*1.1)+.024*np.sin(y*3.1-T*2.6+x*.7)+.016*np.sin(x*5.1+T*5.)); an=0*h
+    for (a,b,t0,f) in urti:
+        e=T-t0
+        if 0<e<2.2: d=np.hypot(x-a,y-b); w=np.exp(-((d-.25-e*1.9)/.20)**2)*np.exp(-e*1.7)*f; h=h+.13*w; an=np.maximum(an,w)
+    s=np.clip(np.clip((h+.0)/.085,0,1)**3*.8+an*.9,0,1)[:,None]; sch=np.modf(abs(np.sin((np.round(x/v))*12.9898+np.round(y/v)*78.233)*43758.5))[0]; c=lin(tinta)*(.78+.34*sch[:,None])*(1-s*.75)+lin(schiuma)*s*.75; colora(ACQ,np.clip(c,0,1)); cubi(ACQ,np.c_[x,y,np.round(h/.02)*.02+.17-v/2+z0],np.where(y<da+.25*np.sin(x*.9),0,v*1.03))
+    if nin: P,D=rec_['nin']; NIN.hide_render=False; X=(P[:,0]-ndx+9)%18-9+ndx; cubi(NIN,np.c_[X,P[:,1]+y0,P[:,2]+z0+.185+.018*np.sin(T*2.2+np.round(P[:,1])*1.3)],D*1.04)
 def salmone(i,p,ang_,yaw=0.,t=0.):
     G=rec_['pes']; o=PES[i]; o.hide_render=False; q=G.copy(); q[:,1]+=.05*np.sin(t*22+q[:,0]*9)*np.clip(.5-q[:,0]*2,0,1.2); q=q@(rz(yaw)@ry(ang_)).T*.85+np.array(p,float); cubi(o,q,.026*.85*1.05)
 def corridore(t,x,y,yaw=0.,passo=.46):
@@ -174,6 +217,12 @@ def mano(t,p,sc=1.,giro=None,apri=1.):
     o=o*sc@(giro if giro is not None else np.eye(3)).T+np.array(p,float); cubi(MAN,o,.0088*sc)
 def ramo(p,giro,sc=1.,resto=1.):
     q=rec_['ram']; RAM.hide_render=False; z=q[:,2]; cubi(RAM,q[:,:3]*sc@giro.T+np.array(p,float),np.where(z<.06+.40*resto,.019*sc,0))
+def tronco(p,rotto=0.,giro=None):
+    """rotto = secondi dalla rottura"""
+    q,f=rec_['tro']; TRO.hide_render=False; o=q.copy()
+    if rotto>0:
+        for g in(-1,1): m=f==g; c=A(0,g*.22,0); o[m]=(o[m]-c)@(rx(-g*rotto*3.2)@ry(rotto*1.5)).T+c+A(.35*rotto,g*.75*rotto,.5*rotto-4.2*rotto*rotto)
+    cubi(TRO,o@(giro if giro is not None else np.eye(3)).T+np.array(p,float),.0205)
 def globo(a,c=(0,0,0),incl=0.):
     """gira il mondo: a = longitudine rivolta a chi guarda (-y)"""
     R=ry(incl)@rz(math.radians(-90-a)); cubi(GLO,rec_['glo']@R.T+np.array(c,float),.0525); return R

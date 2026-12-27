@@ -22,10 +22,19 @@ def pelle(on):
     p=np.pad(on,1); k=p.copy()
     for ax in range(3): k&=np.roll(p,1,ax)&np.roll(p,-1,ax)
     return on&~k[1:-1,1:-1,1:-1]
-def felino(tigre):
+def celle(u,v,q,seme=0.):
+    """distanza dal centro della macchia piu vicina (griglia a nido d'ape mossa) e numero della macchia"""
+    D=np.full(u.shape,9.); I=np.zeros(u.shape); j0=np.floor(v/(q*.87))
+    for dj in(-1,0,1):
+        j=j0+dj; off=(j%2)*.5; i0=np.floor(u/q-off)
+        for di in(-1,0,1,2):
+            i=i0+di; h1=np.modf(abs(np.sin(i*127.1+j*311.7+seme)*43758.5))[0]; h2=np.modf(abs(np.sin(i*269.5+j*183.3+seme)*43758.5))[0]; d=np.hypot(u-(i+off+.5+(h1-.5)*.34)*q,v-(j+.5+(h2-.5)*.34)*q*.87); m=d<D; D=np.where(m,d,D); I=np.where(m,h1,I)
+    return D,I
+def felino(tipo):
+    tigre=tipo=='tigre'; giag=tipo=='giag'
     L=[]; add=lambda P,c,parte,V:L.append((P,np.clip(c,0,1),np.full(len(P),parte),np.full(len(P),V)))
     n_=lambda P,f,o=0:rumore(P[...,0]*f+o+20,P[...,1]*f+o+20,P[...,2]*f+o+20)
-    m=1.06 if tigre else 1.0
+    m=1.06 if tigre else 1.13 if giag else 1.0
     # --- corpo ---
     P=griglia((-1.8,-.34,-.0),(1.0,.34,1.42),VB); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); F=np.full(x.shape,9.); parte=np.zeros(x.shape,int)  # 0 tronco 1 coda 2.. zampe
     def metti(f,p):
@@ -38,7 +47,7 @@ def felino(tigre):
         metti(c0(A(.44,sg*.13,.86),o('omero')[2],.165*m,.092*m,.72),k); metti(c0(o('avam')[1],o('avam')[2],.09*m,.058*m,.9),k); metti(c0(A(.46,sg*.165,.20),A(.50,sg*.165,.07),.060*m,.066*m),k); metti(ell(P,(.545,sg*.165,.05),(.105*m,.082*m,.062)),k)
         metti(c0(A(-.62,sg*.12,.84),o('femore')[2],.195*m,.10*m,.66),k+6); metti(c0(o('tibia')[1],o('tibia')[2],.10*m,.054*m,.85),k+6); metti(c0(A(-.74,sg*.155,.30),A(-.63,sg*.155,.07),.052*m,.056*m),k+6); metti(ell(P,(-.585,sg*.155,.05),(.105*m,.078*m,.06)),k+6)
     for a,b,ra,rb in((A(-.76,0,.97),OS['coda1'][2],.055,.045),(*OS['coda2'][1:],.045,.040),(*OS['coda3'][1:],.040,.038),(*OS['coda4'][1:],.038,.036)): metti(c0(a,b,ra,rb),1)
-    if not tigre: metti(ell(P,(-1.67,0,.52),(.12,.062,.07)),1)
+    if tipo=='leone': metti(ell(P,(-1.67,0,.52),(.12,.062,.07)),1)
     on=(F<=1)&(z>0); nf=n_(P,28); ng=n_(P,5,3)
     if tigre:
         col=lin('#e8791b')*(.82+.3*nf[...,None])+ (lin('#b04a0c')-lin('#e8791b'))*np.clip((z-.95)/.25,0,1)[...,None]*.7
@@ -47,6 +56,12 @@ def felino(tigre):
         w=ng*2.6+n_(P,2.2,9)*2.2; st=np.sin(x*34+w*2.1+np.sin(z*9+x*3)*.9); lim=.50+.35*np.clip((.80-z)/.12,0,1)-.10*np.clip((z-.95)/.2,0,1); S=(parte==0)&(st>lim)&(z>.70)
         S|=(parte>1)&(z>.14)&(np.sin(z*46+w*2.4+x*8)>.52)&(ay>.10); S|=(parte==1)&(np.sin(np.linalg.norm(P-A(-.8,0,.98),axis=-1)*38)>.25)|((parte==1)&(x<-1.62)); S|=(parte==0)&(ay<.035)&(z>1.0)&(x<.5)
         col[S]=(lin('#17110d')*(.8+.8*nf[...,None]))[S]
+    elif giag:
+        col=lin('#dc9a3a')*(.84+.28*nf[...,None])+(lin('#b9742a')-lin('#dc9a3a'))*np.clip((z-.93)/.25,0,1)[...,None]*.6
+        pancia=((z<.725+.10*(ng-.5))&(parte==0)&(x<.5))|((parte==0)&(x>.42)&(z<.80)&(ay<.14))|((parte>1)&(ay<.13)&(z<.72)&(z>.1)); col[pancia]=(lin('#fbf0da')*(.88+.18*nf[...,None]))[pancia]
+        NN=lin('#1a120c')*(.8+.8*nf[...,None]); an_=np.arctan2(y,z-.88); D,I=celle(x*1.0,an_*.235,.150,3.); tr=parte==0; rot=tr&~pancia&(x<.70)
+        dentro=rot&(D<.056); col[dentro]=(lin('#a8621f')*(.85+.3*nf[...,None]))[dentro]; ang_=np.modf(abs(np.sin((x*31+an_*7))*9))[0]; an2=rot&(D>.036)&(D<.064)&~((ang_>.80)&(I>.3)); col[an2]=NN[an2]; pt=rot&(D<.014)&(I>.35); col[pt]=NN[pt]
+        S=tr&~rot&(D<.034); D2,_=celle(z,np.arctan2(ay-.16,x-np.where(x>0,.46,-.60))*.10,.098,8.); S|=(parte>1)&(D2<.027)&(z>.07); q_=(parte>1)&(z>.55)&(D<.062)&(D>.034); S|=q_; S|=(parte==1)&((np.sin(np.linalg.norm(P-A(-.8,0,.98),axis=-1)*36)>.35)|(x<-1.60)); S|=tr&(ay<.03)&(z>1.0)&(np.sin(x*42)>-.2); col[S]=NN[S]
     else:
         col=lin('#c98a3c')*(.82+.30*nf[...,None])+(lin('#9a6427')-lin('#c98a3c'))*np.clip((z-.95)/.25,0,1)[...,None]*.7; b=np.clip((.76-z)/.12,0,1)[...,None]*(parte==0)[...,None]; b=np.maximum(b,((parte>1)&(ay<.13)&(z<.7))[...,None]*.6); col=col*(1-b)+lin('#ecd09c')*(.88+.2*nf[...,None])*b
         t=(parte==1)&(ell(P,(-1.68,0,.52),(.14,.08,.08))<1.05); col[t]=(lin('#4a2a12')*(.7+.8*nf[...,None]))[t]; 
@@ -54,35 +69,38 @@ def felino(tigre):
         q=(z<.09)&(abs(x-cx)<.11)&(x>cx+.035)&(abs((ay-(.165 if cx>0 else .155)))%.042<.012)&(parte>1); col[q]*=.45
     k=pelle(on); k2=on&~k; k2=pelle(k2)&(z>.55)&(abs(x-.05)>.22)&(parte!=1); gr=(z>.5)&(abs(x-.05)>.28)&(parte!=1); kk=k|k2; add(P[kk],col[kk],0,VB); L[-1]=(L[-1][0],L[-1][1],parte[kk],np.where(gr[kk],VB*1.16,VB))
     # --- criniera / collare ---
-    if not tigre:
+    if tipo=='leone':
         P=griglia((.36,-.46,.56),(1.14,.46,1.66),VB); nf=n_(P,24); ng=n_(P,9,5); x,y,z=P[...,0],P[...,1],P[...,2]
         r1=ell(P,(.86,0,1.15),(.255,.345,.385)); r2=ell(P,(.68,0,.98),(.30,.30,.37)); r3=ell(P,(.60,0,1.12),(.30,.20,.22)); r=np.minimum(np.minimum(r1,r2),r3)-.30*(nf-.5)-.42*(ng-.5); on=(r<1)&~((ell(P,(1.10,0,1.19),(.24,.168,.185))<1))
         c=np.clip((ell(P,(1.06,0,1.18),(.30,.30,.32))-.55)*1.25,0,1)[...,None]; col=lin('#c67a22')*(1-c)+lin('#4a260f')*c; col=col*(.62+.85*nf[...,None]); k=pelle(on); add(P[k],col[k],20,VB)
     # --- testa ---
-    q=1.08 if tigre else 1.0; P=griglia((.82,-.24,1.0),(1.36,.24,1.46),VT); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); Pa=np.stack([x,ay,z],-1); nf=n_(P,44); ng=n_(P,13,2)
-    sk=ell(P,(1.015,0,1.215),(.172*q,.152*q,.150*q)); mu=ell(P,(1.165,0,1.168),(.135,.088*q,.080)); po=ell(P,(1.13,0,1.225),(.13,.052,.062)); gu=ell(Pa,(1.02,.095,1.135),(.12*q,.085*q,.085*q)); ba=ell(Pa,(1.225,.042,1.142),(.075,.052,.048)); so=ell(Pa,(1.125,.066,1.295),(.045,.045,.022)); ore=ell(Pa,(.965,.128,1.352),(.034,.056,.062)); an=ell(Pa,(1.0,.128,1.352),(.03,.036,.042)); na=ell(P,(1.282,0,1.198),(.030,.036,.024))
+    q=1.08 if tigre else 1.15 if giag else 1.0; P=griglia((.82,-.24,1.0),(1.36,.24,1.46),VT); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); Pa=np.stack([x,ay,z],-1); nf=n_(P,44); ng=n_(P,13,2)
+    sk=ell(P,(1.015,0,1.215),(.172*q,.152*q,.150*q)); mu=ell(P,(1.165,0,1.168),(.135,.088*q,.080)); po=ell(P,(1.13,0,1.225),(.13,.052,.062)); gu=ell(Pa,(1.02,.095,1.135),(.12*q,.085*q,.085*q)); ba=ell(Pa,(1.225,.042,1.142),(.075,.052,.048)); so=ell(Pa,(1.125,.066,1.295),(.045,.045,.022)); ore=ell(Pa,(.965,.128,1.352),(.034,.056,.062) if not giag else (.032,.052,.050)); an=ell(Pa,(1.0,.128,1.352),(.03,.036,.042)); na=ell(P,(1.282,0,1.198),(.030,.036,.024))
     F=np.minimum.reduce([sk,mu,po,gu,ba,so,ore,na]); on=(F<=1)&(z>1.108)&~((an<1)&(ore>.55)&(x>.985)); 
     if tigre: ruff=ell(Pa,(.965,.165,1.15),(.07,.075,.13)); on|=(ruff<1)&(z>1.06)
-    base=lin('#e8791b' if tigre else '#cf9445'); col=base*(.84+.28*nf[...,None]); W=lin('#fff6e6')*(.9+.14*nf[...,None])
+    base=lin('#e8791b' if tigre else '#dc9a3a' if giag else '#cf9445'); col=base*(.84+.28*nf[...,None]); W=lin('#fff6e6')*(.9+.14*nf[...,None])
     b=(ba<1.12)|((z<1.15)&(x>1.05))|(ell(Pa,(1.165,.092,1.196),(.05,.03,.020))<1); 
     if tigre: b|=(ell(Pa,(1.13,.080,1.312),(.06,.042,.022))<1)|(ruff<1.05)&(x>.96)|((z<1.17)&(ay>.09))
+    elif giag: b|=(ell(Pa,(1.13,.080,1.312),(.05,.036,.016))<1)|((z<1.15)&(ay>.10)&(x>.98))
     else: col=np.where((so<1.15)[...,None],lin('#e0ac62')*(.9+.2*nf[...,None]),col)
     col[b]=W[b]
     if tigre:
         S=(z>1.33)&(x<1.15)&(np.sin(z*150+np.cos(ay*22)*3.2)>.35)&(ay<.10)&(ore>1.02); S|=(ay>.105)&(ore>1.05)&(np.sin(z*92+x*42+ng*2)>.45)&(x<1.13)&(z<1.31); S|=(ay<.012)&(z>1.30)&(x<1.15); S|=(abs(ay-.045)<.010)&(z>1.30)&(z<1.36); col[S]=lin('#17110d')
-    col[(ore<1.05)&(x<.975)]=lin('#1a120c' if tigre else '#5a3516'); 
-    if tigre: col[ell(Pa,(.94,.14,1.355),(.03,.024,.026))<1]=lin('#fff6e6')
+    if giag:
+        D,_=celle(np.where(z>1.30,x,z),np.where(z>1.30,y+.0225,x)*1.0,.047,5.); S=(D<.0125)&(ore>1.04)&((z>1.315)&(x<1.15)|(ay>.112)&(x<1.12)); S|=(abs(ay-.150*1.0)<.02)&(abs(z-1.235+(x-1.06)*.6)<.009)&(x<1.12)&(x>.98); S|=(ba<1.15)&(np.hypot((z-1.168)*1.2,(x-1.19)%.030-.015)<.0085)&(ay>.03); col[S]=lin('#1a120c')
+    col[(ore<1.05)&(x<.975)]=lin('#1a120c' if tigre or giag else '#5a3516'); 
+    if tigre or giag: col[ell(Pa,(.94,.14,1.355),(.03,.024,.026))<1]=lin('#fff6e6')
     col[(an<1.25)&(ore<1.05)&(x>=.975)]=lin('#e9cda4')
  
     # occhi: ogni lato, bordo scuro, iride, pupilla, luce
-    fr=(x>1.09); ez=1.250; ey=.080; sop=z-ez-(ay-ey)*.42; e=np.hypot(ay-ey,(z-ez)*1.05); col[fr&(e<.043)&(sop<.030)]=lin('#120b07'); col[fr&(e<.029)&(sop<.013)]=lin('#ffc81f' if tigre else '#f5b324'); col[fr&(np.hypot((ay-ey+.004),(z-ez+.002))<.0115)&(sop<.013)]=lin('#030202'); col[fr&(abs(sop-.022)<.0095)&(abs(ay-ey)<.05)]=lin('#120b07'); m_=fr&(sop>=.030)&(sop<.052)&(abs(ay-ey)<.052)&(ore>1.1); col[m_]=(lin('#fff2dc' if tigre else '#e8b566')*(.9+.2*nf[...,None]))[m_]
-    col[(na<1.06)&(x>1.262)]=lin('#d9707a' if tigre else '#8a4a42'); col[(ay<.010)&(x>1.27)&(z<1.18)]=lin('#24130f'); 
+    fr=(x>1.09); ez=1.250; ey=.080; sop=z-ez-(ay-ey)*.42; e=np.hypot(ay-ey,(z-ez)*1.05); col[fr&(e<.043)&(sop<.030)]=lin('#120b07'); col[fr&(e<.029)&(sop<.013)]=lin('#ffc81f' if tigre else '#e9cf3a' if giag else '#f5b324'); col[fr&(np.hypot((ay-ey+.004),(z-ez+.002))<.0115)&(sop<.013)]=lin('#030202'); col[fr&(abs(sop-.022)<.0095)&(abs(ay-ey)<.05)]=lin('#120b07'); m_=fr&(sop>=.030)&(sop<.052)&(abs(ay-ey)<.052)&(ore>1.1); col[m_]=(lin('#fff2dc' if tigre or giag else '#e8b566')*(.9+.2*nf[...,None]))[m_]
+    col[(na<1.06)&(x>1.262)]=lin('#d9707a' if tigre else '#c06a68' if giag else '#8a4a42'); col[(ay<.010)&(x>1.27)&(z<1.18)]=lin('#24130f'); 
     for a_,b_ in((.050,1.150),(.066,1.140),(.056,1.130)): col[(abs(ay-a_)<.008)&(abs(z-b_)<.007)&(x>1.2)]=lin('#3a2115')
     dentro=(z<1.127)&(ell(P,(1.15,0,1.12),(.128,.066,.2))<1)&(x>1.0); col[dentro]=lin('#8e2230'); k=pelle(on); add(P[k],col[k],30,VT)
     # --- mandibola ---
     P=griglia((.9,-.16,.96),(1.34,.16,1.13),VT); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); nf=n_(P,44); r=np.minimum(ell(P,(1.115,0,1.092),(.152,.076*q,.062)),ell(P,(1.215,0,1.072),(.055,.048,.040))); on=(r<=1)&(z<1.105); col=base*(.84+.28*nf[...,None]); b=(x>1.02); col[b]=(lin('#fff6e6')*(.88+.14*nf[...,None]))[b]; t=z>1.105-VT*1.05; col[t&(ell(P,(1.12,0,1.1),(.135,.060,.3))<1)]=lin('#9c2a38'); col[t&(ell(P,(1.14,0,1.1),(.105,.034,.3))<1)]=lin('#e5747f'); col[t&(ell(P,(1.12,0,1.1),(.135,.060,.3))>=1)]=lin('#2a1512'); k=pelle(on); add(P[k],col[k],31,VT)
     # --- denti --- canini lunghi, incisivi
-    D=[];M=[]; lu=8 if tigre else 7
+    D=[];M=[]; lu=8 if tigre or giag else 7
     for sg in(1,-1):
         for h in range(lu): 
             for a_ in range(2 if h<lu*.6 else 1):
