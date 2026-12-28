@@ -68,6 +68,23 @@ def scena(n,t,d,T):
             for j in range(3):
                 e=t-tg-.40-j*.28
                 if 0<e<1.: an[0].append(anello(K['e']['punta']+A(-1,0,.35)*(.1+e*.9),(-1,-.35,.3),.10+e*.7,.045*(1-e)+.005,30))
+    elif n=='lotta':
+        ambiente('sera',sole=(-6.5,46.,8.5)); tb=quando(n,'swings')+.30; tk=quando(n,'tusks')-.02; tp=quando(n,'push')-.02; v=VNC*.92; xc=-1.62; r0=max(0,t-tk); r1=max(0,t-tp); im=math.exp(-r0*6)*(r0>0); ip=math.exp(-r1*5)*(r1>0); st=ls(t,tk,tk+.12)*(1-ls(t,tp-.05,tp+.12))
+        b_=.55; uu=max(0,tb-t); rem=v*uu*uu/(2*b_) if uu<b_ else v*(uu-b_/2); q=ls(t,tb-.35,tb+.05); su=ls(t,tb-.02,tk); tr_=.022*math.sin(t*41)*st; sp=1.30*(1-math.exp(-r1*2.3)); xr=xc-.42-rem+.42*ls(t,tb,tk)-.10*(1-math.exp(-r0*14))*(r0>0)+.07*math.sin(r0*9)*st+tr_-sp
+        giuR=dict(collo=-.20,testa=-.22,pitch=-.05); suR=dict(collo=.10,testa=.20,pitch=.04,bocca=.16,testaz=.07*math.sin(t*13)*st)
+        pr=miscela(corsa_n(t*.98),{**C_(t),**giuR},q); chu={k_:w_ for k_,w_ in corsa_n(t*1.25).items() if k_ in('as','ad','ps','pd')}
+        pr=miscela(pr,{**C_(t),**suR},su); pr=miscela(pr,{**pr,**chu},ls(t,tk-.06,tk+.08))
+        if r1>0: fi={**C_(t),'collo':.02,'testa':.12,'bocca':.22*math.exp(-r1)}; pr=miscela(miscela(pr,{**fi,**chu},ls(r1,.05,.5)),fi,ls(r1,.5,1.0))
+        K['n']=rin.posa(0,pr,(xr,-.06,0),sc=1.18)
+        xe=1.62-.14*ls(t,tb-.2,tk)+.10*(1-math.exp(-r0*14))*(r0>0)*(1-ls(r1,0,.2))-.05*math.sin(r0*9)*st+tr_-.72*(1-math.exp(-r1*3.2)); bl={'collo':-.10,'testa':-.06,'testaz':.05*math.sin(t*13+.6)*st,'ore':1.0+.12*math.sin(t*8),'bocca':.18,'tro':[1.05+.04*math.sin(t*9),.85,.55,.35,.1,-.3,-.6],'troz':[0]*NT}
+        w=R_(t,ore=.55+.25*math.sin(t*3),collo=-.02); w=miscela(w,{**w,**bl},ls(t,tb-.75,tb-.02)); w=miscela(w,{**passo_e(t,EC),**bl,'testa':.16*math.exp(-r1*2)-.02},ls(r1,0,.15)*(1-ls(r1,.75,1.15))) if r1>0 else w
+        K['e']=ele.posa(0,w,(xe,.05,0),yaw=math.pi)
+        k=ls(t,tb-.9,tk); cx=mix(xr+.75,-.50,ls(t,tb-1.0,tb))-.92*ls(r1,.0,.7); a=math.radians(mix(-58,-72,k)-12*ls(t,tk,tp)-6*ls(r1,0,1.)); r=mix(6.0,6.7,k)+.9*ls(r1,.0,.8); ca_=max([math.exp(-(t-w_)*12)*(w_<=t<tb) for w_ in np.arange(0,tb,.21)]+[0]); camera((cx+r*math.cos(a),r*math.sin(a),mix(.62,.90,k)),(cx,0,mix(.88,1.06,k)),28,t=t,luce=1.25,scossa=.016*ca_+.060*im+.045*ip+.008*st)
+        fl=.75*max(0,1-r0/.10)*(r0>0); c=(cx,0,0); er=dict(corsia=[(-.9,1.7)]); ct=tuple((K['n']['corno']+K['n']['cmezzo'])/2)
+        W.rec_.setdefault('ct',None); E=[(j*.15,(xc-.42-v*max(0,tb-j*.15-b_/2)-.4,.2*(-1)**j,.04),20,1.6) for j in range(int(tb/.15)) if -.1<t-j*.15<1.2]+[(tk+.02,(xc+1.40,-.35,1.0),60,2.0)]+[(tk+.10+.13*j,(xc-.55-.1*j,.24*(-1)**j,.05),24,1.6) for j in range(6)]+[(tp+.02+.13*j,(xc-.3-.24*j,.24*(-1)**j,.05),34,1.9) for j in range(6)]
+        for j in range(2):
+            e=r0-j*.10
+            if 0<e<.5: an[1 if j else 0].append(anello(A(xc+1.42,-.45,1.0),(.05,-1,.1),.10+e*2.1,.060*(1-e/.5)+.004,40))
     elif n=='attacco':
         ambiente('sera',sole=(-6.5,46.,8.5)); tl=quando(n,'lowers')-.05; tp=quando(n,'pushes')+.02; r1=max(0,t-tp); im=math.exp(-r1*5)*(r1>0); gi=ls(t,tl,tl+.55); ca=ls(t,tp-.80,tp); ro=ls(r1,1.10,1.40)
         yn=.0+.95*ls(t,tp-.75,tp+.02); sp=1.25*(1-math.exp(-r1*2.6)); xe=1.62+.10*ls(t,tl,tp-.8)-1.62*ca**1.35-.80*(1-math.exp(-r1*2.4)); phi=-1.42*ls(r1,.10,.74)-.06*math.exp(-max(0,r1-.74)*6)*math.sin(max(0,r1-.74)*16); lift=.36*abs(math.sin(phi)); xr=-2.05-sp
@@ -96,7 +113,7 @@ def scena(n,t,d,T):
         else:
             s=t-ts; ele.posa(0,R_(t,testaz=.16+.04*math.sin(t),collo=.02,ore=.45+.2*math.sin(t*2.2)),(-.05,1.7,0),yaw=-math.pi+.62,sc=1.22); [ele.posa(i+1,R_(t+i*2,testaz=.10*math.sin(t*1.2+i*2),ore=.4+.25*math.sin(t*3+i*2)),(q[0],q[1],0),yaw=q[2],sc=q[3],zan=.42) for i,q in enumerate(((1.42,.35,-2.55,.62),(-1.75,2.6,-.60,.62)))]; K['n']=rin.posa(0,C_(t,collo=-.20,testa=-.10+.03*math.sin(t*2.6),bocca=.08+.08*math.sin(t*7)),(-.95,-.55,0),yaw=-.42,sc=1.02); camera((mix(.35,.15,s/1.7),-6.3,1.05),(.05,0,1.08),28,t=t,luce=1.1,f=34); er=dict(togli=[(-.8,-.6,1.15),(0,1.4,1.3),(1.4,.3,.8)])
     erba(T,1.,**er)
-    polvere(E,t,T,c,tinta); anelli(0,an[0][-5:] if n!='attacco' else an[0]); anelli(1,an[1]); bpy.context.view_layer.update(); o={'flash':round(float(fl),2)}
+    polvere(E,t,T,c,tinta); anelli(0,an[0][-5:] if n not in('attacco','lotta') else an[0]); anelli(1,an[1]); bpy.context.view_layer.update(); o={'flash':round(float(fl),2)}
     for a,q in K.items():
         for b,p in q.items(): v=wcv(W.S_,W.CAM,Vector(p)); o[f'{a}.{b}']=[round(v.x*1080,1),round((1-v.y)*1920,1),round(v.z,2)]
     return o

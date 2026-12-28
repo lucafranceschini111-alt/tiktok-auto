@@ -91,6 +91,8 @@ def grafica(im,k,T):
         num('1.5 M / 5 FT',a,362,GI,b)
         if a<t<b: p,z=g('n.cbase'),g('n.corno'); linea(d,(p[0]+135,p[1]-20),(z[0]+100,z[1]),GI,(t-a)/.35)
     elif n=='scontro': a=quando(n,'rhino')-.06; b=quando(n,'but'); tit('RHINO CHARGES',a,RI,240,b); tit("DOESN'T MOVE",b+.05,EL)
+    elif n=='lotta':
+        a=quando(n,'swings')-.05; b=quando(n,'tusks')-.02; e=quando(n,'push')-.02; tit('SECOND CHARGE',.1,RI,240,a); tit('HORN ATTACK',a,RO,240,b); tit('BLOCKED!',b,EL,240,e); tit('PUSHED BACK',e,GI)
     elif n=='attacco':
         a=quando(n,'lowers')-.05; b=quando(n,'pushes')+.02; tit('7 TONS VS 2.5 TONS',.1,GI,240,a); tit('HEAD DOWN',a,EL,240,b); tit('KNOCKED OVER',b+.05,RO)
     elif n=='vince':
