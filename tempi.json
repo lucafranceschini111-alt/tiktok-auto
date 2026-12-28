@@ -2,189 +2,184 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 2.863916666666667,
+  "b": 3.1625,
   "frasi": [
    [
-    "Elephant versus rhino.",
+    "King cobra versus mongoose.",
     0.25,
-    1.4447916666666667
+    1.743375
    ],
    [
     "Who would really win?",
-    1.5647916666666666,
-    2.3939166666666667
+    1.863375,
+    2.6925
    ]
   ]
  },
  {
-  "n": "ele",
-  "a": 2.863916666666667,
-  "b": 7.613958333333334,
+  "n": "cob",
+  "a": 3.1625,
+  "b": 8.156958333333332,
   "frasi": [
    [
-    "Let's start with the elephant.",
-    2.863916666666667,
-    4.050916666666667
+    "Let's start with the king cobra.",
+    3.1625,
+    4.49175
    ],
    [
-    "The biggest land animal on Earth. Up to seven tons!",
-    4.170916666666667,
-    7.043958333333333
+    "The longest venomous snake on Earth. Up to eighteen feet!",
+    4.61175,
+    7.5869583333333335
    ]
   ]
  },
  {
-  "n": "tro",
-  "a": 7.613958333333334,
-  "b": 13.218083333333334,
+  "n": "occhi",
+  "a": 8.156958333333332,
+  "b": 12.905083333333332,
   "frasi": [
    [
-    "Its trunk has around forty thousand muscles.",
-    7.613958333333334,
-    9.88275
+    "It can lift a third of its body off the ground... and look you straight in the eye.",
+    8.156958333333332,
+    12.185083333333331
+   ]
+  ]
+ },
+ {
+  "n": "ven",
+  "a": 12.905083333333332,
+  "b": 17.88008333333333,
+  "frasi": [
+   [
+    "And one bite holds enough venom to kill twenty people... or even an elephant!",
+    12.905083333333332,
+    17.260083333333334
+   ]
+  ]
+ },
+ {
+  "n": "man",
+  "a": 17.88008333333333,
+  "b": 22.515083333333333,
+  "frasi": [
+   [
+    "Now, the mongoose.",
+    17.88008333333333,
+    18.808166666666665
    ],
    [
-    "It can lift more than two hundred and fifty kilos!",
-    10.00275,
-    12.498083333333334
+    "It weighs less than two kilos... but it's insanely fast!",
+    18.928166666666666,
+    21.895083333333332
    ]
   ]
  },
  {
-  "n": "zanne",
-  "a": 13.218083333333334,
-  "b": 17.013125000000002,
+  "n": "scudo",
+  "a": 22.515083333333333,
+  "b": 29.743041666666667,
   "frasi": [
    [
-    "And its tusks? They're giant teeth... that never stop growing.",
-    13.218083333333334,
-    16.393125
-   ]
-  ]
- },
- {
-  "n": "rin",
-  "a": 17.013125000000002,
-  "b": 22.096458333333334,
-  "frasi": [
-   [
-    "Now, the rhino.",
-    17.013125000000002,
-    17.826958333333337
-   ],
-   [
-    "Two and a half tons... and it charges at forty kilometers an hour!",
-    17.946958333333335,
-    21.476458333333333
-   ]
-  ]
- },
- {
-  "n": "corno",
-  "a": 22.096458333333334,
-  "b": 27.628666666666668,
-  "frasi": [
-   [
-    "Its horn can reach one and a half meters. And it's made of keratin, just like your nails!",
-    22.096458333333334,
-    27.058666666666667
+    "And here's its secret. Cobra venom can't lock onto its muscles. It's not immune... but it's really hard to stop!",
+    22.515083333333333,
+    29.123041666666666
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 27.628666666666668,
-  "b": 32.94829166666666,
+  "a": 29.743041666666667,
+  "b": 34.08325,
   "frasi": [
    [
     "So, what happens when they meet?",
-    27.628666666666668,
-    28.882291666666667
+    29.743041666666667,
+    30.996666666666666
    ],
    [
-    "The rhino charges first... but the elephant doesn't move!",
-    29.002291666666668,
-    32.02829166666667
+    "The cobra strikes first... and misses!",
+    31.116666666666667,
+    33.063250000000004
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 32.94829166666666,
-  "b": 37.94829166666666,
+  "a": 34.08325,
+  "b": 39.56475,
   "frasi": [
    [
-    "The rhino tries again! It swings its horn up...",
-    32.94829166666666,
-    35.24645833333333
+    "It strikes again... but the fangs only hit fur!",
+    34.08325,
+    36.43329166666667
    ],
    [
-    "but the tusks block it, and push it back!",
-    35.36645833333333,
-    37.15583333333333
+    "The mongoose bites back, and jumps away!",
+    36.55329166666667,
+    38.54475
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 37.94829166666666,
-  "b": 43.20058333333333,
+  "a": 39.56475,
+  "b": 45.018458333333335,
   "frasi": [
    [
-    "It's almost three times heavier.",
-    37.94829166666666,
-    39.41191666666666
+    "The cobra is getting slower.",
+    39.56475,
+    40.86779166666666
    ],
    [
-    "It lowers its head... and pushes the rhino over!",
-    39.53191666666666,
-    41.98058333333333
+    "One last strike... and the mongoose grabs its head!",
+    40.987791666666666,
+    43.39845833333333
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 43.20058333333333,
-  "b": 46.30966666666666,
+  "a": 45.018458333333335,
+  "b": 49.067625,
   "frasi": [
    [
-    "So, the winner is... the elephant!",
-    43.20058333333333,
-    44.68966666666666
+    "So, most of the time, the winner is... the mongoose!",
+    45.018458333333335,
+    47.547625000000004
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 46.30966666666666,
-  "b": 56.13983333333332,
+  "a": 49.067625,
+  "b": 58.40804166666666,
   "frasi": [
    [
     "And here's the crazy part.",
-    46.30966666666666,
-    47.53854166666666
+    49.067625,
+    50.2965
    ],
    [
-    "In South Africa, young elephants without adults killed over forty rhinos.",
-    47.65854166666666,
-    51.87537499999999
+    "The king cobra isn't even a real cobra. Its scientific name means snake eater.",
+    50.4165,
+    55.17333333333333
    ],
    [
-    "So rangers brought in six older males. And the attacks stopped!",
-    51.99537499999999,
-    55.41983333333332
+    "Because it eats other snakes... even cobras!",
+    55.29333333333333,
+    57.58804166666666
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 56.13983333333332,
-  "b": 59.064624999999985,
+  "a": 58.40804166666666,
+  "b": 61.332833333333326,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    56.13983333333332,
-    57.94462499999999
+    58.40804166666666,
+    60.21283333333333
    ]
   ]
  }

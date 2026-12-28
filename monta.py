@@ -52,6 +52,8 @@ def misura(d,x0,x1,y,t,c,k):
         for j in range(n+1): X=a+j*16; d.rectangle((X-(6 if q==0 else 2)-4*(q==0),y-6-4*(q==0),X+8+4*(q==0),y+6+4*(q==0)),fill=(NE if q==0 else c)+(255,))
     for X in(a,b): d.rectangle((X-10,y-26,X+10,y+26),fill=NE+(255,)); d.rectangle((X-5,y-21,X+5,y+21),fill=c+(255,))
     if k>.5: numero(d,(a+b)/2,y+50,30,t,c)
+OMO=["0011100","0011100","0001000","0111110","1011101","0011100","0010100","0110110"]
+ORS_E=["00000111111000","00111111111110","01111111110110","11111111111111","11111111111011","10111111111001","00111001110001","00111001110011"]
 CUORE=["0110110","1111111","1111111","0111110","0011100","0001000"]; COR=["1000001","1010101","1111111","1111111","1111111"]
 CAI=["00000000000000","00110000000000","01111000000000","11111111111111","11111111101010","11111110000000","11111111111111","01100011000000"]
 PES_=["00000000000","01110000110","11111101110","10111111100","11111111100","11111101110","01110000110"]
@@ -71,34 +73,35 @@ def linea(d,p,q,c,k):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); EL,RI=(150,196,255),(240,214,160)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CO,MA,V8=(196,214,96),(255,190,120),(150,240,70)
     def tit(s,a,c,y=240,fino=99):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     def num(s,a,y=362,c=GI,fino=99):
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
         testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi': targa(d,215,440,'ELEPHANT',EL,1,52); testo(d,165,585,120,'VS',RO); targa(d,215,725,'RHINO',RI,1,52)
-    elif n=='ele': tit('ELEPHANT',.2,EL,240,quando(n,'biggest')-.05); tit('BIGGEST ON LAND',quando(n,'biggest')-.05,EL); num('7 TONS',quando(n,'seven')-.05)
-    elif n=='tro':
-        a=quando(n,'around'); b=quando(n,'lift')-.05; tit('THE TRUNK',.15,EL,240,b); tit('SUPER STRONG',b,GI)
-        if a<t<b: v=int(min(1,(t-a)/1.0)*40)*1000; numero(d,540,350,54,f'{v:,}',GI); testo(d,540,432,60,'MUSCLES',BI)
-        num('250 KG / 550 LB',quando(n,'two')-.05)
-    elif n=='zanne': b=quando(n,'never')-.05; tit('GIANT TEETH',quando(n,'giant')-.1,EL,240,b); tit('NEVER STOP GROWING',b,GI)
-    elif n=='rin': b=quando(n,'charges')-.10; tit('RHINO',.2,RI,240,b); num('2.5 TONS',quando(n,'two')-.05,362,GI,b); tit('FULL CHARGE',b,RO); num('40 KM/H / 25 MPH',quando(n,'forty')-.05)
-    elif n=='corno':
-        a=quando(n,'one')-.1; b=quando(n,'keratin')-.05; c_=quando(n,'nails')-.10; tit('THE HORN',.15,RI,240,b); tit('KERATIN',b,GI,240,c_); tit('LIKE YOUR NAILS',c_,GI)
-        num('1.5 M / 5 FT',a,362,GI,b)
-        if a<t<b: p,z=g('n.cbase'),g('n.corno'); linea(d,(p[0]+135,p[1]-20),(z[0]+100,z[1]),GI,(t-a)/.35)
-    elif n=='scontro': a=quando(n,'rhino')-.06; b=quando(n,'but'); tit('RHINO CHARGES',a,RI,240,b); tit("DOESN'T MOVE",b+.05,EL)
+        if n=='chi': targa(d,215,440,'KING COBRA',CO,1,52); testo(d,165,585,120,'VS',RO); targa(d,215,725,'MONGOOSE',MA,1,52)
+    elif n=='cob':
+        b=quando(n,'longest')-.05; tit('KING COBRA',.2,CO,240,b); tit('LONGEST VENOMOUS SNAKE',b,CO); num('5.5 M / 18 FT',quando(n,'eighteen')-.05)
+    elif n=='occhi': a=quando(n,'third')-.1; b=quando(n,'look')-.10; tit('IT STANDS UP',quando(n,'lift')-.1,CO,240,a); tit('1/3 OF ITS BODY',a,GI,240,b); tit('EYE TO EYE WITH YOU',b,RO)
+    elif n=='ven':
+        a=quando(n,'venom')-.05; b=quando(n,'twenty')-.05; e=quando(n,'elephant')-.05; tit('ONE BITE',.15,CO,240,a); tit('DEADLY VENOM',a,V8)
+        if b<t<e:
+            m=int(min(1,(t-b)/.7)*20); numero(d,540,345,54,f'{m} PEOPLE',GI)
+            for j in range(m): pix(d,540+(j%10-4.5)*62,430+(j//10)*78,OMO,6,BI)
+        if t>=e: numero(d,540,345,54,'1 ELEPHANT',GI); pix(d,540,480,ORS_E,int(9+7*pop(t-e)),(170,186,204))
+    elif n=='man': b=quando(n,'insanely')-.12; tit('MONGOOSE',.2,MA,240,b); num('UNDER 2 KG / 4 LB',quando(n,'less')-.05,362,GI,b); tit('INSANELY FAST',b,RO)
+    elif n=='scudo':
+        a=quando(n,'cobra')-.1; b=quando(n,'immune')-.15; e=quando(n,'hard')-.1; tit('ITS SECRET',.15,MA,240,a); tit("VENOM CAN'T LOCK ON",a,V8,240,b); tit('NOT IMMUNE...',b,BI,240,e); tit('BUT HARD TO STOP',e,GI)
+    elif n=='scontro': a=quando(n,'cobra')-.05; b=quando(n,'misses')-.03; tit('COBRA STRIKES',a,CO,240,b); tit('MISSED!',b,RO)
     elif n=='lotta':
-        a=quando(n,'swings')-.05; b=quando(n,'tusks')-.02; e=quando(n,'push')-.02; tit('SECOND CHARGE',.1,RI,240,a); tit('HORN ATTACK',a,RO,240,b); tit('BLOCKED!',b,EL,240,e); tit('PUSHED BACK',e,GI)
+        a=quando(n,'hit')+.08; b=quando(n,'bites')-.05; e=quando(n,'jumps')-.05; tit('STRIKE NUMBER 2',.1,CO,240,quando(n,'fangs')-.15); tit('STRIKE NUMBER 3',quando(n,'fangs')-.15,CO,240,a); tit('ONLY FUR!',a,GI,240,b); tit('MONGOOSE BITES BACK',b,MA,240,e); tit('AND JUMPS AWAY',e,GI)
     elif n=='attacco':
-        a=quando(n,'lowers')-.05; b=quando(n,'pushes')+.02; tit('7 TONS VS 2.5 TONS',.1,GI,240,a); tit('HEAD DOWN',a,EL,240,b); tit('KNOCKED OVER',b+.05,RO)
+        a=quando(n,'one')-.05; b=quando(n,'grabs')+.02; tit('COBRA SLOWS DOWN',.15,CO,240,a); tit('LAST STRIKE',a,RO,240,b); tit('HEAD GRAB!',b,GI)
     elif n=='vince':
-        if t>quando(n,'elephant')-.02: testo(d,540,250,150,'ELEPHANT',GI); testo(d,540,360,60,'WINS!',BI)
+        if t>quando(n,'mongoose')-.02: testo(d,540,250,150,'MONGOOSE',GI); testo(d,540,360,60,'WINS... MOST OF THE TIME',BI)
     elif n=='vero':
-        a=quando(n,'south')-.25; b=quando(n,'young')-.05; c_=quando(n,'forty')-.10; e=quando(n,'rangers')-.10; f_=quando(n,'attacks')-.12; tit('TRUE STORY',.1,BI,240,a); tit('SOUTH AFRICA',a,(222,196,150),240,b); tit('YOUNG, NO ADULTS',b,RO,240,e); num('40+ RHINOS KILLED',c_,362,GI,e); tit('6 OLDER MALES',e+.05,EL,240,f_); tit('NO MORE ATTACKS',f_,(110,255,170))
+        a=quando(n,"isn't")-.05; b=quando(n,'scientific')-.12; c_=quando(n,'snake')-.05; e=quando(n,'because')-.10; f_=quando(n,'even',1)-.05; tit('CRAZY FACT',.1,BI,240,a); tit('NOT A REAL COBRA',a,RO,240,b); tit('OPHIOPHAGUS',b,CO,240,e); num('= SNAKE EATER',c_,362,GI,e); tit('IT EATS SNAKES',e,CO,240,f_); tit('EVEN COBRAS!',f_,RO)
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im
