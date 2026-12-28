@@ -1,7 +1,7 @@
-name: Disegna trex triceratopo
+name: Disegna elefante rinoceronte
 on:
   push:
-    branches: [duello-trex-triceratopo]
+    branches: [duello-elefante-rinoceronte]
 permissions:
   contents: write
 jobs:

@@ -71,39 +71,32 @@ def linea(d,p,q,c,k):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); RX,TR=(255,138,84),(126,224,178)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); EL,RI=(150,196,255),(240,214,160)
     def tit(s,a,c,y=240,fino=99):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     def num(s,a,y=362,c=GI,fino=99):
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
         testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi': targa(d,250,440,'T-REX',RX,1,52); testo(d,165,585,120,'VS',RO); targa(d,250,725,'TRICERATOPS',TR,1,52)
-    elif n=='rex': tit('T-REX',.2,RX); num('12 M / 40 FT',quando(n,'twelve'),362,GI,quando(n,'and')); num('8 TONS',quando(n,'and')+.02)
-    elif n=='morso':
-        a=quando(n,'around'); b=quando(n,'crush'); tit('THE BITE',.15,RX,240,b); tit('BONE CRUSHER',b+.05,GI)
-        if a<t<b+.05: v=int(min(1,(t-a)/1.1)*80)*100; numero(d,540,362,54,f'{v} LB',GI); L=min(1,(t-a)/1.1); d.rectangle((234,418,846,462),fill=NE+(235,)); d.rectangle((242,426,242+596*L,454),fill=(255,int(221-140*L),int(51))+(255,))
-    elif n=='denti':
-        tit('GIANT TEETH',.15,RX); a=quando(n,'thirty')-.05; s_,b_=g('d.su'),g('d.giu')
-        if t>a: misurav(d,s_[0]-190,s_[1],b_[1],'30 CM','12 INCHES',GI,(t-a)/.35,-1)
-        a=quando(n,'root')-.02; p=g('d.radice')
-        if t>a: targa(d,p[0]+215,p[1],'ROOT',(222,176,118),ease((t-a)/.25),52)
-    elif n=='tri':
-        a=quando(n,'just'); b=quando(n,'three')-.05; tit('TRICERATOPS',.2,TR); num('8 TONS',a,362,GI,b); 
-        for i,z in enumerate(('t.cornod','t.cornos','t.cornon')):
-            e=t-b-i*.17
-            if e>0: p=g(z); k_=pop(e); x_,y_=p[0]+[-35,75,105][i],p[1]-[95,20,-45][i]; R_=int(40*k_); d.rectangle((x_-R_-6,y_-R_-6,x_+R_+6,y_+R_+6),fill=NE+(240,)); d.rectangle((x_-R_,y_-R_,x_+R_,y_+R_),fill=GI+(255,)); d.text((x_+3,y_+3),str(i+1),font=PS[44],fill=NE+(255,),anchor='mm') if k_>.8 else None
-    elif n=='corna':
-        a=quando(n,'reach')-.1; b=quando(n,'like')-.05; tit('THE HORNS',.15,TR,240,b); tit('GIANT SPEARS',b+.05,GI); num('1 METER / 3.3 FT',a,362,GI,b)
-        if a<t<b: p,z=g('t.based'),g('t.cornod'); linea(d,(p[0]+30,p[1]-95),(z[0],z[1]-80),GI,(t-a)/.35)
-    elif n=='scudo': b=quando(n,'solid')-.05; tit('THE SHIELD',.15,TR,240,b); tit('SOLID BONE',b,GI)
-    elif n=='scontro': a=quando(n,'t-rex'); b=quando(n,'but'); tit('SNEAK ATTACK',a,RX,240,b); tit('TURNS AROUND',b+.12,TR)
-    elif n=='attacco': a=quando(n,'one'); b=quando(n,'straight')+.10; tit('FACE TO FACE',.1,GI,240,a+.9); tit('DIRECT HIT',b,RO)
+        if n=='chi': targa(d,215,440,'ELEPHANT',EL,1,52); testo(d,165,585,120,'VS',RO); targa(d,215,725,'RHINO',RI,1,52)
+    elif n=='ele': tit('ELEPHANT',.2,EL,240,quando(n,'biggest')-.05); tit('BIGGEST ON LAND',quando(n,'biggest')-.05,EL); num('7 TONS',quando(n,'seven')-.05)
+    elif n=='tro':
+        a=quando(n,'around'); b=quando(n,'lift')-.05; tit('THE TRUNK',.15,EL,240,b); tit('SUPER STRONG',b,GI)
+        if a<t<b: v=int(min(1,(t-a)/1.0)*40)*1000; numero(d,540,350,54,f'{v:,}',GI); testo(d,540,432,60,'MUSCLES',BI)
+        num('250 KG / 550 LB',quando(n,'two')-.05)
+    elif n=='zanne': b=quando(n,'never')-.05; tit('GIANT TEETH',quando(n,'giant')-.1,EL,240,b); tit('NEVER STOP GROWING',b,GI)
+    elif n=='rin': b=quando(n,'charges')-.10; tit('RHINO',.2,RI,240,b); num('2.5 TONS',quando(n,'two')-.05,362,GI,b); tit('FULL CHARGE',b,RO); num('40 KM/H / 25 MPH',quando(n,'forty')-.05)
+    elif n=='corno':
+        a=quando(n,'one')-.1; b=quando(n,'keratin')-.05; c_=quando(n,'nails')-.10; tit('THE HORN',.15,RI,240,b); tit('KERATIN',b,GI,240,c_); tit('LIKE YOUR NAILS',c_,GI)
+        num('1.5 M / 5 FT',a,362,GI,b)
+        if a<t<b: p,z=g('n.cbase'),g('n.corno'); linea(d,(p[0]+135,p[1]-20),(z[0]+100,z[1]),GI,(t-a)/.35)
+    elif n=='scontro': a=quando(n,'rhino')-.06; b=quando(n,'but'); tit('RHINO CHARGES',a,RI,240,b); tit("DOESN'T MOVE",b+.05,EL)
+    elif n=='attacco':
+        a=quando(n,'lowers')-.05; b=quando(n,'pushes')+.02; tit('7 TONS VS 2.5 TONS',.1,GI,240,a); tit('HEAD DOWN',a,EL,240,b); tit('KNOCKED OVER',b+.05,RO)
     elif n=='vince':
-        tit('NOBODY KNOWS',.1,BI,240,quando(n,'but')); tit('FACE TO FACE',quando(n,'but')+.02,GI,240,quando(n,'winner')-.08)
-        if t>quando(n,'triceratops')-.02: testo(d,540,250,140,'TRICERATOPS',GI); testo(d,540,355,60,'WINS!',BI)
+        if t>quando(n,'elephant')-.02: testo(d,540,250,150,'ELEPHANT',GI); testo(d,540,360,60,'WINS!',BI)
     elif n=='vero':
-        a=quando(n,'bite')-.05; b=quando(n,'had')-.02; c_=quando(n,'survived')-.22; tit('REAL FOSSIL',quando(n,'real'),(222,196,150),240,a); tit('T-REX BITE',a,RO,240,b); tit('HEALED',b,(110,255,170),240,c_); tit('IT SURVIVED',c_,GI)
+        a=quando(n,'south')-.25; b=quando(n,'young')-.05; c_=quando(n,'forty')-.10; e=quando(n,'rangers')-.10; f_=quando(n,'attacks')-.12; tit('TRUE STORY',.1,BI,240,a); tit('SOUTH AFRICA',a,(222,196,150),240,b); tit('YOUNG, NO ADULTS',b,RO,240,e); num('40+ RHINOS KILLED',c_,362,GI,e); tit('6 OLDER MALES',e+.05,EL,240,f_); tit('NO MORE ATTACKS',f_,(110,255,170))
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im

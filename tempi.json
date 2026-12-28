@@ -2,184 +2,172 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.337458333333333,
+  "b": 2.863916666666667,
   "frasi": [
    [
-    "T-Rex versus Triceratops.",
+    "Elephant versus rhino.",
     0.25,
-    1.9183333333333332
+    1.4447916666666667
    ],
    [
     "Who would really win?",
-    2.038333333333333,
-    2.867458333333333
+    1.5647916666666666,
+    2.3939166666666667
    ]
   ]
  },
  {
-  "n": "rex",
-  "a": 3.337458333333333,
-  "b": 7.183708333333333,
+  "n": "ele",
+  "a": 2.863916666666667,
+  "b": 7.613958333333334,
   "frasi": [
    [
-    "Let's start with the T-Rex.",
-    3.337458333333333,
-    4.534625
+    "Let's start with the elephant.",
+    2.863916666666667,
+    4.050916666666667
    ],
    [
-    "Twelve meters long, and up to eight tons!",
-    4.654624999999999,
-    6.613708333333332
+    "The biggest land animal on Earth. Up to seven tons!",
+    4.170916666666667,
+    7.043958333333333
    ]
   ]
  },
  {
-  "n": "morso",
-  "a": 7.183708333333333,
-  "b": 12.772124999999999,
+  "n": "tro",
+  "a": 7.613958333333334,
+  "b": 13.218083333333334,
   "frasi": [
    [
-    "Its bite was a monster. Around eight thousand pounds of force!",
-    7.183708333333333,
-    10.561041666666666
+    "Its trunk has around forty thousand muscles.",
+    7.613958333333334,
+    9.88275
    ],
    [
-    "It could crush solid bone.",
-    10.681041666666665,
-    11.902124999999998
+    "It can lift more than two hundred and fifty kilos!",
+    10.00275,
+    12.498083333333334
    ]
   ]
  },
  {
-  "n": "denti",
-  "a": 12.772124999999999,
-  "b": 16.58608333333333,
+  "n": "zanne",
+  "a": 13.218083333333334,
+  "b": 17.013125000000002,
   "frasi": [
    [
-    "And its teeth were up to thirty centimeters long, root included!",
-    12.772124999999999,
-    16.016083333333334
+    "And its tusks? They're giant teeth... that never stop growing.",
+    13.218083333333334,
+    16.393125
    ]
   ]
  },
  {
-  "n": "tri",
-  "a": 16.58608333333333,
-  "b": 20.670791666666663,
+  "n": "rin",
+  "a": 17.013125000000002,
+  "b": 22.096458333333334,
   "frasi": [
    [
-    "Now, the Triceratops.",
-    16.58608333333333,
-    17.786416666666664
+    "Now, the rhino.",
+    17.013125000000002,
+    17.826958333333337
    ],
    [
-    "It was just as heavy... and it had three horns!",
-    17.906416666666665,
-    20.100791666666666
+    "Two and a half tons... and it charges at forty kilometers an hour!",
+    17.946958333333335,
+    21.476458333333333
    ]
   ]
  },
  {
-  "n": "corna",
-  "a": 20.670791666666663,
-  "b": 24.833249999999996,
+  "n": "corno",
+  "a": 22.096458333333334,
+  "b": 27.628666666666668,
   "frasi": [
    [
-    "The two big ones could reach one meter. Like two giant spears!",
-    20.670791666666663,
-    24.313249999999996
-   ]
-  ]
- },
- {
-  "n": "scudo",
-  "a": 24.833249999999996,
-  "b": 28.187124999999998,
-  "frasi": [
-   [
-    "And behind them, a huge shield, made of solid bone.",
-    24.833249999999996,
-    27.517124999999997
+    "Its horn can reach one and a half meters. And it's made of keratin, just like your nails!",
+    22.096458333333334,
+    27.058666666666667
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 28.187124999999998,
-  "b": 34.299875,
+  "a": 27.628666666666668,
+  "b": 32.94829166666666,
   "frasi": [
    [
     "So, what happens when they meet?",
-    28.187124999999998,
-    29.440749999999998
+    27.628666666666668,
+    28.882291666666667
    ],
    [
-    "The T-Rex attacks from behind... but the Triceratops turns around!",
-    29.56075,
-    33.429874999999996
+    "The rhino charges first... but the elephant doesn't move!",
+    29.002291666666668,
+    32.02829166666667
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 34.299875,
-  "b": 39.825374999999994,
+  "a": 32.94829166666666,
+  "b": 38.20058333333333,
   "frasi": [
    [
-    "Now it's face to face.",
-    34.299875,
-    35.42570833333333
+    "It's almost three times heavier.",
+    32.94829166666666,
+    34.41191666666666
    ],
    [
-    "One wrong move, and those horns go straight into the T-Rex!",
-    35.54570833333333,
-    38.705375
+    "It lowers its head... and pushes the rhino over!",
+    34.53191666666666,
+    36.98058333333333
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 39.825374999999994,
-  "b": 45.25279166666666,
+  "a": 38.20058333333333,
+  "b": 41.30966666666666,
   "frasi": [
    [
-    "Nobody knows for sure. But face to face, the winner is... the Triceratops!",
-    39.825374999999994,
-    44.03279166666666
+    "So, the winner is... the elephant!",
+    38.20058333333333,
+    39.68966666666666
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 45.25279166666666,
-  "b": 53.02708333333332,
+  "a": 41.30966666666666,
+  "b": 51.13983333333332,
   "frasi": [
    [
     "And here's the crazy part.",
-    45.25279166666666,
-    46.48166666666666
+    41.30966666666666,
+    42.53854166666666
    ],
    [
-    "A real Triceratops skull has T-Rex bite marks on its horn.",
-    46.60166666666666,
-    50.173583333333326
+    "In South Africa, young elephants without adults killed over forty rhinos.",
+    42.65854166666666,
+    46.87537499999999
    ],
    [
-    "And the bone had healed. It survived the attack!",
-    50.29358333333332,
-    52.45708333333332
+    "So rangers brought in six older males. And the attacks stopped!",
+    46.99537499999999,
+    50.41983333333332
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 53.02708333333332,
-  "b": 55.95187499999999,
+  "a": 51.13983333333332,
+  "b": 54.064624999999985,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    53.02708333333332,
-    54.83187499999999
+    51.13983333333332,
+    52.94462499999999
    ]
   ]
  }

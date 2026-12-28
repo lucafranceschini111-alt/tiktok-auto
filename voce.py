@@ -1,17 +1,16 @@
 import numpy as np, soundfile as sf, json
 from kokoro_onnx import Kokoro
 S='/tmp/claude-0/s/212487285059/scratchpad/voce/'; k=Kokoro(S+'kokoro.onnx',S+'voices.bin')
-R=[('chi',["T-Rex versus Triceratops.","Who would really win?"]),
-('rex',["Let's start with the T-Rex.","Twelve meters long, and up to eight tons!"]),
-('morso',["Its bite was a monster. Around eight thousand pounds of force!","It could crush solid bone."]),
-('denti',["And its teeth were up to thirty centimeters long, root included!"]),
-('tri',["Now, the Triceratops.","It was just as heavy... and it had three horns!"]),
-('corna',["The two big ones could reach one meter. Like two giant spears!"]),
-('scudo',["And behind them, a huge shield, made of solid bone."]),
-('scontro',["So, what happens when they meet?","The T-Rex attacks from behind... but the Triceratops turns around!"]),
-('attacco',["Now it's face to face.","One wrong move, and those horns go straight into the T-Rex!"]),
-('vince',["Nobody knows for sure. But face to face, the winner is... the Triceratops!"]),
-('vero',["And here's the crazy part.","A real Triceratops skull has T-Rex bite marks on its horn.","And the bone had healed. It survived the attack!"]),
+R=[('chi',["Elephant versus rhino.","Who would really win?"]),
+('ele',["Let's start with the elephant.","The biggest land animal on Earth. Up to seven tons!"]),
+('tro',["Its trunk has around forty thousand muscles.","It can lift more than two hundred and fifty kilos!"]),
+('zanne',["And its tusks? They're giant teeth... that never stop growing."]),
+('rin',["Now, the rhino.","Two and a half tons... and it charges at forty kilometers an hour!"]),
+('corno',["Its horn can reach one and a half meters. And it's made of keratin, just like your nails!"]),
+('scontro',["So, what happens when they meet?","The rhino charges first... but the elephant doesn't move!"]),
+('attacco',["It's almost three times heavier.","It lowers its head... and pushes the rhino over!"]),
+('vince',["So, the winner is... the elephant!"]),
+('vero',["And here's the crazy part.","In South Africa, young elephants without adults killed over forty rhinos.","So rangers brought in six older males. And the attacks stopped!"]),
 ('fine',["So, which fight should I explain next?"])]
 hz=24000; t=0.; out=[]; J=[]
 for n,F in R:
@@ -19,6 +18,6 @@ for n,F in R:
     if n=='chi': out.append(np.zeros(int(.25*hz),np.float32)); t+=.25
     for f in F:
         a,hz=k.create(f,voice='am_fenrir',speed=1.08,lang='en-us'); i=np.flatnonzero(abs(a)>.012); a=a[max(0,i[0]-240):i[-1]+1200]; L.append([f,t,t+len(a)/hz]); g=np.zeros(int(.12*hz),np.float32); out+=[a.astype(np.float32),g]; t+=(len(a)+len(g))/hz
-    p={'chi':.35,'rex':.45,'morso':.75,'denti':.45,'tri':.45,'corna':.4,'scudo':.55,'scontro':.75,'attacco':1.0,'vince':1.1,'vero':.45,'fine':1.0}.get(n,.22); g=np.zeros(int(p*hz),np.float32); out.append(g); t+=len(g)/hz; J.append(dict(n=n,a=s0,b=t,frasi=L))
+    p={'chi':.35,'ele':.45,'tro':.6,'zanne':.5,'rin':.5,'corno':.45,'scontro':.8,'attacco':1.1,'vince':1.5,'vero':.6,'fine':1.0}.get(n,.22); g=np.zeros(int(p*hz),np.float32); out.append(g); t+=len(g)/hz; J.append(dict(n=n,a=s0,b=t,frasi=L))
 sf.write('voce.wav',np.concatenate(out),hz); json.dump(J,open('tempi.json','w'),indent=1)
 for q in J: print(q['n'],round(q['a'],2),round(q['b'],2),[(f[0][:22],round(f[1]-q['a'],2),round(f[2]-q['a'],2)) for f in q['frasi']])
