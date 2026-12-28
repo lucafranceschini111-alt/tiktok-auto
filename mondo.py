@@ -33,7 +33,7 @@ def indiana(D,c):
     c=c.copy(); n=D.nb; q=D.sl*D.V; y=abs(D.yz[:,0]); z=D.yz[:,1]; su=z>-.012; g=c[:n].mean(1,keepdims=True); c[:n]=np.where(su[:,None],lin('#9a6a3c')*(.55+g*3.2),lin('#dcc08a')*(.42+g*.62)); e=np.hypot(q-.80,(y-.125)*1.0); m=su&(((e<.085)&(e>.040))|((y<.03+.0*q)&(abs(q-.98)<.10))|((abs(y-(.98-q)*.0-.06)<.03)&(abs(q-.93)<.05))); c[:n][m]=lin('#f6ecd0'); m=su&(e<=.040); c[:n][m]=lin('#1b120a'); c[n:]=c[n:]*np.array([1.18,.95,.80]); return c
 AMB=dict( # orizzonte, basso, medio, alto | nebbia, densità | sole (colore, forza) | contro | cielo forza | terra | erba
  savana=(('#fdf3cf','#cfe8cf','#7cc6cf','#3a8fb8'),'#dfe3b4',.0125,('#fff0d0',4.2),('#e8ffb8',1.6),.62,('#a8854a','#6f5a32'),('#8fb03e','#6c9434','#c4cc5a')),
- sera=(('#ffd070','#ff8f4c','#b9486e','#33275f'),'#ef9a62',.0125,('#ffe0bc',4.5),('#ff9f5a',3.2),.68,('#9a7446','#5f4630'),('#a8a03e','#7f8434','#d8c25a')),
+ sera=(('#ffd070','#ff8f4c','#b9486e','#33275f'),'#ef9a62',.0125,('#ffe0bc',4.5),('#ff9f5a',3.2),.68,('#75603c','#45382a'),('#64803a','#48602c','#93a24a')),
  giungla=(('#dff5c4','#a9dd9a','#5fb58a','#2c7f74'),'#a9d8a6',.026,('#fff7d0',4.0),('#d8ffb0',1.8),.60,('#5f7a35','#4b4426'),('#4fa03a','#3a8030','#83c850')),
  zoo=(('#e8f4fa','#bfe0f0','#7fbfe4','#3f8fd0'),'#d3e8f2',.018,('#fff6e4',4.0),('#ffffff',1.0),.70,('#b9a37e','#a6906c'),('#8fae52','#7a9a44','#a9c468')))
 def prepara(w=1080,h=1920,camp=14,fili=4):

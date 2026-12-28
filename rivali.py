@@ -33,8 +33,10 @@ class Serpe:
         K=np.asarray(p['C'],float); E=np.r_[[2*K[0]-K[1]],K,[2*K[-1]-K[-2]]]; u=np.linspace(0,1,16,endpoint=False)[:,None]; S=[]
         for i in range(1,len(E)-2): a,b,c,d=E[i-1:i+3]; S.append(.5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u**2+(3*b-a-3*c+d)*u**3))
         S=np.concatenate(S+[K[-1:]])[::-1]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S,axis=0),axis=1))]; q=np.arange(f.n)*f.V; X=np.stack([np.interp(q,s,S[:,i]) for i in range(3)],1); fu=q>s[-1]; d=S[-1]-S[-6]; d/=np.linalg.norm(d); X[fu]=S[-1]+(q[fu]-s[-1])[:,None]*d
-        T=-np.gradient(X,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; N=np.zeros_like(T); n=A(0,0,1.); Fh=np.array(p.get('dir',T[0]),float); Fh[2]=0; Fh/=np.linalg.norm(Fh)+1e-9; rif=A(0,0,.28)-Fh; wq=np.interp(q,[1.9,3.6],[.16,0.])*np.clip((X[:,2]-.40)/.5,0,1)
-        for j in range(f.n-1,-1,-1): n=n-T[j]*(n@T[j]); g=rif-T[j]*(rif@T[j]); n=n/np.linalg.norm(n)+g*wq[j]; n/=np.linalg.norm(n); N[j]=n
+        T=-np.gradient(X,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; N=np.zeros_like(T); n=A(0,0,1.)
+        for j in range(f.n-1,-1,-1): n=n-T[j]*(n@T[j]); n/=np.linalg.norm(n); N[j]=n
+        if p.get('su',0):   # il dorso guarda dietro quando sta in piedi: gira piano lungo il collo, sempre nello stesso verso
+            Fh=np.array(p.get('dir',T[0]),float); Fh[2]=0; Fh/=np.linalg.norm(Fh)+1e-9; rif=A(0,0,.28)-Fh; g=rif-T*(T@rif)[:,None]; g/=np.linalg.norm(g,axis=1)[:,None]+1e-9; M=np.cross(T,N); th=np.arctan2((g*M).sum(1),(g*N).sum(1)); th=np.unwrap(th); j0=int(1.3/f.V); th-=2*math.pi*round(th[j0]/(2*math.pi)); w=np.clip((2.5-q)/1.0,0,1); w=(w*w*(3-2*w)*th)[:,None]; N=N*np.cos(w)+M*np.sin(w)
         return X,T,np.cross(N,T),N
     def vertici(f,p,loc=(0,0,0),yaw=0,sc=1.,giro=None):
         X,T,B,N=f.telaio(p); k=p.get('cappa',0.); j=f.sl; y=f.yz[:,0]*(k+(1-k)*f.kw); z=f.yz[:,1]*(1+p.get('gonfia',0)*.05*math.sin(p.get('t',0)*3)); v0=X[j]+B[j]*y[:,None]+N[j]*z[:,None]; Mb=np.stack([T,B,N],-1)[j]; off=np.einsum('ikl,vl->ivk',Mb,CV)*f.V*1.12
@@ -49,16 +51,16 @@ class Serpe:
         for n,q in(('collo',.35),('cappuccio',.75),('petto',1.5),('mezzo',3.),('coda',8.6)): K[n]=X[min(f.n-1,int(q/f.V))]@G.T+loc
         return vv,K
 Rg=.17
-def spira(a1=0.,n=13,c=(0,0),r0=.40,dr=.062,da=.56,verso=1):
+def spira(a1=0.,n=13,c=(-.36,.36),r0=.36,dr=.056,da=.56,verso=1):
     """spirale a terra, dalla coda verso il centro"""
     return [(c[0]+(r0+dr*(n-1-k))*math.cos(verso*(a1-(n-1-k)*da)),c[1]+(r0+dr*(n-1-k))*math.sin(verso*(a1-(n-1-k)*da)),Rg*(.98 if k>2 else .8)) for k in range(n)]
 def rizzata(t=0,h=2.45,on=0.,av=0.,lato=0.):
     """in piedi: colonna a esse, testa avanti ; on: dondolio ; av: inclinata avanti"""
-    s=lambda f:on*math.sin(t*1.7-f); q=[(-.10,.05,.30),(-.26,.02+.3*s(.2),h*.22),(-.36,.4*s(.5)+lato*.2,h*.42),(-.34,.7*s(.8)+lato*.45,h*.62),(-.18+av*.4,.9*s(1.1)+lato*.75,h*.82),(.02+av*.75,s(1.4)+lato*.95,h*.95),(.24+av,s(1.5)+lato,h)]
-    return np.array(spira(-math.pi/2+.35)+q)
+    s=lambda f:on*math.sin(t*1.7-f); q=[(-.14,.0,.26),(-.08,.02+.3*s(.2),h*.22),(-.19,.4*s(.5)+lato*.2,h*.42),(-.26,.7*s(.8)+lato*.45,h*.62),(-.18+av*.4,.9*s(1.1)+lato*.75,h*.82),(.02+av*.75,s(1.4)+lato*.95,h*.95),(.24+av,s(1.5)+lato,h)]
+    return np.array(spira(-math.pi/2+.08)+q)
 def lancio(m,alza=.35):
     """colpo teso verso il punto m (coordinate del cobra)"""
-    m=A(*m); b=A(-.05,.02,.30); q=[b+(m-b)*u+A(0,0,alza*math.sin(math.pi*min(1,u*1.05))) for u in(0,.16,.33,.50,.67,.84)]; e=m-q[-1]; return np.array(spira(-math.pi/2+.35)+q+[m])
+    m=A(*m); b=A(-.05,.02,.30); q=[b+(m-b)*u+A(0,0,alza*math.sin(math.pi*min(1,u*1.05))) for u in(0,.16,.33,.50,.67,.84)]; e=m-q[-1]; return np.array(spira(-math.pi/2+.08)+q+[m])
 def striscia(x,A_=.42,k=1.55,z=Rg,dx=.42,n=26,su=0.):
     """striscia lungo un sentiero a onda: la testa e' in x"""
     X=x-np.arange(n)[::-1]*dx; Y=A_*np.sin(k*X)*np.clip(1.15-.0*X,0,1); C=np.stack([X,Y,np.full(n,z)],1); C[-1,2]+=.10+su; C[-2,2]+=.03+su*.55; C[-3,2]+=su*.15; return C
@@ -84,7 +86,7 @@ def mangusta():
         metti(cono(P,A(.33,sg*.095,.41),o('omero')[2],.100,.066,.8),k); metti(cono(P,o('avam')[1],o('avam')[2],.064,.043),k); metti(cono(P,o('mano')[1],A(.35,sg*.13,.04),.041,.040),k); metti(ell(P,(.375,sg*.13,.030),(.070,.050,.034)),k)
         metti(cono(P,A(-.42,sg*.085,.40),o('femore')[2],.128,.076,.78),k+6); metti(cono(P,o('tibia')[1],o('tibia')[2],.074,.042),k+6); metti(cono(P,o('piede')[1],A(-.41,sg*.125,.04),.040,.038),k+6); metti(ell(P,(-.375,sg*.125,.030),(.082,.048,.033)),k+6)
     on=(F<=1)&(z>0); nf=n_(P,48); ng=n_(P,7,3); r=np.random.default_rng(4); sp=r.random(x.shape)
-    base=lin('#b2935f'); scu=lin('#7a6040'); h=np.clip((z-.36)/.2,0,1)[...,None]; col=base*(1-h*.6)+scu*h*.6; pa=(z<.31)&(parte==0)&(x<.5); col[pa]=lin('#c9b083'); g=(parte>1)&(z<.17); col[g]=lin('#5a4128'); b=(parte==1)&(x<-1.45); col[b]=lin('#4a331d'); col=col*(.70+.55*nf[...,None]); col[(sp>.72)&~pa&~g]*=1.42; col[(sp<.24)&~pa]*=.64
+    base=lin('#c6a670'); scu=lin('#8c6e4a'); h=np.clip((z-.36)/.2,0,1)[...,None]; col=base*(1-h*.6)+scu*h*.6; pa=(z<.31)&(parte==0)&(x<.5); col[pa]=lin('#c9b083'); g=(parte>1)&(z<.17); col[g]=lin('#5a4128'); b=(parte==1)&(x<-1.45); col[b]=lin('#4a331d'); col=col*(.70+.55*nf[...,None]); col[(sp>.72)&~pa&~g]*=1.42; col[(sp<.24)&~pa]*=.64
     k=pelle(on); f.add(P[k],col[k],parte[k],V*1.12)
     # pelo che si puo' gonfiare
     C=np.argwhere(k&((parte<=1)|((parte>1)&(z>.30)))&(z>.24)); C=C[r.random(len(C))<.50]; ix=tuple(C.T); p=P[ix]; pr=parte[ix]; ce=np.stack([p[:,0]*0,p[:,1],p[:,2]-np.where(pr==1,np.interp(p[:,0],[-1.72,-1.38,-1.1,-.82,-.5],[.23,.25,.30,.37,.42]),np.interp(p[:,0],[-.5,.34,.6],[.41,.42,.56]))],1); ce/=np.linalg.norm(ce,axis=1)[:,None]+1e-6; ce[:,0]-=.55; ce/=np.linalg.norm(ce,axis=1)[:,None]; q=np.concatenate([p+ce*.004,p+ce*.017]); f.add(q,np.concatenate([col[ix]*1.02,np.clip(col[ix]*1.32+.02,0,1)]),np.r_[pr,pr],-V*.70); f.dirp=np.concatenate([ce*.55,ce])
