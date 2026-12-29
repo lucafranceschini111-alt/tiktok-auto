@@ -110,7 +110,7 @@ def tonfo(): return colpo(46,1.2)
 Q=quando
 for s_ in A: rombo(A[s_],B[s_],.13)
 [sciame(q,5,.6,.022) for q in np.arange(1.5,D-2,2.7)]
-u=A['chi']; coda(u+.12,.30); metti(u+.02,colpo(42,1.3),.40); mossa(u+1.7,.24,1); clik(u+2.95,.26,1)
+u=A['chi']; botto(u+.17,.85,1.2); metti(u+.17,colpo(48,1.1),.95); metti(u+.20,schiaffo(),.45); mossa(u+.35,.42,11); gorgoglio(u+.3,1.3,.24,9.4); mossa(u+.93,.55,5); metti(u+.93,fruscio(.5,120,1500,.6),.38); botto(u+1.43,.70,1.0); metti(u+1.43,colpo(44,1.2),.85); metti(u+1.93,colpo(42,1.3),.45); coda(u+2.05,.34); clik(u+3.0,.24,1)
 u=A['balena']; mossa(u+.3,.22,0); metti(u+.2,colpo(40,1.2),.32); clik(u+1.35,.22,0); clik(u+2.05,.22,2); metti(u+Q('balena','eighteen')-.1,ping(880,.5),.05); mossa(u+3.9,.20,2)
 u=A['sonar']; tb=Q('sonar','total')-.08; [clik(u+.12+j*.30,.50-.02*j,j,4) for j in range(6)]; metti(u+tb,ping(220,1.3),.07); [clik(u+tb+.10+j*.38,.40,j,7) for j in range(6)]; [metti(u+tb+1.55+j*.38,filt(corpo(CLIC[j%5]),hi=2600),.16) for j in range(4)]
 u=A['calamaro']; mossa(u+.2,.34,4); gorgoglio(u+.9,1.3,.12); mossa(u+1.5,.30,5); metti(u+Q('calamaro','twelve')-.1,ping(880,.5),.05); [metti(u+Q('calamaro','eight')-.05+j*.05,bolla(420+70*j,.08),.08) for j in range(8)]; mossa(u+Q('calamaro','two')-.05,.42,6); mossa(u+4.5,.22,7)

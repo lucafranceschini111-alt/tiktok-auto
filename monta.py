@@ -72,6 +72,9 @@ def linea(d,p,q,c,k):
     for col,l in((NE,20),(c,9)):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
+# apertura: subito due colpi dello scontro (presa e capriola), poi il cartello con la sfida
+APRE=[930+i for i in range(28)]+[1073+i for i in range(30)]
+def fonte(k): return APRE[k] if k<len(APRE) else k
 def grafica(im,k,T):
     d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CP,CA=(178,206,232),(255,138,112)
     def tit(s,a,c,y=240,fino=99):
@@ -80,7 +83,7 @@ def grafica(im,k,T):
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
         testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi': targa(d,800,470,'SPERM WHALE',CP,1,60); testo(d,880,690,120,'VS',RO); targa(d,235,1180,'GIANT SQUID',CA,1,60)
+        if n=='chi' and k>=len(APRE): targa(d,800,470,'SPERM WHALE',CP,1,60); testo(d,880,690,120,'VS',RO); targa(d,235,1180,'GIANT SQUID',CA,1,60)
     elif n=='balena':
         b=quando(n,'eighteen')-.12; e=quando(n,'biggest')-.1; tit('SPERM WHALE',.2,CP,240,e); tit('BIGGEST TOOTHED HUNTER',e,CP)
         if t>b: misura(d,g('w.coda')[0],g('w.naso')[0],1210,'18 M / 59 FT',GI,(t-b)/.45)
@@ -96,7 +99,7 @@ def grafica(im,k,T):
     elif n=='vince':
         if t>quando(n,'sperm')-.02: testo(d,540,250,140,'SPERM WHALE',GI); testo(d,540,360,60,'WINS!',BI)
     elif n=='vero': a=quando(n,'nobody')-.1; b=quando(n,'only')-.15; e=quando(n,'scars')-.12; tit('CRAZY FACT',.1,BI,240,a); tit('NOBODY HAS EVER SEEN IT',a,(120,240,255),240,b); tit('HOW DO WE KNOW?',b,BI,240,e); tit('SUCKER SCARS!',e,GI)
-    fl=P.get('flash',0)
+    fl=PUN.get(fonte(k),{}).get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im
 if __name__=='__main__':
@@ -107,7 +110,7 @@ if __name__=='__main__':
         for f in sorted(glob.glob(giro+'fot-*.json')): z=json.load(open(f)); [DOVE.__setitem__(q,(giro+z['v'],j)) for j,q in enumerate(z['F'])]
     ap=None; k=a
     while k<b:
-        f,j=DOVE[k]
+        f,j=DOVE[fonte(k)]
         if ap is None or ap[0]!=f or ap[1]!=j:
             if ap: p.kill()
             p=subprocess.Popen(['ffmpeg','-loglevel','error','-i',f,'-vf',f'select=gte(n\\,{j})','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
