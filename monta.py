@@ -73,35 +73,27 @@ def linea(d,p,q,c,k):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CO,MA,V8=(196,214,96),(255,190,120),(150,240,70)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CO,IP=(196,214,96),(255,170,190)
     def tit(s,a,c,y=240,fino=99):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     def num(s,a,y=362,c=GI,fino=99):
         if a<t<fino: numero(d,540,y,54,s,c)
     if n in('chi','fine'):
         testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi': targa(d,215,440,'KING COBRA',CO,1,52); testo(d,165,585,120,'VS',RO); targa(d,215,725,'MONGOOSE',MA,1,52)
-    elif n=='cob':
-        b=quando(n,'longest')-.05; tit('KING COBRA',.2,CO,240,b); tit('LONGEST VENOMOUS SNAKE',b,CO); num('5.5 M / 18 FT',quando(n,'eighteen')-.05)
-    elif n=='occhi': a=quando(n,'third')-.1; b=quando(n,'look')-.10; tit('IT STANDS UP',quando(n,'lift')-.1,CO,240,a); tit('1/3 OF ITS BODY',a,GI,240,b); tit('EYE TO EYE WITH YOU',b,RO)
-    elif n=='ven':
-        a=quando(n,'venom')-.05; b=quando(n,'twenty')-.05; e=quando(n,'elephant')-.05; tit('ONE BITE',.15,CO,240,a); tit('DEADLY VENOM',a,V8)
-        if b<t<e:
-            m=int(min(1,(t-b)/.7)*20); numero(d,540,345,54,f'{m} PEOPLE',GI)
-            for j in range(m): pix(d,540+(j%10-4.5)*62,430+(j//10)*78,OMO,6,BI)
-        if t>=e: numero(d,540,345,54,'1 ELEPHANT',GI); pix(d,540,480,ORS_E,int(9+7*pop(t-e)),(170,186,204))
-    elif n=='man': b=quando(n,'insanely')-.12; tit('MONGOOSE',.2,MA,240,b); num('UNDER 2 KG / 4 LB',quando(n,'less')-.05,362,GI,b); tit('INSANELY FAST',b,RO)
-    elif n=='scudo':
-        a=quando(n,'cobra')-.1; b=quando(n,'immune')-.15; e=quando(n,'hard')-.1; tit('ITS SECRET',.15,MA,240,a); tit("VENOM CAN'T LOCK ON",a,V8,240,b); tit('NOT IMMUNE...',b,BI,240,e); tit('BUT HARD TO STOP',e,GI)
-    elif n=='scontro': a=quando(n,'cobra')-.05; b=quando(n,'misses')-.03; tit('COBRA STRIKES',a,CO,240,b); tit('MISSED!',b,RO)
-    elif n=='lotta':
-        a=quando(n,'hit')+.08; b=quando(n,'bites')-.05; e=quando(n,'jumps')-.05; tit('STRIKE NUMBER 2',.1,CO,240,quando(n,'fangs')-.15); tit('STRIKE NUMBER 3',quando(n,'fangs')-.15,CO,240,a); tit('ONLY FUR!',a,GI,240,b); tit('MONGOOSE BITES BACK',b,MA,240,e); tit('AND JUMPS AWAY',e,GI)
-    elif n=='attacco':
-        a=quando(n,'one')-.05; b=quando(n,'grabs')+.02; tit('COBRA SLOWS DOWN',.15,CO,240,a); tit('LAST STRIKE',a,RO,240,b); tit('HEAD GRAB!',b,GI)
+        if n=='chi': targa(d,205,430,'HIPPO',IP,1,60); testo(d,155,570,120,'VS',RO); targa(d,230,705,'CROCODILE',CO,1,60)
+    elif n=='ippo': tit('HIPPO',.2,IP); num('OVER 3 TONS!',quando(n,'over')-.05)
+    elif n=='zanne':
+        b=quando(n,'half')-.10; tit('LOOK INSIDE',.2,IP,240,quando(n,'teeth')-.08); tit('GIANT TEETH',quando(n,'teeth')-.08,IP); num('50 CM / 20 IN',b)
+        if t>b: linea(d,g('i.zbase'),g('i.zpunta'),GI,(t-b)/.35)
+    elif n=='fondo': b=quando(n,'walks')-.05; tit("CAN'T REALLY SWIM",.25,RO,240,b); tit('WALKS ON THE BOTTOM',b,(120,240,255))
+    elif n=='cocco': b=quando(n,'and')-.06; tit('NILE CROCODILE',.2,CO,240,b); num('5 M / 16 FT',quando(n,'five')-.05,362,GI,b); tit('WAITS FOR HOURS',b+.05,GI); num('WITHOUT MOVING',quando(n,'without')-.05,362,BI)
+    elif n=='morso': b=quando(n,'when')-.22; e=quando(n,'spins')-.16; tit('ONE OF THE STRONGEST BITES',.2,CO,240,b); tit('IT GRABS...',b+.05,CO,240,e); tit('DEATH ROLL!',e,RO)
+    elif n=='scontro': a=quando(n,'attacks')+.02; b=quando(n,'bites')+.06; tit('CROC ATTACKS',a,CO,240,b); tit('LEG BITE!',b,RO)
+    elif n=='lotta': a=quando(n,'five')-.08; b=quando(n,'shakes')+.08; e=quando(n,'opens')-.10; tit('TOUGH SKIN',.1,IP,240,b); num('UP TO 5 CM / 2 IN',a,362,GI,b); tit('SHAKEN OFF!',b,GI,240,e); tit('GIANT MOUTH',e,IP)
+    elif n=='attacco': a=quando(n,'bite')+.16; b=quando(n,'flies')-.02; e=quando(n,'river')+.10; tit('ONE BITE!',a,RO,240,b); tit('BYE BYE!',b,GI,240,e); tit('SPLASH!',e,(120,240,255))
     elif n=='vince':
-        if t>quando(n,'mongoose')-.02: testo(d,540,250,150,'MONGOOSE',GI); testo(d,540,360,60,'WINS... MOST OF THE TIME',BI)
-    elif n=='vero':
-        a=quando(n,"isn't")-.05; b=quando(n,'scientific')-.12; c_=quando(n,'snake')-.05; e=quando(n,'because')-.10; f_=quando(n,'even',1)-.05; tit('CRAZY FACT',.1,BI,240,a); tit('NOT A REAL COBRA',a,RO,240,b); tit('OPHIOPHAGUS',b,CO,240,e); num('= SNAKE EATER',c_,362,GI,e); tit('IT EATS SNAKES',e,CO,240,f_); tit('EVEN COBRAS!',f_,RO)
+        if t>quando(n,'hippo')-.02: testo(d,540,250,150,'HIPPO',GI); testo(d,540,360,60,'WINS!',BI)
+    elif n=='vero': a=quando(n,'grass')-.10; b=quando(n,'closest')-.42; e=quando(n,'whales')-.15; f_=quando(n,'dolphins')-.05; tit('CRAZY FACT',.1,BI,240,a); tit('IT EATS GRASS!',a,(150,240,70),240,b); tit('CLOSEST LIVING RELATIVES?',b,GI,240,e); tit('WHALES',e,(120,240,255),240,f_); tit('WHALES & DOLPHINS',f_,(120,240,255))
     fl=P.get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im

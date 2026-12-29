@@ -2,184 +2,194 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.1625,
+  "b": 2.967791666666667,
   "frasi": [
    [
-    "King cobra versus mongoose.",
+    "Hippo versus crocodile.",
     0.25,
-    1.743375
+    1.5486666666666666
    ],
    [
     "Who would really win?",
-    1.863375,
-    2.6925
+    1.6686666666666667,
+    2.4977916666666666
    ]
   ]
  },
  {
-  "n": "cob",
-  "a": 3.1625,
-  "b": 8.156958333333332,
+  "n": "ippo",
+  "a": 2.967791666666667,
+  "b": 7.029791666666666,
   "frasi": [
    [
-    "Let's start with the king cobra.",
-    3.1625,
-    4.49175
+    "Let's start with the hippo.",
+    2.967791666666667,
+    4.145708333333333
    ],
    [
-    "The longest venomous snake on Earth. Up to eighteen feet!",
-    4.61175,
-    7.5869583333333335
+    "It looks funny... but it can weigh over three tons!",
+    4.265708333333333,
+    6.559791666666667
    ]
   ]
  },
  {
-  "n": "occhi",
-  "a": 8.156958333333332,
-  "b": 12.905083333333332,
+  "n": "zanne",
+  "a": 7.029791666666666,
+  "b": 10.436124999999999,
   "frasi": [
    [
-    "It can lift a third of its body off the ground... and look you straight in the eye.",
-    8.156958333333332,
-    12.185083333333331
-   ]
-  ]
- },
- {
-  "n": "ven",
-  "a": 12.905083333333332,
-  "b": 17.88008333333333,
-  "frasi": [
-   [
-    "And one bite holds enough venom to kill twenty people... or even an elephant!",
-    12.905083333333332,
-    17.260083333333334
-   ]
-  ]
- },
- {
-  "n": "man",
-  "a": 17.88008333333333,
-  "b": 22.515083333333333,
-  "frasi": [
-   [
-    "Now, the mongoose.",
-    17.88008333333333,
-    18.808166666666665
+    "Now look inside that mouth.",
+    7.029791666666666,
+    8.292416666666666
    ],
    [
-    "It weighs less than two kilos... but it's insanely fast!",
-    18.928166666666666,
-    21.895083333333332
+    "Teeth up to half a meter long!",
+    8.412416666666665,
+    9.716124999999998
    ]
   ]
  },
  {
-  "n": "scudo",
-  "a": 22.515083333333333,
-  "b": 29.743041666666667,
+  "n": "fondo",
+  "a": 10.436124999999999,
+  "b": 14.019874999999997,
   "frasi": [
    [
-    "And here's its secret. Cobra venom can't lock onto its muscles. It's not immune... but it's really hard to stop!",
-    22.515083333333333,
-    29.123041666666666
+    "And it can't really swim.",
+    10.436124999999999,
+    11.537916666666666
+   ],
+   [
+    "It walks... on the bottom of the river!",
+    11.657916666666665,
+    13.299874999999998
+   ]
+  ]
+ },
+ {
+  "n": "cocco",
+  "a": 14.019874999999997,
+  "b": 19.541916666666662,
+  "frasi": [
+   [
+    "Now, the Nile crocodile.",
+    14.019874999999997,
+    15.277499999999996
+   ],
+   [
+    "Up to five meters long... and it can wait for hours, without moving.",
+    15.397499999999997,
+    19.021916666666662
+   ]
+  ]
+ },
+ {
+  "n": "morso",
+  "a": 19.541916666666662,
+  "b": 24.20979166666666,
+  "frasi": [
+   [
+    "Its bite is one of the strongest on Earth.",
+    19.541916666666662,
+    21.44629166666666
+   ],
+   [
+    "And when it grabs you... it spins!",
+    21.56629166666666,
+    23.08979166666666
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 29.743041666666667,
-  "b": 34.08325,
+  "a": 24.20979166666666,
+  "b": 29.434333333333328,
   "frasi": [
    [
     "So, what happens when they meet?",
-    29.743041666666667,
-    30.996666666666666
+    24.20979166666666,
+    25.46341666666666
    ],
    [
-    "The cobra strikes first... and misses!",
-    31.116666666666667,
-    33.063250000000004
+    "The crocodile attacks first... and bites the leg!",
+    25.81341666666666,
+    28.28433333333333
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 34.08325,
-  "b": 39.56475,
+  "a": 29.434333333333328,
+  "b": 35.91366666666666,
   "frasi": [
    [
-    "It strikes again... but the fangs only hit fur!",
-    34.08325,
-    36.43329166666667
+    "But that skin can be five centimeters thick!",
+    29.434333333333328,
+    31.50441666666666
    ],
    [
-    "The mongoose bites back, and jumps away!",
-    36.55329166666667,
-    38.54475
+    "The hippo shakes it off... and opens its giant mouth!",
+    31.95441666666666,
+    34.71366666666666
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 39.56475,
-  "b": 45.018458333333335,
+  "a": 35.91366666666666,
+  "b": 40.37587499999999,
   "frasi": [
    [
-    "The cobra is getting slower.",
-    39.56475,
-    40.86779166666666
-   ],
-   [
-    "One last strike... and the mongoose grabs its head!",
-    40.987791666666666,
-    43.39845833333333
+    "One bite... and the crocodile flies back into the river!",
+    35.91366666666666,
+    38.65587499999999
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 45.018458333333335,
-  "b": 49.067625,
+  "a": 40.37587499999999,
+  "b": 43.23412499999999,
   "frasi": [
    [
-    "So, most of the time, the winner is... the mongoose!",
-    45.018458333333335,
-    47.547625000000004
+    "So, the winner is... the hippo!",
+    40.37587499999999,
+    41.81412499999999
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 49.067625,
-  "b": 58.40804166666666,
+  "a": 43.23412499999999,
+  "b": 49.85874999999999,
   "frasi": [
    [
     "And here's the crazy part.",
-    49.067625,
-    50.2965
+    43.23412499999999,
+    44.462999999999994
    ],
    [
-    "The king cobra isn't even a real cobra. Its scientific name means snake eater.",
-    50.4165,
-    55.17333333333333
+    "This monster eats grass! And its closest living relatives?",
+    44.58299999999999,
+    47.729541666666655
    ],
    [
-    "Because it eats other snakes... even cobras!",
-    55.29333333333333,
-    57.58804166666666
+    "Whales... and dolphins!",
+    47.84954166666666,
+    49.03874999999999
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 58.40804166666666,
-  "b": 61.332833333333326,
+  "a": 49.85874999999999,
+  "b": 52.78354166666666,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    58.40804166666666,
-    60.21283333333333
+    49.85874999999999,
+    51.66354166666666
    ]
   ]
  }

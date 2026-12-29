@@ -1,7 +1,7 @@
-name: Disegna cobra mangusta
+name: Disegna ippo coccodrillo
 on:
   push:
-    branches: [duello-cobra-mangusta]
+    branches: [duello-ippo-coccodrillo]
 permissions:
   contents: write
 jobs:
