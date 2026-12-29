@@ -2,194 +2,194 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 2.967791666666667,
+  "b": 3.3797083333333333,
   "frasi": [
    [
-    "Hippo versus crocodile.",
+    "Sperm whale versus giant squid.",
     0.25,
-    1.5486666666666666
+    1.9605833333333333
    ],
    [
     "Who would really win?",
-    1.6686666666666667,
-    2.4977916666666666
+    2.0805833333333332,
+    2.909708333333333
    ]
   ]
  },
  {
-  "n": "ippo",
-  "a": 2.967791666666667,
-  "b": 7.029791666666666,
+  "n": "balena",
+  "a": 3.3797083333333333,
+  "b": 8.88925,
   "frasi": [
    [
-    "Let's start with the hippo.",
-    2.967791666666667,
-    4.145708333333333
+    "Let's start with the sperm whale.",
+    3.3797083333333333,
+    4.6582083333333335
    ],
    [
-    "It looks funny... but it can weigh over three tons!",
-    4.265708333333333,
-    6.559791666666667
+    "It's the biggest toothed hunter on Earth... up to eighteen meters long!",
+    4.778208333333334,
+    8.41925
    ]
   ]
  },
  {
-  "n": "zanne",
-  "a": 7.029791666666666,
-  "b": 10.436124999999999,
+  "n": "sonar",
+  "a": 8.88925,
+  "b": 13.493458333333333,
   "frasi": [
    [
-    "Now look inside that mouth.",
-    7.029791666666666,
-    8.292416666666666
+    "And it's the loudest animal alive.",
+    8.88925,
+    10.478416666666668
    ],
    [
-    "Teeth up to half a meter long!",
-    8.412416666666665,
-    9.716124999999998
+    "In total darkness... it hunts with sound!",
+    10.598416666666667,
+    12.673458333333333
    ]
   ]
  },
  {
-  "n": "fondo",
-  "a": 10.436124999999999,
-  "b": 14.019874999999997,
+  "n": "calamaro",
+  "a": 13.493458333333333,
+  "b": 19.024083333333333,
   "frasi": [
    [
-    "And it can't really swim.",
-    10.436124999999999,
-    11.537916666666666
+    "Now, the giant squid.",
+    13.493458333333333,
+    14.595791666666667
    ],
    [
-    "It walks... on the bottom of the river!",
-    11.657916666666665,
-    13.299874999999998
+    "Up to twelve meters long... with eight arms, and two giant tentacles!",
+    14.715791666666666,
+    18.454083333333333
    ]
   ]
  },
  {
-  "n": "cocco",
-  "a": 14.019874999999997,
-  "b": 19.541916666666662,
+  "n": "occhio",
+  "a": 19.024083333333333,
+  "b": 23.814750000000004,
   "frasi": [
    [
-    "Now, the Nile crocodile.",
-    14.019874999999997,
-    15.277499999999996
+    "Its eyes are as big as dinner plates.",
+    19.024083333333333,
+    20.658625
    ],
    [
-    "Up to five meters long... and it can wait for hours, without moving.",
-    15.397499999999997,
-    19.021916666666662
+    "So even in the dark... it can see the whale coming!",
+    20.778625,
+    23.194750000000003
    ]
   ]
  },
  {
-  "n": "morso",
-  "a": 19.541916666666662,
-  "b": 24.20979166666666,
+  "n": "ventose",
+  "a": 23.814750000000004,
+  "b": 27.825625000000002,
   "frasi": [
    [
-    "Its bite is one of the strongest on Earth.",
-    19.541916666666662,
-    21.44629166666666
+    "And look at those suckers.",
+    23.814750000000004,
+    24.874958333333336
    ],
    [
-    "And when it grabs you... it spins!",
-    21.56629166666666,
-    23.08979166666666
+    "Every single one... has a ring of tiny teeth!",
+    24.994958333333336,
+    27.205625000000005
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 24.20979166666666,
-  "b": 29.434333333333328,
+  "a": 27.825625000000002,
+  "b": 33.348666666666674,
   "frasi": [
    [
     "So, what happens when they meet?",
-    24.20979166666666,
-    25.46341666666666
+    27.825625000000002,
+    29.079250000000002
    ],
    [
-    "The crocodile attacks first... and bites the leg!",
-    25.81341666666666,
-    28.28433333333333
+    "The whale charges... but the squid grabs its head!",
+    29.429250000000003,
+    31.89866666666667
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 29.434333333333328,
-  "b": 35.91366666666666,
+  "a": 33.348666666666674,
+  "b": 39.95566666666667,
   "frasi": [
    [
-    "But that skin can be five centimeters thick!",
-    29.434333333333328,
-    31.50441666666666
+    "The suckers cut into its skin!",
+    33.348666666666674,
+    34.732125
    ],
    [
-    "The hippo shakes it off... and opens its giant mouth!",
-    31.95441666666666,
-    34.71366666666666
+    "The whale shakes it off... and the squid vanishes in a cloud of ink!",
+    35.28212500000001,
+    38.50566666666668
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 35.91366666666666,
-  "b": 40.37587499999999,
+  "a": 39.95566666666667,
+  "b": 44.935791666666674,
   "frasi": [
    [
-    "One bite... and the crocodile flies back into the river!",
-    35.91366666666666,
-    38.65587499999999
+    "But the whale can hear it... it opens its jaws... and bites!",
+    39.95566666666667,
+    42.91579166666667
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 40.37587499999999,
-  "b": 43.23412499999999,
+  "a": 44.935791666666674,
+  "b": 48.100458333333336,
   "frasi": [
    [
-    "So, the winner is... the hippo!",
-    40.37587499999999,
-    41.81412499999999
+    "So, the winner is... the sperm whale!",
+    44.935791666666674,
+    46.58045833333334
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 43.23412499999999,
-  "b": 49.85874999999999,
+  "a": 48.100458333333336,
+  "b": 54.966416666666674,
   "frasi": [
    [
     "And here's the crazy part.",
-    43.23412499999999,
-    44.462999999999994
+    48.100458333333336,
+    49.32933333333334
    ],
    [
-    "This monster eats grass! And its closest living relatives?",
-    44.58299999999999,
-    47.729541666666655
+    "Nobody has ever seen this fight!",
+    49.449333333333335,
+    50.91108333333334
    ],
    [
-    "Whales... and dolphins!",
-    47.84954166666666,
-    49.03874999999999
+    "We only know it happens... because of the scars on the whales.",
+    51.031083333333335,
+    54.14641666666667
    ]
   ]
  },
  {
   "n": "fine",
-  "a": 49.85874999999999,
-  "b": 52.78354166666666,
+  "a": 54.966416666666674,
+  "b": 57.89120833333334,
   "frasi": [
    [
     "So, which fight should I explain next?",
-    49.85874999999999,
-    51.66354166666666
+    54.966416666666674,
+    56.77120833333334
    ]
   ]
  }

@@ -91,36 +91,37 @@ def corno_(d=1.3,f=88):
     """verso del triceratopo: muggito profondo, come un corno"""
     x=tt(d); u=x/d; ph=2*np.pi*np.cumsum(f*(1+.10*np.sin(np.pi*u)-.12*u))/hz; y=sum(np.sin(k*ph)/k**1.1 for k in range(1,12)); return norm((filt(y,70,900)+.35*ruggito(d,f*.6))*np.minimum(np.clip(u/.12,0,1),np.clip((1-u)/.35,0,1)))
 from scene_tempi import *
-iv,_=sf.read('ippo_vero.wav'); cv,_=sf.read('cocco_vero.wav')
-# ippopotami veri nel fiume Kafue, Zambia (Freesound 194871 e 194870, toadie, CC0); alligatore vero (437933 craigsmith e 527844 D.jones, CC0)
-IPPO=dict(lungo=(4.6,6.95),forte=(7.25,8.25),corto=(10.40,10.92),grida=(20.75,21.45),ride=(20.75,23.0),chiude=(24.65,25.6),coro=(26.35+6.2,26.35+7.35),risata=(26.35+14.0,26.35+15.9),nota=(2.55,2.95),basso=(14.3,17.0))
-COC=dict(uno=(8.5,10.4),due=(15.4,17.4),tre=(23.4,24.6),quattro=(26.0,27.6),cinque=(32.8,35.1),profondo=(37.5+7.45,37.5+9.6),medio=(37.5+4.6,37.5+6.7),scatto=(15.9,16.7))
-def aria(y,g=1.):
-    o=np.zeros(len(y)+int(.6*hz)); o[:len(y)]=y
-    for r_,g_ in((.047,.14),(.093,.10),(.161,.07),(.26,.04)): k=int(r_*hz); o[k:k+len(y)]+=filt(y,hi=3000)*g_*g
-    return o
-def vero(V_,S_,n,sf_=.10,dr=.5):
-    a,b=S_[n]; y=V_[int(a*hz):int(b*hz)].copy(); x=np.arange(len(y))/hz; y*=np.clip(np.minimum(x/.008,(x[-1]-x)/sf_),0,1); e=np.sort(abs(y))[-len(y)//4:]; y=y/np.sqrt(np.mean(e**2)); return aria(np.tanh(y*dr)/dr)*.24
-ippo=lambda n:vero(iv,IPPO,n,.08)
-cocco=lambda n:vero(cv,COC,n,.14)
-def tonfo(): return norm(colpo(52,1.1)+.35*np.pad(schiaffo(),(0,int(1.1*hz)-int(.35*hz))))
-def tuffo(): x=tt(1.6); return norm(filt(r.normal(0,1,len(x)),180,4600)*np.exp(-x*3.2)*np.clip(x/.03,0,1)+.8*filt(r.normal(0,1,len(x)),50,320)*np.exp(-x*5)+.35*filt(r.normal(0,1,len(x)),1500,7000)*np.exp(-((x-.45)/.25)**2))
-Q=quando; frusta=lambda:fruscio(.26,400,3600,.35)
-for s_ in A: vento(A[s_],B[s_],.014); grilli(A[s_]+.2,B[s_]-.3,.007) if s_ not in('fondo','vero') else None
-metti(A['chi']+.02,ippo('forte'),.52); metti(A['chi']+1.55,cocco('tre'),.34); sciabordio(A['chi'],B['chi'],.05)
-u=A['ippo']; metti(u+.35,ippo('nota'),.30); [metti(u+q,colpo(62,.35),.20+.10*(q>1.8)) for q in np.arange(.2,4,.43)]; metti(u+Q('ippo','over')-.05,colpo(46,1.),.45); metti(u+2.0,ippo('corto'),.22); uccello(u+1.2,.03)
-u=A['zanne']; metti(u+.25,ippo('lungo'),.40); metti(u+Q('zanne','teeth')-.1,fruscio(.4),.12); metti(u+Q('zanne','half')-.1,ping(880,.5),.05); metti(u+Q('zanne','half')+.02,ping(1320,.5),.04)
-u=A['fondo']; sciabordio(u,B['fondo'],.05); rombo(u,B['fondo'],.16); [sciame(u+q,12,.5,.05) for q in np.arange(.1,3.2,.42)]; [metti(u+q,colpo(54,.45),.30) for q in np.arange(.3,3.5,.65)]; metti(u+1.2,filt(ippo('basso'),hi=700),.30)
-u=A['cocco']; ta=Q('cocco','and')-.06; passi(u+.1,u+ta-.1,.26,.10); metti(u+.5,cocco('uno'),.30); metti(u+Q('cocco','five')-.05,ping(880,.5),.045); sciabordio(u+ta,B['cocco'],.07); metti(u+ta+.95,acqua(.5),.14); metti(u+ta+2.0,acqua(.6),.16); metti(u+ta+.1,ping(330,.9),.05)
-u=A['morso']; sn=Q('morso','strongest')+.02; tg=Q('morso','grabs')-.02; ts=Q('morso','spins')-.16; metti(u+.05,cocco('tre'),.36); metti(u+sn,scatto(),.62); metti(u+sn,colpo(80,.5),.55); metti(u+tg,scatto(),.52); metti(u+tg,legno(),.36); metti(u+tg,acqua(.7),.32); metti(u+ts-.05,cocco('cinque'),.46); [metti(u+ts+q,acqua(.7),.34) for q in np.arange(0,1.4,.21)]; sciabordio(u+ts,B['morso'],.22)
-u=A['scontro']; ta=Q('scontro','attacks')+.06; tm=Q('scontro','bites')+.06; sciabordio(u,u+ta,.08); metti(u+.15,filt(cocco('profondo'),hi=900),.34); metti(u+.65,ippo('nota'),.26); metti(u+ta-.10,frusta(),.36); metti(u+ta,tuffo(),.58); metti(u+ta+.08,cocco('due'),.50); passi(u+ta+.2,u+tm-.05,.09,.20); metti(u+tm,scatto(),.62); metti(u+tm,colpo(66,.9),.82); metti(u+tm+.10,ippo('grida'),.62); [metti(u+tm+.3+j*.21,fruscio(.2,300,2200,.35),.24) for j in range(8)]; metti(u+tm+.85,ippo('coro'),.42)
-u=A['lotta']; tk=Q('lotta','shakes')+.10; tv=Q('lotta','opens')-.10; [metti(u+j*.21,fruscio(.2,300,2200,.35),.20) for j in range(13)]; [metti(u+.1+j*.42,colpo(80,.3),.24) for j in range(7)]; metti(u+.15,cocco('quattro'),.36); metti(u+1.75,ippo('corto'),.36); metti(u+tk-.18,frusta(),.44); metti(u+tk,colpo(58,1.),.90); metti(u+tk,schiaffo(),.50); metti(u+tk+.05,cocco('scatto'),.44); metti(u+tk+.62,tonfo(),.58); metti(u+tk+.62,acqua(.7),.30); metti(u+tv+.12,ippo('ride'),.62); metti(u+tv+.62,colpo(44,1.1),.42)
-u=A['attacco']; tc=Q('attacco','bite')+.16; tl=Q('attacco','flies')-.02; tf=Q('attacco','river')+.10; [metti(u+.04+q,colpo(66,.25),.32) for q in(0,.13,.25)]; metti(u+tc,scatto(),.70); metti(u+tc,colpo(50,1.2),1.0); metti(u+tc,schiaffo(),.5); metti(u+tc+.06,cocco('scatto'),.52); [metti(u+tc+.22+j*.27,fruscio(.26,280,2400,.4),.36) for j in range(4)]; metti(u+tc+.35,ippo('chiude'),.46); metti(u+tl-.08,frusta(),.60); metti(u+tl+.02,fruscio(tf-tl,350,3200,.4),.34); metti(u+tl+.1,cocco('tre'),.32); metti(u+tf,tuffo(),.95); metti(u+tf,colpo(42,1.3),.70); metti(u+tf+.16,tuffo(),.36); metti(u+tf+.62,ippo('forte'),.56)
-u=A['vince']; tr=Q('vince','hippo')-.02; sciabordio(u,B['vince'],.07); metti(u+tr,colpo(48,1.4),.50); [metti(u+tr+.06*k,ping(f_,.6),.045) for k,f_ in enumerate((660,880,1320))]; metti(u+tr+.50,ippo('risata'),.60)
-u=A['vero']; tg=Q('vero','grass')-.1; tr=Q('vero','closest')-.42; tw=Q('vero','whales')-.32; metti(u+.02,ping(330,1.2),.06); [metti(u+.3+j*.33,fruscio(.17,900,4200,.3),.13) for j in range(7)]; metti(u+tg,ping(880,.5),.05); metti(u+tg+.15,ippo('nota'),.26); metti(u+tr,tuffo(),.30); rombo(u+tr,B['vero'],.20); [sciame(u+q,10,.5,.05) for q in np.arange(tr+.1,6.2,.5)]; metti(u+tw+.10,colpo(44,1.4),.40)
-x=tt(1.9); f_=150*(1+.55*np.sin(np.pi*x/1.9)**2); y=np.sin(2*np.pi*np.cumsum(f_)/hz)+.4*np.sin(4*np.pi*np.cumsum(f_)/hz); metti(u+tw+.35,eco(filt(y,hi=900)*np.sin(np.pi*x/1.9)**1.2,4,.23,.5),.13)
-[metti(u+Q('vero','dolphins')+.35+j*.045,clic(3800+j*90,.03),.05) for j in range(12)]
-metti(A['fine']+.15,ippo('corto'),.24); metti(A['fine']+1.88,ippo('forte'),.44); sciabordio(A['fine'],B['fine'],.05)
+# capodoglio vero, Hawaii (NOAA / U.S. Navy, progetto SanctSound, doi 10.25921/saca-sp25, dati pubblici); movimenti sott'acqua, tuffo e bolle veri CC0 (Freesound 484187 Tim_Verberne, 67882 gyzhor, 208816 felix.blume)
+def leggi(f,lo): y,_=sf.read(f); return sosfilt(butter(4,lo,'high',fs=hz,output='sos'),y)
+c1,c2,c3=leggi('capo_1.wav',1100),leggi('capo_2.wav',1100),leggi('capo_3.wav',1000); mo,tu,bo_=leggi('v_mossa.wav',50),leggi('v_tuffo.wav',45),leggi('v_bolle.wav',120)
+def ritaglia(y,t0,a=.012,b=.11):
+    q=y[int((t0-.03)*hz):int((t0+.05)*hz)]; p=int((t0-.03)*hz)+int(np.argmax(abs(q))); x=y[p-int(a*hz):p+int(b*hz)].copy(); n=np.arange(len(x))/hz; x*=np.clip(n/.004,0,1)*np.exp(-np.maximum(0,n-a-.03)*38); return x/np.max(abs(x))
+CLIC=[ritaglia(c1,q) for q in(1.33,2.19,3.03,3.85,4.67)]; CORTO=[ritaglia(c2,q,.006,.05) for q in(.68,.74,.82,.92,1.04,1.14,1.26,1.38)]
+def corpo(x,g=.6): # un po' di pancia: la stessa registrazione vera anche un'ottava e due piu' sotto
+    n=len(x); a=np.interp(np.arange(2*n)/2,np.arange(n),x); b=np.interp(np.arange(3*n)/3,np.arange(n),x); o=np.zeros(3*n); o[:n]+=x; o[:2*n]+=g*a; o[:3*n]+=g*.7*b; return norm(o)
+def eco_mare(x,k=6,rit=.13,q=.52): return eco(x,k,rit,q)
+def clik(t,g,i=0,riv=5): metti(t,eco_mare(corpo(CLIC[i%5]),riv),g)
+def coda(t,g): [metti(t+q,eco_mare(corpo(CORTO[i],.4),4,.10,.45),g) for i,q in enumerate((0,.06,.14,.24,.36,.46,.58,.70))]
+def ronzio(t,g,d=1.15,inizio=2.10): x=c3[int(inizio*hz):int((inizio+d)*hz)].copy(); n=np.arange(len(x))/hz; x*=np.clip(np.minimum(n/.05,(d-n)/.08),0,1); metti(t,eco_mare(norm(np.sign(x)*np.maximum(0,abs(x)-.018)),3,.09,.35),g)
+def mossa(t,g,i=0): a=int(3*(i%15)*hz); x=mo[a:a+int(1.05*hz)].copy(); n=np.arange(len(x))/hz; metti(t-.12,norm(x*np.clip(np.minimum(n/.03,(1.05-n)/.2),0,1)),g)
+def botto(t,g,b=1.9): x=tu[:int(b*hz)].copy(); metti(t-.02,norm(x*np.clip((b-np.arange(len(x))/hz)/.8,0,1)),g)
+def gorgoglio(t,d,g,i=9.4): x=bo_[int(i*hz):int((i+d)*hz)].copy(); n=np.arange(len(x))/hz; metti(t,norm(x*np.clip(np.minimum(n/.12,(d-n)/.25),0,1)),g)
+def tonfo(): return colpo(46,1.2)
+Q=quando
+for s_ in A: rombo(A[s_],B[s_],.13)
+[sciame(q,5,.6,.022) for q in np.arange(1.5,D-2,2.7)]
+u=A['chi']; coda(u+.12,.30); metti(u+.02,colpo(42,1.3),.40); mossa(u+1.7,.24,1); clik(u+2.95,.26,1)
+u=A['balena']; mossa(u+.3,.22,0); metti(u+.2,colpo(40,1.2),.32); clik(u+1.35,.22,0); clik(u+2.05,.22,2); metti(u+Q('balena','eighteen')-.1,ping(880,.5),.05); mossa(u+3.9,.20,2)
+u=A['sonar']; tb=Q('sonar','total')-.08; [clik(u+.12+j*.30,.50-.02*j,j,4) for j in range(6)]; metti(u+tb,ping(220,1.3),.07); [clik(u+tb+.10+j*.38,.40,j,7) for j in range(6)]; [metti(u+tb+1.55+j*.38,filt(corpo(CLIC[j%5]),hi=2600),.16) for j in range(4)]
+u=A['calamaro']; mossa(u+.2,.34,4); gorgoglio(u+.9,1.3,.12); mossa(u+1.5,.30,5); metti(u+Q('calamaro','twelve')-.1,ping(880,.5),.05); [metti(u+Q('calamaro','eight')-.05+j*.05,bolla(420+70*j,.08),.08) for j in range(8)]; mossa(u+Q('calamaro','two')-.05,.42,6); mossa(u+4.5,.22,7)
+u=A['occhio']; metti(u+.1,ping(300,1.2),.07); metti(u+Q('occhio','big')-.1,ping(660,.5),.05); gorgoglio(u+.3,1.4,.07,17.); tw=Q('occhio','see')-.35; metti(u+tw,colpo(38,1.6),.42); [clik(u+tw+.1+j*(.42-.05*j),.18+.05*j,j,5) for j in range(6)]; mossa(u+tw+1.1,.26,8)
+u=A['ventose']; [metti(u+.25+j*.33,bolla(300+60*(j%4),.12),.13) for j in range(11)]; gorgoglio(u+.4,2.2,.10,25.8); metti(u+Q('ventose','ring')-.1,scatto(),.20); metti(u+Q('ventose','teeth')-.05,ping(1320,.5),.04)
+u=A['scontro']; ta=Q('scontro','charges')-.05; tg=Q('scontro','grabs')-.02; [clik(u+.15+j*.38,.24,j,5) for j in range(4)]; ronzio(u+tg-1.15,.42); mossa(u+ta,.50,9); metti(u+ta,colpo(36,1.8),.42); mossa(u+tg-.35,.46,10); botto(u+tg,.85); metti(u+tg,colpo(48,1.3),.95); metti(u+tg+.03,schiaffo(),.45); [mossa(u+tg+.45+j*.48,.44,11+j) for j in range(4)]; gorgoglio(u+tg+.3,1.8,.26,9.4); [metti(u+tg+.25+j*.17,bolla(260+40*(j%5),.10),.14) for j in range(9)]; coda(u+tg+.75,.34)
+u=A['lotta']; ts=Q('lotta','shakes')-.02; tl=ts+.50; ti=Q('lotta','vanishes')+.12; [mossa(u+.05+j*.42,.40,j) for j in range(4)]; [metti(u+.12+j*.42,colpo(70,.35),.34) for j in range(4)]; [metti(u+.10+j*.21,scatto(),.13) for j in range(8)]; coda(u+.55,.36); gorgoglio(u,ts,.20,2.0); mossa(u+ts-.05,.60,5); metti(u+ts-.05,fruscio(.6,120,1500,.6),.42); botto(u+tl,.80); metti(u+tl,colpo(44,1.3),.90); mossa(u+tl+.25,.44,7); ronzio(u+tl+.45,.26,.7,2.3); metti(u+ti,fruscio(1.4,90,1100,.12),.60); metti(u+ti,colpo(52,1.),.44); gorgoglio(u+ti+.1,2.0,.30,10.0); mossa(u+ti+1.0,.24,3)
+u=A['attacco']; tq=Q('attacco','hear')-.25; to=Q('attacco','opens')-.10; tb=Q('attacco','bites')-.02; [clik(u+tq+j*.20,.46,j,4) for j in range(5)]; ronzio(u+tb-1.12,.55); mossa(u+to,.55,12); metti(u+to,fruscio(tb-to,100,1700,.85),.45); botto(u+tb,1.0); metti(u+tb,colpo(42,1.6),1.1); metti(u+tb,scatto(),.62); metti(u+tb+.02,schiaffo(),.45); [mossa(u+tb+.30+j*.40,.50-.05*j,j+2) for j in range(4)]; [metti(u+tb+.35+j*.40,colpo(64,.4),.42-.06*j) for j in range(4)]; gorgoglio(u+tb+.15,2.0,.32,9.6); coda(u+tb+1.15,.42)
+u=A['vince']; tr=Q('vince','sperm')-.02; mossa(u+.2,.28,6); metti(u+tr,colpo(48,1.4),.50); [metti(u+tr+.06*k,ping(f_,.6),.045) for k,f_ in enumerate((660,880,1320))]; coda(u+tr+1.0,.42); clik(u+tr+1.95,.34,3)
+u=A['vero']; ts=Q('vero','only')-.18; q=Q('vero','scars')-.12; metti(u+.02,ping(330,1.2),.06); x=tt(ts); metti(u,filt(np.sin(2*np.pi*58*x)+.5*np.sin(2*np.pi*116*x+.4)+.3*np.sin(2*np.pi*174*x),hi=400)*(.75+.25*np.sin(2*np.pi*9*x))*np.clip(np.minimum(x/.3,(ts-x)/.25),0,1),.05); [metti(u+.7+j*1.15,eco(ping(1180,.6),4,.21,.45),.055) for j in range(2)]; clik(u+1.9,.14,1); mossa(u+ts,.28,8); [metti(u+q+j*.16,ping(700+90*j,.4),.05) for j in range(5)]; coda(u+ts+.55,.26)
+u=A['fine']; mossa(u+.1,.24,9); coda(u+1.95,.36); metti(u+1.9,colpo(42,1.2),.30)
 M=M[:N]; env=np.sqrt(np.maximum(sosfilt(butter(1,5,'low',fs=hz,output='sos'),v*v),0)); duck=1-.38*np.clip(env/.06,0,1)
 mix=v+(M*.9)*duck; e=np.clip((D-t)/.04,0,1); mix*=e; sf.write('mix.wav',mix*.8,hz); 
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=9,volume=0.8dB','-ar','48000','-ac','2','audio.wav'],check=True)

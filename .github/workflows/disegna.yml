@@ -1,7 +1,7 @@
-name: Disegna ippo coccodrillo
+name: Disegna capodoglio calamaro
 on:
   push:
-    branches: [duello-ippo-coccodrillo]
+    branches: [duello-capodoglio-calamaro]
 permissions:
   contents: write
 jobs:
