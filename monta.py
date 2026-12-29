@@ -82,7 +82,7 @@ def grafica(im,k,T):
         testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
         if n=='chi': targa(d,800,470,'SPERM WHALE',CP,1,60); testo(d,880,690,120,'VS',RO); targa(d,235,1180,'GIANT SQUID',CA,1,60)
     elif n=='balena':
-        b=quando(n,'eighteen')-.12; tit('SPERM WHALE',.2,CP); num('BIGGEST TOOTHED HUNTER',quando(n,'toothed')-.1,350,BI,b)
+        b=quando(n,'eighteen')-.12; e=quando(n,'biggest')-.1; tit('SPERM WHALE',.2,CP,240,e); tit('BIGGEST TOOTHED HUNTER',e,CP)
         if t>b: misura(d,g('w.coda')[0],g('w.naso')[0],1210,'18 M / 59 FT',GI,(t-b)/.45)
     elif n=='sonar': b=quando(n,'total')-.08; e=quando(n,'hunts')-.05; tit('LOUDEST ANIMAL ALIVE',.15,GI,240,b); tit('TOTAL DARKNESS',b+.05,CP,240,e); tit('HUNTS WITH SOUND',e,(120,240,255))
     elif n=='calamaro':
