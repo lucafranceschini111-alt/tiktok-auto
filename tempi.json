@@ -2,194 +2,187 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.3797083333333333,
+  "b": 3.5028750000000004,
   "frasi": [
    [
-    "Sperm whale versus giant squid.",
+    "Megalodon versus Mosasaurus.",
     0.25,
-    1.9605833333333333
+    2.08375
    ],
    [
     "Who would really win?",
-    2.0805833333333332,
-    2.909708333333333
+    2.2037500000000003,
+    3.032875
    ]
   ]
  },
  {
-  "n": "balena",
-  "a": 3.3797083333333333,
-  "b": 8.88925,
+  "n": "squadra",
+  "a": 3.5028750000000004,
+  "b": 7.1565,
   "frasi": [
    [
-    "Let's start with the sperm whale.",
-    3.3797083333333333,
-    4.6582083333333335
+    "Pick your side now!",
+    3.5028750000000004,
+    4.406666666666667
    ],
    [
-    "It's the biggest toothed hunter on Earth... up to eighteen meters long!",
-    4.778208333333334,
-    8.41925
+    "Team shark... or team lizard?",
+    4.556666666666667,
+    6.1065000000000005
    ]
   ]
  },
  {
-  "n": "sonar",
-  "a": 8.88925,
-  "b": 13.493458333333333,
+  "n": "mega",
+  "a": 7.1565,
+  "b": 12.764999999999999,
   "frasi": [
    [
-    "And it's the loudest animal alive.",
-    8.88925,
-    10.478416666666668
+    "This is Megalodon, the biggest shark that ever lived.",
+    7.1565,
+    9.74825
    ],
    [
-    "In total darkness... it hunts with sound!",
-    10.598416666666667,
-    12.673458333333333
+    "Some scientists think it reached twenty four meters!",
+    9.86825,
+    12.295
    ]
   ]
  },
  {
-  "n": "calamaro",
-  "a": 13.493458333333333,
-  "b": 19.024083333333333,
+  "n": "denti",
+  "a": 12.764999999999999,
+  "b": 17.86420833333333,
   "frasi": [
    [
-    "Now, the giant squid.",
-    13.493458333333333,
-    14.595791666666667
+    "Its biggest teeth were as big as your hand.",
+    12.764999999999999,
+    14.604833333333332
    ],
    [
-    "Up to twelve meters long... with eight arms, and two giant tentacles!",
-    14.715791666666666,
-    18.454083333333333
+    "And we still find its bite marks... on whale bones!",
+    14.724833333333333,
+    17.344208333333334
    ]
   ]
  },
  {
-  "n": "occhio",
-  "a": 19.024083333333333,
-  "b": 23.814750000000004,
+  "n": "mosa",
+  "a": 17.86420833333333,
+  "b": 23.264916666666664,
   "frasi": [
    [
-    "Its eyes are as big as dinner plates.",
-    19.024083333333333,
-    20.658625
+    "Now, the Mosasaurus.",
+    17.86420833333333,
+    18.97870833333333
    ],
    [
-    "So even in the dark... it can see the whale coming!",
-    20.778625,
-    23.194750000000003
+    "It's not a dinosaur... it's a giant sea lizard, as long as a bus!",
+    19.09870833333333,
+    22.694916666666664
    ]
   ]
  },
  {
-  "n": "ventose",
-  "a": 23.814750000000004,
-  "b": 27.825625000000002,
+  "n": "palato",
+  "a": 23.264916666666664,
+  "b": 27.413833333333333,
   "frasi": [
    [
-    "And look at those suckers.",
-    23.814750000000004,
-    24.874958333333336
+    "And it hides a secret.",
+    23.264916666666664,
+    24.27883333333333
    ],
    [
-    "Every single one... has a ring of tiny teeth!",
-    24.994958333333336,
-    27.205625000000005
+    "A second set of teeth... on the roof of its mouth!",
+    24.398833333333332,
+    26.74383333333333
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 27.825625000000002,
-  "b": 33.348666666666674,
+  "a": 27.413833333333333,
+  "b": 33.583124999999995,
   "frasi": [
    [
-    "So, what happens when they meet?",
-    27.825625000000002,
-    29.079250000000002
+    "So, what if they fought?",
+    27.413833333333333,
+    28.419958333333334
    ],
    [
-    "The whale charges... but the squid grabs its head!",
-    29.429250000000003,
-    31.89866666666667
+    "The Mosasaurus strikes first... and bites the shark's fin!",
+    28.76995833333333,
+    31.733124999999998
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 33.348666666666674,
-  "b": 39.95566666666667,
+  "a": 33.583124999999995,
+  "b": 42.35895833333333,
   "frasi": [
    [
-    "The suckers cut into its skin!",
-    33.348666666666674,
-    34.732125
+    "But Megalodon breaks free... and rams it in the ribs!",
+    33.583124999999995,
+    36.363125
    ],
    [
-    "The whale shakes it off... and the squid vanishes in a cloud of ink!",
-    35.28212500000001,
-    38.50566666666668
+    "The lizard swings its giant tail... right in the shark's face!",
+    37.113125,
+    40.30895833333333
    ]
   ]
  },
  {
-  "n": "attacco",
-  "a": 39.95566666666667,
-  "b": 44.935791666666674,
+  "n": "carica",
+  "a": 42.35895833333333,
+  "b": 45.71849999999999,
   "frasi": [
    [
-    "But the whale can hear it... it opens its jaws... and bites!",
-    39.95566666666667,
-    42.91579166666667
-   ]
-  ]
- },
- {
-  "n": "vince",
-  "a": 44.935791666666674,
-  "b": 48.100458333333336,
-  "frasi": [
-   [
-    "So, the winner is... the sperm whale!",
-    44.935791666666674,
-    46.58045833333334
+    "Now they turn... open their jaws... and charge!",
+    42.35895833333333,
+    44.848499999999994
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 48.100458333333336,
-  "b": 54.966416666666674,
+  "a": 45.71849999999999,
+  "b": 53.22579166666666,
   "frasi": [
    [
-    "And here's the crazy part.",
-    48.100458333333336,
-    49.32933333333334
+    "But here's the crazy part. They never met!",
+    45.71849999999999,
+    47.746624999999995
    ],
    [
-    "Nobody has ever seen this fight!",
-    49.449333333333335,
-    50.91108333333334
-   ],
-   [
-    "We only know it happens... because of the scars on the whales.",
-    51.031083333333335,
-    54.14641666666667
+    "The Mosasaurus died out... more than forty million years before Megalodon appeared.",
+    47.86662499999999,
+    52.75579166666666
    ]
   ]
  },
  {
-  "n": "fine",
-  "a": 54.966416666666674,
-  "b": 57.89120833333334,
+  "n": "vince",
+  "a": 53.22579166666666,
+  "b": 58.078875,
   "frasi": [
    [
-    "So, which fight should I explain next?",
-    54.966416666666674,
-    56.77120833333334
+    "So, who wins?",
+    53.22579166666666,
+    54.053083333333326
+   ],
+   [
+    "Megalodon!",
+    54.60308333333332,
+    55.29499999999999
+   ],
+   [
+    "Did you pick the right side?",
+    55.84499999999999,
+    57.07887499999999
    ]
   ]
  }

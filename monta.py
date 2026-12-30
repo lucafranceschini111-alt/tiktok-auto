@@ -72,33 +72,48 @@ def linea(d,p,q,c,k):
     for col,l in((NE,20),(c,9)):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
-# apertura: subito due colpi dello scontro (presa e capriola), poi il cartello con la sfida
-APRE=[930+i for i in range(28)]+[1073+i for i in range(30)]
+# apertura: subito due colpi dello scontro (botta nelle costole e morso alla pinna), poi il cartello con la sfida
+APRE=[1076+i for i in range(28)]+[907+i for i in range(30)]
 def fonte(k): return APRE[k] if k<len(APRE) else k
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CP,CA=(178,206,232),(255,138,112)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CP,CA=(178,206,232),(150,226,96)
     def tit(s,a,c,y=240,fino=99):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     def num(s,a,y=362,c=GI,fino=99):
         if a<t<fino: numero(d,540,y,54,s,c)
-    if n in('chi','fine'):
-        testo(d,540,250,120,'WHO WINS?' if n=='chi' else "WHO'S NEXT?",GI)
-        if n=='chi' and k>=len(APRE): targa(d,800,470,'SPERM WHALE',CP,1,60); testo(d,880,690,120,'VS',RO); targa(d,235,1180,'GIANT SQUID',CA,1,60)
-    elif n=='balena':
-        b=quando(n,'eighteen')-.12; e=quando(n,'biggest')-.1; tit('SPERM WHALE',.2,CP,240,e); tit('BIGGEST TOOTHED HUNTER',e,CP)
-        if t>b: misura(d,g('w.coda')[0],g('w.naso')[0],1210,'18 M / 59 FT',GI,(t-b)/.45)
-    elif n=='sonar': b=quando(n,'total')-.08; e=quando(n,'hunts')-.05; tit('LOUDEST ANIMAL ALIVE',.15,GI,240,b); tit('TOTAL DARKNESS',b+.05,CP,240,e); tit('HUNTS WITH SOUND',e,(120,240,255))
-    elif n=='calamaro':
-        b=quando(n,'twelve')-.1; e=quando(n,'eight')-.05; f_=quando(n,'two')-.05; tit('GIANT SQUID',.2,CA,240,e); tit('8 ARMS',e,CA,240,f_); tit('8 ARMS + 2 TENTACLES',f_,CA)
-        if t>b: misurav(d,215,g('c.punta')[1],max(g('c.tent')[1],g('c.tent2')[1]),'12 M','39 FT',GI,(t-b)/.45)
-    elif n=='occhio': b=quando(n,'big')-.1; e=quando(n,'see')-.1; tit('GIANT EYES',.15,CA,240,e); num('25 CM / 10 IN',b,362,GI,e); tit('IT SEES THE WHALE COMING',e,RO)
-    elif n=='ventose': b=quando(n,'ring')-.1; tit('SUCKERS',.2,CA,240,b); tit('RINGS OF TINY TEETH',b,GI)
-    elif n=='scontro': a=quando(n,'charges')-.02; b=quando(n,'grabs')+.02; tit('THE WHALE CHARGES!',a,CP,240,b); tit('GRABBED!',b,RO)
-    elif n=='lotta': b=quando(n,'shakes')+.30; e=quando(n,'vanishes')+.10; tit('SUCKERS CUT THE SKIN',.1,RO,240,b); tit('SHAKEN OFF!',b,GI,240,e); tit('INK CLOUD!',e,(196,150,255))
-    elif n=='attacco': a=quando(n,'hear')-.15; b=quando(n,'opens')-.08; e=quando(n,'bites')+.02; tit('IT HEARS THE SQUID',a,(120,240,255),240,b); tit('JAWS OPEN...',b,CP,240,e); tit('CHOMP!',e,RO)
+    if n=='chi':
+        testo(d,540,250,120,'WHO WINS?',GI)
+        if k>=len(APRE): targa(d,540,425,'MEGALODON',CP,1,60); testo(d,540,945,120,'VS',RO); targa(d,540,1085,'MOSASAURUS',CA,1,60)
+    elif n=='squadra':
+        a=quando(n,'shark')-.08; b=quando(n,'lizard')-.08; e=max(b+.55,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI); 
+        if t>a: x=1+.16*math.exp(-(t-a)*7); targa(d,720,455,'TEAM SHARK',CP,ease((t-a)/.18),72 if x>1.05 else 60)
+        if t>b: x=1+.16*math.exp(-(t-b)*7); targa(d,380,1090,'TEAM LIZARD',CA,ease((t-b)/.18),72 if x>1.05 else 60)
+        if t>e:
+            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; numero(d,800,905,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((800-R,900-R,800+R,900+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((800-R+5,900-R+5,800+R-5,900+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
+    elif n=='mega':
+        b=quando(n,'twenty')-.12; e=quando(n,'biggest')-.1; tit('MEGALODON',.2,CP,240,e); tit('BIGGEST SHARK EVER',e,CP)
+        if t>b: misura(d,g('w.coda')[0],g('w.naso')[0],1210,'UP TO 24 M / 80 FT',GI,(t-b)/.45)
+    elif n=='denti':
+        b=quando(n,'still')-.45; e=quando(n,'bite')-.1; tit('TOOTH = YOUR HAND',.25,GI,240,b); tit('BITE MARKS',e,CP); 
+        if t>quando(n,'whale')-.1: testo(d,540,372,60,'ON WHALE BONES',BI)
+    elif n=='mosa':
+        a=quando(n,'dinosaur')-.45; b=quando(n,'giant')-.1; e=quando(n,'long')-.1; tit('MOSASAURUS',.2,CA,240,a); tit('NOT A DINOSAUR',a,RO,240,b); tit('GIANT SEA LIZARD',b,CA,240,e); tit('AS LONG AS A BUS',e,GI)
+        if t>e+.35: misura(d,g('c.codam')[0]-70,g('c.naso')[0],1230,'12 M / 39 FT',CA,(t-e-.35)/.45)
+    elif n=='palato': b=quando(n,'second')-.1; e=quando(n,'roof')-.15; tit('A HIDDEN WEAPON',.15,CA,240,b); tit('EXTRA TEETH...',b,GI,240,e); tit('ON THE ROOF OF ITS MOUTH',e,GI)
+    elif n=='scontro': a=quando(n,'strikes')-.05; b=quando(n,'bites')+.05; tit('WHAT IF THEY FOUGHT?',.1,BI,240,a); tit('MOSASAURUS STRIKES!',a,CA,240,b); tit('CHOMP!',b,RO)
+    elif n=='lotta': a=quando(n,'breaks')+.05; b=quando(n,'ribs')-.02; e=quando(n,'swings')-.1; f_=quando(n,'face')+.02; tit('BREAKS FREE!',a,CP,240,b); tit('RAMMED!',b,RO,240,e); tit('TAIL ATTACK...',e,CA,240,f_); tit('SMACK!',f_,RO)
+    elif n=='carica': a=quando(n,'open')-.05; b=quando(n,'charge')-.08; tit('FACE TO FACE',.1,BI,240,a); tit('JAWS OPEN...',a,GI,240,b); tit('CHARGE!',b,RO)
     elif n=='vince':
-        if t>quando(n,'sperm')-.02: testo(d,540,250,140,'SPERM WHALE',GI); testo(d,540,360,60,'WINS!',BI)
-    elif n=='vero': a=quando(n,'nobody')-.1; b=quando(n,'only')-.15; e=quando(n,'scars')-.12; tit('CRAZY FACT',.1,BI,240,a); tit('NOBODY HAS EVER SEEN IT',a,(120,240,255),240,b); tit('HOW DO WE KNOW?',b,BI,240,e); tit('SUCKER SCARS!',e,GI)
+        b=quando(n,'megalodon')-.04; e=quando(n,'pick')-.30
+        if t<b: testo(d,540,250,120,'WHO WINS?',GI)
+        else: testo(d,540,250,140,'MEGALODON',GI); testo(d,540,360,60,'WINS!',BI)
+        if t>e: targa(d,540,1330,'DID YOU PICK RIGHT?',BI,ease((t-e)/.2),60)
+    elif n=='vero':
+        a=quando(n,'never')-.1; b=quando(n,'mosasaurus')-.1; e=quando(n,'before')-1.35; f_=quando(n,'megalodon')-.1; tit('CRAZY FACT',.1,BI,240,a); tit('THEY NEVER MET!',a,RO,240,b)
+        if t>b:
+            u=min(1,max(0,(t-e)/(f_-e))); u=u*u*(3-2*u); an_=round(66+(20-66)*u); X=130+820*u; Y=1345; targa(d,540,240,'MOSASAURUS DIED OUT' if t<e else 'MILLIONS OF YEARS...' if t<f_ else 'MEGALODON APPEARS',CA if t<e else BI if t<f_ else CP,ease((t-b)/.25),60); d.rectangle((118,Y-9,962,Y+9),fill=NE+(255,)); d.rectangle((124,Y-4,956,Y+4),fill=BI+(255,)); d.rectangle((124,Y-4,X,Y+4),fill=GI+(255,))
+            for x_,c_ in((130,CA),(950,CP)): d.rectangle((x_-17,Y-17,x_+17,Y+17),fill=NE+(255,)); d.rectangle((x_-11,Y-11,x_+11,Y+11),fill=c_+(255,))
+            d.rectangle((X-14,Y-34,X+14,Y+34),fill=NE+(255,)); d.rectangle((X-8,Y-28,X+8,Y+28),fill=GI+(255,)); numero(d,min(max(X,330),750),Y-92,54,f'{an_}',GI); numero(d,min(max(X,330),750),Y+72,30,'MILLION YEARS AGO',BI)
     fl=PUN.get(fonte(k),{}).get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))
     sottotitoli(d,T); return im

@@ -1,7 +1,7 @@
-name: Disegna capodoglio calamaro
+name: Disegna megalodonte mosasauro
 on:
   push:
-    branches: [duello-capodoglio-calamaro]
+    branches: [duello-megalodonte-mosasauro]
 permissions:
   contents: write
 jobs:
