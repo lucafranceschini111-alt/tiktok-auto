@@ -1,7 +1,7 @@
-name: Disegna megalodonte mosasauro
+name: Disegna anaconda komodo
 on:
   push:
-    branches: [duello-megalodonte-mosasauro]
+    branches: [duello-anaconda-komodo]
 permissions:
   contents: write
 jobs:

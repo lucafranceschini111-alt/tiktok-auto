@@ -91,29 +91,46 @@ def corno_(d=1.3,f=88):
     """verso del triceratopo: muggito profondo, come un corno"""
     x=tt(d); u=x/d; ph=2*np.pi*np.cumsum(f*(1+.10*np.sin(np.pi*u)-.12*u))/hz; y=sum(np.sin(k*ph)/k**1.1 for k in range(1,12)); return norm((filt(y,70,900)+.35*ruggito(d,f*.6))*np.minimum(np.clip(u/.12,0,1),np.clip((1-u)/.35,0,1)))
 from scene_tempi import *
-# animali estinti: nessun verso inventato. Solo movimenti sott'acqua, tuffo e bolle veri CC0 (Freesound 484187 Tim_Verberne, 67882 gyzhor, 208816 felix.blume)
-def leggi(f,lo): y,_=sf.read(f); return sosfilt(butter(4,lo,'high',fs=hz,output='sos'),y)
-mo,tu,bo_=leggi('v_mossa.wav',50),leggi('v_tuffo.wav',45),leggi('v_bolle.wav',120)
-def mossa(t,g,i=0): a=int(3*(i%15)*hz); x=mo[a:a+int(1.05*hz)].copy(); n=np.arange(len(x))/hz; metti(t-.12,norm(x*np.clip(np.minimum(n/.03,(1.05-n)/.2),0,1)),g)
-def botto(t,g,b=1.9): x=tu[:int(b*hz)].copy(); metti(t-.02,norm(x*np.clip((b-np.arange(len(x))/hz)/.8,0,1)),g)
-def gorgoglio(t,d,g,i=9.4): x=bo_[int(i*hz):int((i+d)*hz)].copy(); n=np.arange(len(x))/hz; metti(t,norm(x*np.clip(np.minimum(n/.12,(d-n)/.25),0,1)),g)
-def tonfo(): return colpo(46,1.2)
+cv,_=sf.read('cobra_vero.wav'); av,_=sf.read('cocco_vero.wav')
+# anaconda: soffi di serpente veri (Freesound 423454, florianreichelt, CC0) resi piu' gravi; drago: soffi e brontolii di un grosso rettile veri (437933 craigsmith, 527844 D.jones, CC0)
+SOFFI=dict(scatto=(1.02,2.18),sale=(5.35,7.08),largo=(9.45,11.55),pieno=(13.90,16.02),fine=(6.35,7.08),corto=(10.75,11.55),breve=(15.25,16.02))
+COC=dict(uno=(8.5,10.4),due=(15.4,17.4),tre=(23.4,24.6),quattro=(26.0,27.6),cinque=(32.8,35.1),profondo=(37.5+7.45,37.5+9.6),medio=(37.5+4.6,37.5+6.7),scatto=(15.9,16.7))
+def aria(y,g=1.):
+    o=np.zeros(len(y)+int(.6*hz)); o[:len(y)]=y
+    for r_,g_ in((.047,.14),(.093,.10),(.161,.07),(.26,.04)): k=int(r_*hz); o[k:k+len(y)]+=filt(y,hi=3000)*g_*g
+    return o
+def vero(V_,S_,n,sf_=.10,dr=.5,giu=1.):
+    a,b=S_[n]; y=V_[int(a*hz):int(b*hz)].copy()
+    if giu!=1: y=np.interp(np.arange(int(len(y)*giu))/giu,np.arange(len(y)),y)
+    x=np.arange(len(y))/hz; y*=np.clip(np.minimum(x/.008,(x[-1]-x)/sf_),0,1); e=np.sort(abs(y))[-len(y)//4:]; y=y/np.sqrt(np.mean(e**2)); return aria(np.tanh(y*dr)/dr)*.24
+soffia=lambda n:vero(cv,SOFFI,n,.16,giu=1.22)
+drago=lambda n:vero(av,COC,n,.14)
+def tonfo(): return norm(colpo(52,1.1)+.35*np.pad(schiaffo(),(0,int(1.1*hz)-int(.35*hz))))
+def striscia(t0,t1,g): x=tt(max(.3,t1-t0)); y=norm(filt(r.normal(0,1,len(x)),380,2600)*(.45+.55*np.sin(2*np.pi*.7*x)**2)); metti(t0,y*np.clip(np.minimum(x/.2,(x[-1]-x)/.2),0,1),g)
+def zampe(t0,t1,T,g):
+    q=t0; k=0
+    while q<t1: metti(q,colpo(95+12*(k%3),.16),g*r.uniform(.8,1.1)); metti(q,fruscio(.12,500,3000,.2),g*.45); q+=T*(.45 if k%2 else .55); k+=1
+frusta=lambda d=.30:fruscio(d,350,4600,.75)
+def morso(t,g): metti(t-.16,frusta(.18),.34*g); metti(t,scatto(),.60*g); metti(t,colpo(70,.6),.60*g); metti(t+.02,schiaffo(),.36*g)
+def botta(t,g): metti(t,tonfo(),.95*g); metti(t,schiaffo(),.55*g); metti(t+.03,fruscio(.6,250,2400,.15),.26*g)
 Q=quando
-for s_ in A: rombo(A[s_],B[s_],.13)
-[sciame(q,5,.6,.022) for q in np.arange(1.5,D-2,2.7)]
-def morso(t,g): metti(t-.10,fruscio(.16,300,2600,.9),.30*g); metti(t,scatto(),.62*g); metti(t+.02,colpo(58,.7),.60*g)
-def botta(t,g): botto(t,.85*g,1.6); metti(t,colpo(46,1.3),.95*g); metti(t+.02,schiaffo(),.45*g)
-u=A['chi']; botta(u+.20,.95); mossa(u+.35,.42,11); gorgoglio(u+.3,1.2,.24,9.4); mossa(u+.93,.50,5); morso(u+1.37,1.); botto(u+1.37,.60,.9); mossa(u+1.6,.36,8); metti(u+1.93,colpo(42,1.3),.50); mossa(u+2.6,.22,2)
-u=A['squadra']; d_=B['squadra']-u; a_=Q('squadra','shark')-.10; b_=Q('squadra','lizard')-.10; e_=max(b_+.02+.55,d_-1.56); metti(u,colpo(50,.8),.35); morso(u+a_+.16,.55); mossa(u+a_-.1,.35,3); morso(u+b_+.16,.55); mossa(u+b_-.1,.35,6); [metti(u+e_+.52*k,ping(f_,.30),.16) for k,f_ in enumerate((660,660,880))]; [metti(u+e_+.52*k,colpo(70,.3),.30) for k in range(3)]
-u=A['mega']; mossa(u+.2,.30,0); metti(u+.2,colpo(38,1.6),.45); gorgoglio(u+.9,1.4,.12); mossa(u+1.4,.30,2); metti(u+Q('mega','twenty')-.1,ping(880,.5),.06); mossa(u+3.6,.24,4)
-u=A['denti']; ts=Q('denti','still')-.45; metti(u+.05,scatto(),.30); [metti(u+.05+j*.05,bolla(420+80*j,.08),.09) for j in range(6)]; mossa(u+ts,.26,7); metti(u+ts,colpo(40,1.4),.35); gorgoglio(u+ts+.3,1.6,.10,17.); [metti(u+Q('denti','bite')-.05+.09*j,scatto(),.12) for j in range(3)]
-u=A['mosa']; tb=Q('mosa','long')-.30; mossa(u+.2,.34,5); metti(u+.2,colpo(44,1.3),.38); gorgoglio(u+1.0,1.2,.12); mossa(u+2.0,.26,9); botto(u+tb+.08,.50,1.6); metti(u+tb+.45,colpo(52,.9),.50); gorgoglio(u+tb+.2,1.4,.22,10.); metti(u+tb+.75,ping(880,.5),.05)
-u=A['palato']; ts=Q('palato','second')-.20; metti(u+.1,ping(300,1.2),.06); mossa(u+ts-.4,.36,3); metti(u+ts-.35,fruscio(.7,120,1100,.7),.34); metti(u+ts+.10,colpo(40,1.6),.48); [metti(u+ts+.30+j*.10,ping(900+110*j,.3),.045) for j in range(5)]; gorgoglio(u+ts+.6,1.6,.13,25.8)
-u=A['scontro']; ts=Q('scontro','strikes')-.10; tb=Q('scontro','bites')+.05; metti(u+.1,colpo(36,2.0),.45); mossa(u+.6,.22,1); mossa(u+ts-.05,.55,9); metti(u+ts,fruscio(tb-ts,110,1500,.88),.42); botta(u+tb,.90); morso(u+tb,1.); [mossa(u+tb+.40+j*.45,.46,11+j) for j in range(6)]; [metti(u+tb+.42+j*.41,colpo(66,.4),.34) for j in range(6)]; gorgoglio(u+tb+.25,2.2,.26,9.4); sciame(u+tb+.2,14,2.2,.05)
-u=A['lotta']; tl=Q('lotta','breaks')+.12; tr=Q('lotta','rams')-.05; ti=Q('lotta','ribs')-.02; tc=Q('lotta','swings')-.10; th=Q('lotta','face')+.02; mossa(u+.05,.44,2); metti(u+.2,colpo(66,.4),.34); mossa(u+.5,.44,4); morso(u+tl-.02,.6); botto(u+tl,.55,1.2); mossa(u+tl+.1,.55,5); metti(u+tl,fruscio(.7,120,1500,.4),.36); mossa(u+tr-.2,.55,12); metti(u+tr-.2,fruscio(ti-tr+.2,100,1600,.9),.46); botta(u+ti,1.1); gorgoglio(u+ti+.15,1.9,.30,9.6); mossa(u+ti+.55,.40,7); mossa(u+tc-.3,.40,13); mossa(u+tc+.6,.34,0); metti(u+th-.62,fruscio(.62,140,2100,.92),.52); mossa(u+th-.4,.5,10); botta(u+th,1.15); metti(u+th+.03,schiaffo(),.35); gorgoglio(u+th+.15,2.0,.30,2.0); mossa(u+th+.6,.40,6); mossa(u+th+1.3,.30,8)
-u=A['carica']; tj=Q('carica','open')-.05; tc=Q('carica','charge')-.10; d_=B['carica']-u; metti(u+.05,colpo(36,1.8),.45); mossa(u+.1,.36,1); mossa(u+tj,.42,3); metti(u+tj,fruscio(.7,120,1100,.6),.30); mossa(u+tc,.60,12); mossa(u+tc+.4,.5,9); metti(u+tc,fruscio(d_-tc,90,1700,.93),.55); rombo(u+tc,u+d_,.32); [metti(u+tc+.05+j*.24,colpo(60,.3),.26+.05*j) for j in range(5)]
-u=A['vero']; ts=Q('vero','mosasaurus')-.25; te=Q('vero','megalodon')-.35; tw=Q('vero','before')-1.35; metti(u+.02,ping(330,1.2),.07); metti(u+Q('vero','never')-.1,colpo(48,1.),.45); mossa(u+ts,.26,8); gorgoglio(u+ts+.4,1.8,.14,17.); n_=int((te+.25-tw)/.115); [metti(u+tw+j*.115,ping(520+12*j,.07),.05) for j in range(n_)]; mossa(u+te,.40,5); metti(u+te+.25,colpo(42,1.5),.55)
-u=A['vince']; tb=Q('vince','megalodon')-.04; metti(u,fruscio(tb,70,700,.95),.30); rombo(u,u+tb,.30); [metti(u+.05+j*.42,colpo(44,.4),.42) for j in range(3)]; botta(u+tb,1.2); morso(u+tb,1.2); [mossa(u+tb+.28+j*.37,.50-.05*j,j+2) for j in range(5)]; [metti(u+tb+.32+j*.37,colpo(64,.4),.40-.06*j) for j in range(5)]; gorgoglio(u+tb+.15,2.1,.30,9.6); [metti(u+tb+.10+.06*k,ping(f_,.6),.05) for k,f_ in enumerate((660,880,1320))]
+for s_ in A: vento(A[s_],B[s_],.018); grilli(A[s_]+.2,B[s_]-.3,.009)
+for s_ in('kom','ferro','vero'): sciabordio(A[s_],B[s_],.030)
+u=A['chi']; morso(u+.27,1.); metti(u+.30,drago('scatto'),.50); metti(u+.42,soffia('scatto'),.40); metti(u+1.02,frusta(.34),.50); botta(u+1.33,1.1); metti(u+1.42,soffia('corto'),.42); metti(u+1.95,colpo(42,1.2),.45); metti(u+2.1,drago('due'),.26)
+u=A['squadra']; d_=B['squadra']-u; a_=Q('squadra','snake')-.05; b_=Q('squadra','dragon')-.05; e_=max(b_+.55,d_-1.56); metti(u,colpo(50,.8),.35); metti(u+a_-.05,soffia('scatto'),.48); metti(u+a_,colpo(66,.5),.36); metti(u+b_-.05,drago('scatto'),.50); metti(u+b_,colpo(58,.5),.40); [metti(u+e_+.52*k,ping(f_,.30),.16) for k,f_ in enumerate((660,660,880))]; [metti(u+e_+.52*k,colpo(70,.3),.30) for k in range(3)]
+u=A['ana']; striscia(u,B['ana'],.16); metti(u+.35,soffia('corto'),.26); metti(u+Q('ana','heaviest')-.05,ping(880,.5),.045); uccello(u+3.0,.03); metti(u+4.1,soffia('fine'),.18)
+u=A['stretta']; t1=Q('stretta','wraps')-.35; ts=Q('stretta','squeezes')-.08; tf=Q('stretta','stops')-.05; d_=B['stretta']-u; metti(u+.05,soffia('scatto'),.48); striscia(u+t1,u+ts+.3,.20); [metti(u+t1+.35*k,colpo(80,.25),.20) for k in range(3)]; metti(u+ts,colpo(52,.9),.55); metti(u+ts+.05,scricchio(tf-ts),.16)
+bt=[]; q=.35
+while q<tf: bt.append(q); q+=.42 if q<ts else .42+.40*min(1,(q-ts)/max(.1,tf-ts))
+for q in bt: metti(u+q,colpo(58,.22),.46); metti(u+q+.13,colpo(48,.22),.30)
+metti(u+tf,colpo(36,1.4),.55); json.dump([round(q,3) for q in bt],open('battiti.json','w'))
+u=A['kom']; zampe(u+.05,B['kom']-.15,.42,.20); metti(u+.30,drago('due'),.34); metti(u+Q('kom','three')-.05,ping(880,.5),.045); metti(u+2.6,drago('medio'),.16)
+u=A['ferro']; ti=Q('ferro','iron')-.10; tv=Q('ferro','venom')-.45; metti(u+.05,drago('uno'),.44); metti(u+ti-.15,ping(1320,1.0),.055); metti(u+ti-.10,ping(1980,.9),.035); metti(u+ti,colpo(48,.8),.36); [metti(u+tv+.28+j*.10,bolla(700+60*(j%4),.09),.06) for j in range(13) if u+tv+.28+j*.10<B['ferro']-.1]
+u=A['scontro']; ta=Q('scontro','attacks')-.10; tb=Q('scontro','bites')+.06; metti(u+.1,colpo(38,1.8),.40); metti(u+.25,soffia('sale'),.34); metti(u+ta-.15,drago('scatto'),.46); zampe(u+ta,u+tb-.15,.20,.32); morso(u+tb,1.1); metti(u+tb,tonfo(),.50); metti(u+tb+.10,soffia('scatto'),.54); metti(u+tb+.35,drago('quattro'),.40); [metti(u+tb+.42*k,fruscio(.30,300,2400,.4),.24) for k in range(1,8) if u+tb+.42*k<B['scontro']]; [metti(u+tb+.42*k,colpo(84,.3),.26) for k in range(1,8) if u+tb+.42*k<B['scontro']]; metti(u+tb+1.5,soffia('fine'),.30)
+u=A['lotta']; ts=Q('lotta','neck')+.02; tg=Q('lotta','spins')-.10; tw=Q('lotta','tail')+.02; metti(u+.1,drago('tre'),.26); metti(u+.6,soffia('sale'),.36); metti(u+ts-.22,frusta(.24),.50); morso(u+ts,1.15); metti(u+ts,tonfo(),.55); metti(u+ts+.08,drago('scatto'),.56); [metti(u+ts+.36*k,fruscio(.28,300,2400,.4),.24) for k in range(1,6) if ts+.36*k<tg]; [metti(u+ts+.36*k,colpo(80,.3),.28) for k in range(1,6) if ts+.36*k<tg]; metti(u+ts+.9,drago('cinque'),.30); zampe(u+tg,u+tw-.1,.20,.32); metti(u+tw-.42,frusta(.46),.62); botta(u+tw,1.25); metti(u+tw+.02,scatto(),.40); metti(u+tw+.12,soffia('corto'),.52); metti(u+tw+1.2,drago('uno'),.30)
+u=A['spire']; t1=Q('spire','once')+.05; t2=Q('spire','twice')+.05; tq=Q('spire','squeezes')-.05; striscia(u,u+tq,.24); metti(u+.15,drago('tre'),.26); botta(u+t1,.62); botta(u+t2,.72); metti(u+t2+.1,drago('scatto'),.44); metti(u+tq,colpo(46,1.1),.75); metti(u+tq,scricchio(max(.3,B['spire']-u-tq)),.24); metti(u+tq+.1,drago('due'),.40)
+u=A['vero']; tb=Q('vero','babies')-.10; tn=Q('vero','male',1)-.2; ts=Q('vero','scientists')-.25; metti(u+.02,ping(330,1.2),.07); [metti(u+tb-.45+.13*k,scatto(),.10) for k in range(4)]; [metti(u+tb+.10+.17*k,legno(),.24) for k in range(4)]; [metti(u+tb+.20+.17*k,ping(700+90*k,.25),.04) for k in range(5)]; zampe(u+tb+.8,B['vero']-.3,.17,.045); metti(u+tn,colpo(48,1.),.42); metti(u+ts,ping(660,.5),.055); metti(u+ts+.12,ping(990,.7),.055); metti(u+ts+1.2,soffia('fine'),.15)
+u=A['vince']; tb=Q('vince','anaconda')-.04; metti(u,scricchio(max(.3,tb)),.24); [metti(u+.05+j*.42,colpo(44,.4),.42) for j in range(3)]; metti(u+.2,drago('scatto'),.30); botta(u+tb,1.25); metti(u+tb+.30,soffia('largo'),.52); metti(u+tb+.05,frusta(.5),.36); [metti(u+tb+.10+.06*k,ping(f_,.6),.05) for k,f_ in enumerate((660,880,1320))]
 M=M[:N]; env=np.sqrt(np.maximum(sosfilt(butter(1,5,'low',fs=hz,output='sos'),v*v),0)); duck=1-.38*np.clip(env/.06,0,1)
 mix=v+(M*.9)*duck; e=np.clip((D-t)/.04,0,1); mix*=e; sf.write('mix.wav',mix*.8,hz); 
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=9,volume=0.8dB','-ar','48000','-ac','2','audio.wav'],check=True)

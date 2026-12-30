@@ -2,187 +2,187 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.5028750000000004,
+  "b": 3.478041666666667,
   "frasi": [
    [
-    "Megalodon versus Mosasaurus.",
+    "Anaconda versus Komodo dragon.",
     0.25,
-    2.08375
+    2.0589166666666667
    ],
    [
     "Who would really win?",
-    2.2037500000000003,
-    3.032875
+    2.178916666666667,
+    3.0080416666666667
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 3.5028750000000004,
-  "b": 7.1565,
+  "a": 3.478041666666667,
+  "b": 7.204083333333333,
   "frasi": [
    [
     "Pick your side now!",
-    3.5028750000000004,
-    4.406666666666667
+    3.478041666666667,
+    4.381833333333334
    ],
    [
-    "Team shark... or team lizard?",
-    4.556666666666667,
-    6.1065000000000005
+    "Team snake... or team dragon?",
+    4.531833333333333,
+    6.154083333333333
    ]
   ]
  },
  {
-  "n": "mega",
-  "a": 7.1565,
-  "b": 12.764999999999999,
+  "n": "ana",
+  "a": 7.204083333333333,
+  "b": 12.747625,
   "frasi": [
    [
-    "This is Megalodon, the biggest shark that ever lived.",
-    7.1565,
-    9.74825
+    "This is the green anaconda, the heaviest snake on Earth.",
+    7.204083333333333,
+    9.980416666666667
    ],
    [
-    "Some scientists think it reached twenty four meters!",
-    9.86825,
-    12.295
+    "A big female can weigh more than a grown man!",
+    10.100416666666666,
+    12.227625
    ]
   ]
  },
  {
-  "n": "denti",
-  "a": 12.764999999999999,
-  "b": 17.86420833333333,
+  "n": "stretta",
+  "a": 12.747625,
+  "b": 18.02975,
   "frasi": [
    [
-    "Its biggest teeth were as big as your hand.",
-    12.764999999999999,
-    14.604833333333332
+    "It has no venom.",
+    12.747625,
+    13.642833333333332
    ],
    [
-    "And we still find its bite marks... on whale bones!",
-    14.724833333333333,
-    17.344208333333334
+    "It wraps around its prey... and squeezes until the blood stops moving!",
+    13.762833333333333,
+    17.30975
    ]
   ]
  },
  {
-  "n": "mosa",
-  "a": 17.86420833333333,
-  "b": 23.264916666666664,
+  "n": "kom",
+  "a": 18.02975,
+  "b": 22.489916666666666,
   "frasi": [
    [
-    "Now, the Mosasaurus.",
-    17.86420833333333,
-    18.97870833333333
+    "Now, the Komodo dragon.",
+    18.02975,
+    19.25375
    ],
    [
-    "It's not a dinosaur... it's a giant sea lizard, as long as a bus!",
-    19.09870833333333,
-    22.694916666666664
+    "The biggest lizard alive... up to three meters long!",
+    19.37375,
+    21.969916666666666
    ]
   ]
  },
  {
-  "n": "palato",
-  "a": 23.264916666666664,
-  "b": 27.413833333333333,
+  "n": "ferro",
+  "a": 22.489916666666666,
+  "b": 26.575958333333332,
   "frasi": [
    [
-    "And it hides a secret.",
-    23.264916666666664,
-    24.27883333333333
+    "Its teeth are tipped with real iron...",
+    22.489916666666666,
+    24.223541666666666
    ],
    [
-    "A second set of teeth... on the roof of its mouth!",
-    24.398833333333332,
-    26.74383333333333
+    "and its bite is loaded with venom!",
+    24.343541666666667,
+    25.955958333333335
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 27.413833333333333,
-  "b": 33.583124999999995,
+  "a": 26.575958333333332,
+  "b": 31.96095833333333,
   "frasi": [
    [
     "So, what if they fought?",
-    27.413833333333333,
-    28.419958333333334
+    26.575958333333332,
+    27.582083333333333
    ],
    [
-    "The Mosasaurus strikes first... and bites the shark's fin!",
-    28.76995833333333,
-    31.733124999999998
+    "The dragon attacks first... and bites the snake!",
+    27.93208333333333,
+    30.21095833333333
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 33.583124999999995,
-  "b": 42.35895833333333,
+  "a": 31.96095833333333,
+  "b": 39.390541666666664,
   "frasi": [
    [
-    "But Megalodon breaks free... and rams it in the ribs!",
-    33.583124999999995,
-    36.363125
+    "But the anaconda strikes back... right on the neck!",
+    31.96095833333333,
+    34.431
    ],
    [
-    "The lizard swings its giant tail... right in the shark's face!",
-    37.113125,
-    40.30895833333333
+    "The dragon spins... and whips it with its tail!",
+    35.181,
+    37.34054166666667
    ]
   ]
  },
  {
-  "n": "carica",
-  "a": 42.35895833333333,
-  "b": 45.71849999999999,
+  "n": "spire",
+  "a": 39.390541666666664,
+  "b": 43.73075,
   "frasi": [
    [
-    "Now they turn... open their jaws... and charge!",
-    42.35895833333333,
-    44.848499999999994
+    "Now the snake wraps around it... once... twice... and squeezes!",
+    39.390541666666664,
+    42.610749999999996
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 45.71849999999999,
-  "b": 53.22579166666666,
+  "a": 43.73075,
+  "b": 51.583958333333335,
   "frasi": [
    [
-    "But here's the crazy part. They never met!",
-    45.71849999999999,
-    47.746624999999995
+    "But here's the crazy part. Females of both species can have babies... with no male at all!",
+    43.73075,
+    48.962666666666664
    ],
    [
-    "The Mosasaurus died out... more than forty million years before Megalodon appeared.",
-    47.86662499999999,
-    52.75579166666666
+    "Scientists proved it, with DNA tests.",
+    49.08266666666667,
+    51.113958333333336
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 53.22579166666666,
-  "b": 58.078875,
+  "a": 51.583958333333335,
+  "b": 57.18366666666667,
   "frasi": [
    [
     "So, who wins?",
-    53.22579166666666,
-    54.053083333333326
+    51.583958333333335,
+    52.41125
    ],
    [
-    "Megalodon!",
-    54.60308333333332,
-    55.29499999999999
+    "Anaconda!",
+    52.96125,
+    53.60670833333333
    ],
    [
-    "Did you pick the right side?",
-    55.84499999999999,
-    57.07887499999999
+    "Its squeeze beats venom. Did you pick right?",
+    54.156708333333334,
+    56.18366666666667
    ]
   ]
  }
