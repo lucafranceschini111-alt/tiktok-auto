@@ -1,7 +1,7 @@
-name: Disegna anaconda komodo
+name: Disegna mammut sciabola
 on:
   push:
-    branches: [duello-anaconda-komodo]
+    branches: [duello-mammut-sciabola]
 permissions:
   contents: write
 jobs:

@@ -1,123 +1,94 @@
-"""Anaconda verde e drago di Komodo a cubetti. Muso verso +x, terra a z=0, metri veri (anaconda accorciata)."""
-from fiumi import *
-from bestie import lati
-from rettili import Rettile
-exec(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/serpe_base.txt').read())
-class Boa(Serpe):
-    """corpo grosso senza cappuccio; C = punti dalla coda alla testa"""
-    L=6.6
-    def raggio(s,q): return np.interp(q,[0,.15,.45,1.0,1.8,3.0,4.2,5.2,6.0,6.45,6.6],[.098,.092,.100,.138,.178,.196,.180,.135,.080,.038,.022])
-    def capp(s,q): return 0.
-    def __init__(f,g=1.,cucciolo=False):
-        f.V=V=.030*g; P=[];C=[];SL=[]; n=int(f.L/V); ol=lin('#66782c') if not cucciolo else lin('#7f9436'); ne=lin('#15170c'); gi=lin('#f0c93a'); cr=lin('#e6d98c'); s1,s2=.40,.235
-        for j in range(n):
-            q=j*V; R=float(f.raggio(q)); k=int(R/V+1.5); Y,Z=np.meshgrid(np.arange(-k,k+1)*V,np.arange(-k,k+1)*V,indexing='ij'); on=np.hypot(Y,Z)<=R*1.02+V*.12; p=np.pad(on,1); vis=on&~(p[2:,1:-1]&p[:-2,1:-1]&p[1:-1,2:]&p[1:-1,:-2])
-            if j in(0,n-1): vis=on
-            y,z=Y[vis],Z[vis]; m=len(y); nf=rumore(np.full(m,q*30),y*30+9,z*30+9); ng=rumore(np.full(m,q*6),y*8+9,z*8+9); an=np.arctan2(abs(y),z); col=np.tile(ol,(m,1))*(.66+.62*nf[:,None])*(.86+.3*ng[:,None]); col[((j+np.round(y/V).astype(int))%2==0)]*=.90
-            for sg in(1,-1): # macchie nere tonde sul dorso, sfalsate
-                fa=(q+(s1/2 if sg>0 else 0))%s1-s1/2; b=((fa/.122)**2+((np.arctan2(y,z)-sg*.62)*R/.078)**2<1)&(q>.30); col[b]=ne*(.7+.8*nf[b,None])
-            fa=(q%s2)-s2/2; d=np.hypot(fa,(an-1.62)*R*1.1); la=(q>.35); a=la&(d<.066); col[a]=ne; a=la&(d<.041); col[a]=gi*(.85+.3*nf[a,None])
-            pa=an>2.12; col[pa]=(cr*(.80+.30*nf[:,None]))[pa]; b=pa&(ng>.60); col[b]=ne*1.3
-            P.append(np.c_[y,z]); C.append(col); SL.append(np.full(m,j))
-        f.yz=np.concatenate(P); f.sl=np.concatenate(SL); f.kw=np.ones(len(f.sl)); cb=np.concatenate(C); f.nb=len(cb); f.n=n; H=[]
-        V=.0150*(g if g<1.5 else 1.6); P=griglia((-.10,-.17,-.12),(.46,.17,.16),V); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); Pa=np.stack([x,ay,z],-1); nf=n_(P,46)
-        cra=ell(P,(.10,0,.012),(.175,.128,.082)); mu=ell(P,(.265,0,.002),(.165,.094,.062)); pu=ell(P,(.360,0,-.002),(.070,.074,.050)); gu=ell(Pa,(.09,.078,-.010),(.13,.060,.060)); so=ell(Pa,(.235,.060,.058),(.062,.030,.024)); oc=ell(Pa,(.245,.066,.042),(.036,.028,.030)); nk=ell(P,(-.05,0,.0),(.12,.092,.090)); F=np.minimum.reduce([cra,mu,pu,gu,so,oc,nk]); on=(F<=1)&((z>-.022)|(x<.01))
-        h=np.clip((z+.01)/.07,0,1)[...,None]; col=(lin('#8a8a3a')*(1-h)+lin('#56652a')*h)*(.72+.5*nf[...,None]); col[(abs(np.sin(x*40+1))<.15)&(z>.03)]*=.72
-        # riga scura dietro l'occhio con bordo arancio
-        rz_=.030-(.245-x)*.16; st=(x<.225)&(x>-.06)&(ay>.050); col[st&(abs(z-rz_-.026)<.013)]=lin('#e08a2a'); col[st&(abs(z-rz_)<.016)]=ne; col[st&(abs(z-rz_+.026)<.012)]=lin('#e8b23c')
-        lb=(z<-.004)&(x>.08); col[lb]=(lin('#cdbb62')*(.8+.3*nf[...,None]))[lb]; col[lb&(abs((x%.050)-.025)<.007)]*=.45; col[(x<.02)&(z<-.05)]=lin('#e6d98c')
-        e=np.hypot(x-.250,(z-.040)*1.05); la=ay>.064; col[la&(e<.036)]=lin('#120d06'); col[la&(e<.0275)]=lin('#f2a51c'); col[la&(abs(x-.250)<.0075)&(e<.026)]=lin('#050302'); col[la&(np.hypot(x-.260,z-.050)<.0085)]=lin('#fffdf0'); col[(np.hypot(x-.395,z-.020)<.012)&(ay>.026)]=lin('#0c0804'); de=(z<-.022+V*1.1)&(x>.04)&(ell(P,(.23,0,0),(.175,.076,.2))<1); col[de]=lin('#f0a3a6'); k=pelle(on); H.append((P[k],col[k],30,V))
-        P=griglia((-.03,-.16,-.11),(.44,.16,-.01),V); x,y,z=P[...,0],P[...,1],P[...,2]; nf=n_(P,46); on=(np.minimum(ell(P,(.11,0,-.024),(.16,.112,.052)),ell(P,(.25,0,-.024),(.158,.082,.040)))<=1)&(z<-.024); col=lin('#e2d284')*(.80+.28*nf[...,None]); col[(abs((x%.050)-.025)<.007)&(z>-.045)]*=.5; t=z>-.024-V*1.2; col[t&(ell(P,(.21,0,0),(.175,.066,.3))<1)]=lin('#e58d96'); k=pelle(on); H.append((P[k],col[k],31,V))
-        # tante file di dentini all'indietro, niente zanne da veleno
-        def riga(x0,x1,ya,yb,m,giu): return [(x0+(x1-x0)*i/(m-1)-h*.006,sg*(ya+(yb-ya)*(i/(m-1))**1.6),giu*(h*.0088)) for sg in(1,-1) for i in range(m) for h in range(4 if i>m*.45 else 3)]
-        Q=[(a,b,-.026+c) for a,b,c in riga(.12,.385,.082,.036,9,-1)]+[(a,b,-.026+c) for a,b,c in riga(.14,.31,.036,.018,6,-1)]; H.append((np.array(Q),np.tile(lin('#fffdf2'),(len(Q),1)),30,.0105)); Q=[(a-.005,b,-.026+c) for a,b,c in riga(.12,.360,.074,.034,9,1)]; H.append((np.array(Q),np.tile(lin('#fffdf2'),(len(Q),1)),31,.0105))
-        Q=[(i*.013,0,0) for i in range(15)]+[(.195+i*.012,sg*(.006+i*.0075),.0025*i) for sg in(1,-1) for i in range(7)]; H.append((np.array(Q),np.tile(lin('#1d1016'),(len(Q),1)),32,.0145))
-        f.hP=np.concatenate([q[0] for q in H]); hc=np.concatenate([q[1] for q in H]); f.hk=np.concatenate([np.full(len(q[0]),q[2]) for q in H]); f.hv=np.concatenate([np.full(len(q[0]),q[3]) for q in H]); f.c=np.clip(np.concatenate([cb,hc]),0,1); f.P=np.zeros((len(f.c),3))
-        ks=1.30*(1. if not cucciolo else 1.25); f.hP*=ks; f.hv*=ks; f.CH={a:tuple(np.array(b)*ks) for a,b in {'naso':(.42,0,.0),'occhio':(.25,-.09,.040),'cima':(.10,0,.10),'bocca':(.34,0,-.03),'nuca':(-.02,0,.08),'dente':(.33,-.05,-.05)}.items()}
-    def telaio(f,p):
-        K=np.asarray(p['C'],float); q=np.arange(f.n)*f.V; s=np.linspace(0,1,len(K)); 
-        S=dolce(K)[::-1]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S,axis=0),axis=1))]; X=np.stack([np.interp(q,s,S[:,i]) for i in range(3)],1); fu=q>s[-1]; d=S[-1]-S[-6]; d/=np.linalg.norm(d)+1e-9; X[fu]=S[-1]+(q[fu]-s[-1])[:,None]*d
-        T=-np.gradient(X,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; N=np.zeros_like(T); n=A(0,0,1.); w=p.get('torna',.05)*f.V/.03; U_=np.tile(A(0,0,w),(f.n,1))
-        if 'fuori' in p: (yc,zc,R_,x0,x1)=p['fuori']; d_=X[:,1:]-A(yc,zc); r_=np.linalg.norm(d_,axis=1)+1e-6; m=np.exp(-((r_-R_)/.13)**2)*np.clip((X[:,0]-x0)/.1+1,0,1)*np.clip((x1-X[:,0])/.1+1,0,1)*.35; U_=U_+np.c_[0*r_,d_/r_[:,None]*m[:,None]]
-        for j in range(f.n-1,-1,-1): n=n+U_[j]; n=n-T[j]*(n@T[j]); n/=np.linalg.norm(n)+1e-9; N[j]=n
-        return X,T,np.cross(N,T),N
-def dolce(K,m=16):
-    """curva morbida che passa per tutti i punti"""
-    K=np.asarray(K,float); E=np.r_[[2*K[0]-K[1]],K,[2*K[-1]-K[-2]]]; u=np.linspace(0,1,m,endpoint=False)[:,None]; S=[]
-    for i in range(1,len(E)-2): a,b,c,d=E[i-1:i+3]; S.append(.5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u**2+(3*b-a-3*c+d)*u**3))
-    return np.concatenate(S+[K[-1:]])
-NC=64
-def filo(K,L=Boa.L):
-    """ricampiona il sentiero (coda->testa) in NC punti uguali, lungo esattamente L contando dalla testa"""
-    S=dolce(K)[::-1]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S,axis=0),axis=1))]; q=np.linspace(0,L,NC); X=np.stack([np.interp(q,s,S[:,i]) for i in range(3)],1); fu=q>s[-1]; d=S[-1]-S[-8]; d/=np.linalg.norm(d)+1e-9; X[fu]=S[-1]+(q[fu]-s[-1])[:,None]*d; return X[::-1]
-class Drago(Rettile):
-    def vertici(s,p,*a,**k):
-        l=p.get('lingua',0.); P0,z0=s.P,s.sz; P=P0.copy(); sz=z0.copy(); i=s.lin; x0=s.lx; P[i,0]=x0+(P0[i,0]-x0)*max(.02,l); P[i,2]+=(P0[i,0]-x0)*l*.35*math.sin(p.get('t',0)*22)-.10*(P0[i,0]-x0)*l; sz[i]=z0[i]*(l>.05); s.P,s.sz=P,sz; r=super().vertici(p,*a,**k); s.P,s.sz=P0,z0; return r
-def komodo(g=1.,cucciolo=False):
-    f=Drago(); VC=.0235*g; OS={'bacino':(None,A(-.46,0,.37),A(-.15,0,.375)),'addome':('bacino',A(-.15,0,.375),A(.15,0,.38)),'torace':('addome',A(.15,0,.38),A(.48,0,.41)),'collo':('torace',A(.48,0,.42),A(.84,0,.52)),'testa':('collo',A(.84,0,.53),A(1.40,0,.49)),'mandibola':('testa',A(.90,0,.452),A(1.38,0,.43)),
-     'coda1':('bacino',A(-.52,0,.36),A(-.90,0,.28)),'coda2':('coda1',A(-.90,0,.28),A(-1.28,0,.19)),'coda3':('coda2',A(-1.28,0,.19),A(-1.68,0,.115)),'coda4':('coda3',A(-1.68,0,.115),A(-2.14,0,.07))}
-    lati(OS,(.38,.160,.35),(.27,.300,.25),(.38,.310,.075),(.49,.32,.022),(-.42,.160,.34),(-.27,.31,.24),(-.44,.32,.085),(-.30,.34,.022)); f.sole=(.43,-.37)
-    f.CH={'naso':('testa',(1.43,0,.53)),'fronte':('testa',(.98,0,.66)),'occhio':('testa',(1.06,-.11,.60)),'zanna':('testa',(1.33,.04,.44)),'bocca':('mandibola',(1.36,0,.45)),'gola':('collo',(.70,0,.40)),'collo':('collo',(.66,0,.48)),'spalla':('torace',(.35,0,.60)),'schiena':('addome',(0,0,.58)),'centro':('addome',(0,0,.375)),'groppa':('bacino',(-.46,0,.55)),'coda':('coda4',(-2.10,0,.08)),'codam':('coda2',(-1.1,0,.24)),'codaf':('coda3',(-1.52,0,.14)),'manos':('manos',(.50,.32,.03)),'manod':('manod',(.50,-.32,.03))}
-    P=griglia((-2.20,-.46,0),(.98,.46,.72),VC); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); F=np.full(x.shape,9.); parte=np.zeros(x.shape,int)
+"""Mammut lanoso a cubetti. Muso verso +x, terra a z=0. Stesse ossa dell'elefante (1 unita' = circa 1,6 metri veri)."""
+from bestioni import *
+import bestioni
+def spirale(Q,C,U,K,r0,n,V,ca,cb,esp=.5,rmin=.006):
+    """zanna lungo una curva dolce che passa per i punti K"""
+    K=np.array(K,float); P=np.vstack([2*K[0]-K[1],K,2*K[-1]-K[-2]]); S=[]
+    for i in range(1,len(P)-2):
+        for t in np.linspace(0,1,30,endpoint=False): a,b,c,d=P[i-1:i+3]; S.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3))
+    S=np.array(S+[K[-1]]); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S,axis=0),axis=1))]; q=np.linspace(0,s[-1],n); S=np.stack([np.interp(q,s,S[:,i]) for i in range(3)],1)
+    for i in range(n):
+        u=i/(n-1); d=S[min(n-1,i+1)]-S[max(0,i-1)]; d/=np.linalg.norm(d); a_=np.cross(d,A(0,0,1)); a_/=np.linalg.norm(a_)+1e-9; b_=np.cross(d,a_); r_=r0*(1-u)**esp+rmin; k=int(r_/V+.5)
+        for g in range(-k,k+1):
+            for w in range(-k,k+1):
+                e=math.hypot(g,w)
+                if e<=k+.25 and(e>k-1.1 or i>n-4): Q.append(S[i]+a_*g*V+b_*w*V); U.append(u); C.append((ca*(1-min(1,u*1.5+.05))+cb*min(1,u*1.5+.05))*(.92+.05*((i*7+g*3+w*5)%3))*(.90 if i%9==0 else 1))
+def mammut():
+    f=Pachi(); f.sole=(.46,-.70); V=.034; S_=lin('#4a2a17'); M_=lin('#7d4a26'); L_=lin('#b57a42')
+    OS={'bacino':(None,A(-.70,0,1.12),A(-.30,0,1.14)),'addome':('bacino',A(-.30,0,1.14),A(.10,0,1.16)),'torace':('addome',A(.10,0,1.16),A(.55,0,1.24)),'collo':('torace',A(.55,0,1.36),A(.88,0,1.52)),'testa':('collo',A(.88,0,1.54),A(1.30,0,1.49)),'mandibola':('testa',A(1.04,0,1.24),A(1.24,0,1.08)),
+     'coda1':('bacino',A(-1.00,0,1.22),A(-1.08,0,1.06)),'coda2':('coda1',A(-1.08,0,1.06),A(-1.11,0,.92)),'coda3':('coda2',A(-1.11,0,.92),A(-1.12,0,.80)),'coda4':('coda3',A(-1.12,0,.80),A(-1.12,0,.66))}
+    lati(OS,(.44,.25,1.10),(.38,.285,.72),(.45,.285,.30),(.47,.285,.05),(-.70,.23,1.06),(-.60,.275,.66),(-.71,.27,.28),(-.69,.27,.05))
+    T_=[A(1.29,0,1.44),A(1.385,0,1.20),A(1.435,0,.99),A(1.455,0,.79),A(1.455,0,.61),A(1.445,0,.45),A(1.435,0,.31),A(1.430,0,.18)]; RT=[.160,.130,.108,.092,.079,.068,.060,.054]
+    for i in range(NT): OS[f'tro{i+1}']=('testa' if i==0 else f'tro{i}',T_[i],T_[i+1])
+    for l,sg in(('s',1),('d',-1)): OS['orec'+l]=('testa',A(.93,sg*.235,1.56),A(.62,sg*.34,1.44))
+    ZK=lambda sg:[(1.235,sg*.150,1.26),(1.40,sg*.300,.88),(1.74,sg*.440,.60),(2.12,sg*.450,.70),(2.33,sg*.300,1.02),(2.28,sg*.110,1.32)]
+    f.CH={'fronte':('testa',(1.20,0,1.84)),'cima':('testa',(1.0,0,2.08)),'occhio':('testa',(1.17,-.24,1.56)),'punta':('tro7',(1.43,0,.17)),'presa':('tro6',(1.36,0,.34)),'tromba4':('tro4',(1.455,0,.62)),'zannad':('testa',(2.33,-.30,1.02)),'zannas':('testa',(2.33,.30,1.02)),'zpunta':('testa',(2.28,-.11,1.32)),'zgiu':('testa',(1.92,-.45,.60)),'zbased':('testa',(1.28,-.18,1.16)),'zmezzod':('testa',(1.74,-.44,.60)),'bocca':('mandibola',(1.24,0,1.12)),'petto':('torace',(.75,0,1.1)),'centro':('addome',(-.1,0,1.1)),'schiena':('addome',(-.10,0,1.62)),'spalla':('torace',(.40,0,1.90)),'collo':('collo',(.70,0,1.76)),'groppa':('bacino',(-.60,0,1.50)),'pieded':('manod',(.46,-.28,.03)),'piedes':('manos',(.46,.28,.03)),'piededp':('pieded',(-.69,-.27,.03)),'coda':('coda3',(-1.12,0,.85))}
+    P=griglia((-1.26,-.60,0),(1.04,.60,2.00),V); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); F=np.full(x.shape,9.); parte=np.zeros(x.shape,int)
     def metti(q,p):
         nonlocal F
         parte[(q<F)&(q<1.02)]=p; F=np.minimum(F,q)
-    pi=lambda a,b,ra,rb,sy: cono(P,a,b,ra,rb,sy); mr=.6*VC
-    metti(pi(A(-.46,0,.365),A(-.05,0,.360),.165,.200,1.12),0); metti(pi(A(-.05,0,.360),A(.36,0,.385),.200,.172,1.10),0); metti(pi(A(.36,0,.40),A(.62,0,.46),.168,.128,1.02),0); metti(pi(A(.62,0,.46),A(.92,0,.53),.128,.112,1.0),0); metti(ell(P,(.72,0,.405),(.17,.090,.075)),0)
-    metti(pi(A(-.46,0,.365),A(-.90,0,.275),.160,.118,.95),1); metti(pi(A(-.90,0,.275),A(-1.28,0,.19),.118,.086,.72),1); metti(pi(A(-1.28,0,.19),A(-1.68,0,.115),.086,max(.056,mr),.62),1); metti(pi(A(-1.68,0,.115),A(-2.14,0,.07),max(.056,mr),max(.024,mr),.62),1)
+    metti(cono(P,A(-.66,0,1.10),A(-.10,0,1.12),.415,.490,.96),0); metti(cono(P,A(-.10,0,1.12),A(.42,0,1.26),.490,.470,.94),0); metti(cono(P,A(.42,0,1.32),A(.90,0,1.54),.460,.300,.86),0); metti(ell(P,(.36,0,1.62),(.36,.27,.28)),0); metti(ell(P,(-.55,0,1.30),(.32,.27,.21)),0)
+    for a,b,ra,rb in((A(-.98,0,1.24),OS['coda1'][2],.070,.055),(*OS['coda2'][1:],.055,.050),(*OS['coda3'][1:],.055,.060),(*OS['coda4'][1:],.060,.045)): metti(cono(P,a,b,ra,rb),1)
     for l,sg in(('s',1),('d',-1)):
         k=2 if sg>0 else 5; o=lambda n:OS[n+l]
-        metti(cono(P,A(.37,sg*.14,.355),o('omero')[2],.098,.068),k); metti(cono(P,o('avam')[1],o('avam')[2],.068,.046),k); metti(ell(P,(.43,sg*.315,.034),(.074,.056,.036)),k)
-        metti(cono(P,A(-.42,sg*.14,.345),o('femore')[2],.122,.078),k+6); metti(cono(P,o('tibia')[1],o('tibia')[2],.078,.050),k+6); metti(ell(P,(-.38,sg*.33,.036),(.095,.060,.038)),k+6)
-        for j in range(5):
-            a=(j-2)*.30; metti(cono(P,A(.45,sg*.315,.026),A(.45+.115*math.cos(a),sg*(.315+.115*math.sin(a)),.016),max(.020,mr),max(.015,mr)),k); metti(cono(P,A(-.33,sg*.335,.026),A(-.33+.14*math.cos(a),sg*(.335+.14*math.sin(a)),.016),max(.022,mr),max(.016,mr)),k+6)
-    on=(F<=1)&(z>0); nf=n_(P,34); ng=n_(P,6,3); nm=n_(P,14,6)
-    a_,b_,c_=(lin('#77756f'),lin('#282725'),lin('#a8946a')) if not cucciolo else (lin('#7f8f45'),lin('#35402a'),lin('#e3b93c')); h=np.clip((z-.28)/.26,0,1)[...,None]; col=c_*(1-h)*.55+a_*(1-(1-h)*.55); m_=(.72*np.clip((ng-.46)*6,0,1))[...,None]; col=col*(1-m_)+b_*m_
-    if cucciolo: q=(np.sin(x*30)>.35); col[q]=c_
-    sq=(np.round(x/VC).astype(int)+np.round(y/VC).astype(int)*2+np.round(z/VC).astype(int))%3==0; col=col*(.70+.55*nf[...,None])*np.where(sq,1.50,.90)[...,None]
-    pie=(parte==0)&(x>.44)&(x<.92)&(abs(np.sin(x*46+z*14+2.*nm))<.30); col[pie]*=.45; pie=(parte==0)&(x<.30)&(x>-.40)&(z<.33)&(abs(np.sin(z*60+3*nm))<.22); col[pie]*=.72; pie=(parte==1)&(abs(np.sin(x*40))<.18); col[pie]*=.80
-    pa=(z<.215+.35*np.clip(x-.40,0,1))&(parte==0); col[pa]=(lin('#b09a72')*(.75+.4*nf[...,None]))[pa]; col[(parte>1)&(z<.10)]*=.66; k=pelle(on); f.add(P[k],col[k],parte[k],VC*1.03)
-    # scaglie a rilievo sul dorso
-    if g==1:
-        r=np.random.default_rng(4); C=np.argwhere(k&(parte<=1)&(z>.20)); C=C[r.random(len(C))<.34]; ix=tuple(C.T); p=P[ix]; ce=np.c_[p[:,0]*0,p[:,1],p[:,2]-np.interp(p[:,0],[-2.14,-1.68,-1.28,-.9,-.46,.36,.62,.92],[.07,.115,.19,.275,.365,.385,.46,.53])]; ce/=np.linalg.norm(ce,axis=1)[:,None]+1e-6; f.add(p+ce*.010,col[ix]*1.25,np.where(parte[ix]==1,1,0),VC*.70)
-    # unghie lunghe e curve
-    for sg,p,q in((1,40,8),(-1,41,11)):
-        Q=[(.45+(.115+h*.010)*math.cos((j-2)*.30),sg*(.315+(.115+h*.010)*math.sin((j-2)*.30)),.024+.010*math.sin(h*.6)-h*.0022) for j in range(5) for h in range(6)]; f.add(np.array(Q),np.tile(lin('#17140f'),(len(Q),1)),p,.0135); Q=[(-.33+(.14+h*.010)*math.cos((j-2)*.30),sg*(.335+(.14+h*.010)*math.sin((j-2)*.30)),.024+.010*math.sin(h*.6)-h*.0022) for j in range(5) for h in range(6)]; f.add(np.array(Q),np.tile(lin('#17140f'),(len(Q),1)),q,.0135)
-    # testa da varano: lunga, piatta, muso tondo
-    V=.0150*(g if g<1.5 else 1.7); ZT=.452; P=griglia((.76,-.20,.42),(1.50,.20,.72),V); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); Pa=np.stack([x,ay,z],-1); nf=n_(P,50); ng=n_(P,15,2); u=np.clip((x-.94)/.46,0,1)
-    lar=.138-.052*u**.9; hh=.140-.052*u; mus=np.where((x>.88)&(x<1.47),((ay/lar)**2.5+(np.clip(z-ZT,0,9)/hh)**2.5)**(1/2.5)+np.clip((x-1.36)/.085,0,2)**2*.62,9.); cr=ell(P,(.955,0,.525),(.150,.135,.105)); gu=ell(Pa,(.96,.090,.480),(.13,.060,.070)); so=ell(Pa,(1.060,.078,.606),(.085,.034,.024)); oc=ell(Pa,(1.070,.094,.576),(.042,.030,.034)); na=ell(Pa,(1.375,.036,.545),(.040,.028,.022)); nk=ell(P,(.86,0,.52),(.12,.115,.112))
-    F=np.minimum.reduce([mus,cr,gu,so,oc,na,nk]); on=(F<=1)&((z>ZT)|(x<.90)); base=lin('#6c6a64') if not cucciolo else lin('#8a9a4a'); sq=(np.round(x/V).astype(int)*2+np.round(y/V).astype(int)+np.round(z/V).astype(int))%3==0; col=base*(.70+.55*nf[...,None])*np.where(sq,1.25,.94)[...,None]; ma=ng>.58; col[ma]*=.74; m=(x>1.28)&(z>.47); col[m]=(lin('#8d8676')*(.76+.42*nf[...,None]))[m]; lb=(z<.482)&(x>.96); col[lb]=(lin('#b9a77e')*(.80+.35*nf[...,None])*np.where((abs((x%.046)-.023)<.007)[...,None],.55,1.))[lb]
-    b=so<1.08; col[b]=(lin('#5a544a')*(.8+.4*nf[...,None]))[b]; col[(np.hypot(x-.925,z-.545)<.021)&(ay>.10)]=lin('#1a1612')
-    e=np.hypot(x-1.078,(z-.574)*1.08); la=ay>.088; col[la&(e<.037)]=lin('#130f0a'); col[la&(e<.0275)]=lin('#b5641e'); col[la&(e<.0165)]=lin('#050302'); col[la&(np.hypot(x-1.089,z-.584)<.0085)]=lin('#fffdf5'); col[(np.hypot(x-1.385,z-.552)<.013)&(ay>.040)]=lin('#0c0906')
-    de=(z<ZT+V*1.05)&(x>.95)&(ay<lar-.030)&(x<1.415); col[de]=(lin('#e79a94')*(.9+.15*nf[...,None]))[de]; k=pelle(on); f.add(P[k],col[k],30,V*1.03)
-    P=griglia((.82,-.18,.34),(1.48,.18,.47),V); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); nf=n_(P,50); u=np.clip((x-.94)/.46,0,1); l2=.128-.050*u**.9; h2=.088-.040*u; q=np.where((x>.88)&(x<1.45),((ay/l2)**2.5+(np.clip(ZT-z,0,9)/h2)**2.3)**(1/2.4)+np.clip((x-1.345)/.085,0,2)**2*.62,9.); on=(q<=1)&(z<ZT); col=(lin('#a8987a') if not cucciolo else lin('#d8cf8a'))*(.72+.45*nf[...,None]); col[(z>.425)&(abs((x%.046)-.023)<.007)]*=.55; t=(z>ZT-V*1.1); qq=t&(ay<l2-.028)&(x<1.395); col[qq]=(lin('#d9737c')*(.9+.15*nf[...,None]))[qq]; k=pelle(on); f.add(P[k],col[k],31,V*1.03)
-    # denti a lama curvi all'indietro, punte arancioni di ferro
-    VD_=.0098; fe=lin('#ff7a12'); av=lin('#fff6df'); f.L2=[]
-    for sup,p in((1,30),(0,31)):
-        D=[];CD=[]
+        metti(cono(P,A(.44,sg*.24,1.10),o('omero')[2],.260,.205,.84),k); metti(cono(P,o('avam')[1],o('avam')[2],.205,.170),k); metti(cono(P,o('mano')[1],A(.46,sg*.285,.08),.170,.160),k); metti(ell(P,(.475,sg*.285,.060),(.172,.165,.075)),k)
+        metti(cono(P,A(-.68,sg*.22,1.04),o('femore')[2],.300,.215,.80),k+6); metti(cono(P,o('tibia')[1],o('tibia')[2],.212,.165),k+6); metti(cono(P,o('piede')[1],A(-.69,sg*.27,.08),.165,.152),k+6); metti(ell(P,(-.68,sg*.27,.060),(.165,.157,.072)),k+6)
+    on=(F<=1)&(z>0); pelo=rumore(x*34+20,y*34+20,z*5+20); ng=n_(P,4,3); nf=n_(P,26)
+    def manto(z_,pe,g): # scuro sopra, rossiccio ai fianchi, ciocche chiare
+        h=np.clip((z_-1.15)/.55,0,1)[...,None]; c=M_*(1-h*.65)+S_*h*.65; k=np.clip((pe-.52)*3.2,0,1)[...,None]; c=c*(1-k*.60)+L_*k*.60; k=np.clip((.42-pe)*3.5,0,1)[...,None]; c=c*(1-k*.70)+lin('#26140b')*k*.70; return c*(.78+.42*g[...,None])
+    col=manto(z,pelo,ng); g=(z<.17)&(parte>1); col[g]=(lin('#5a3a26')*(.7+.5*nf[...,None]))[g]
+    for cx in(.475,-.68): q=(z<.085)&(parte>1)&(np.hypot(x-cx,ay-.28)>.132)&(x>cx+.02); an=np.arctan2(ay-.28,x-cx); col[q&(abs(np.sin(an*3.4))<.72)]=lin('#cbb897')
+    k=pelle(on); f.add(P[k],col[k],parte[k],np.where((z>.4)[k],V*1.12,V*1.04))
+    # ciuffi che sporgono dal pelo
+    r=np.random.default_rng(6); q=np.argwhere(k&(z>.30)&~((z<.34)&(parte==0))); q=q[r.random(len(q))<.30]; t=tuple(q.T); p=P[t]; pr=parte[t]; ce=np.where((pr<=1)[:,None],np.c_[p[:,0],0*p[:,0],np.full(len(p),1.15)],np.c_[np.where(p[:,0]>0,.45,-.68),np.sign(p[:,1])*.28,p[:,2]]); d=p-ce; d/=np.linalg.norm(d,axis=1)[:,None]+1e-6
+    for h in(1,2): m=r.random(len(p))<(1. if h==1 else .55); f.add((p+d*V*.62*h+A(0,0,-V*.42*h*h))[m],np.clip(col[t]*(1.12 if h==1 else 1.30),0,1)[m],pr[m],V*.86)
+    # gonna di pelo lungo: ciocche che scendono dalla pancia e dalla gola
+    Q=[];C=[]
+    for x0 in np.arange(-.98,.90,.030):
         for sg in(1,-1):
-            for j in range(13):
-                xx=1.405-j*.036-(0 if sup else .017); uu=np.clip((xx-.94)/.46,0,1); fr=np.clip((xx-1.36)/.085,0,1); l=((.138-.052*uu**.9) if sup else (.128-.050*uu**.9))*(1-.45*fr**2)-.020; H=[4,5,6,7,7,7,6,6,5,5,4,3,3][j]-(0 if sup else 1)
-                for h in range(H):
-                    for a in range(3 if h<H*.35 else 2 if h<H*.75 else 1): D.append((xx-a*VD_-h*.0048,sg*l,(ZT-h*VD_) if sup else (ZT-.004+h*VD_))); CD.append(fe if h>=H-2 else av)
-        for y_ in(-.022,0,.022):
-            for h in range(3): D.append((1.418 if sup else 1.398,y_,(ZT-h*VD_) if sup else (ZT-.004+h*VD_))); CD.append(fe if h==2 else av)
-        f.add(np.array(D),np.array(CD),p,VD_*1.12)
-    # lingua gialla biforcuta
-    n0=sum(len(q[0]) for q in f.L); Q=[(1.36+i*.013,w*.006,.449) for i in range(22) for w in(-1,1)]+[(1.36+.286+i*.012,sg*(.008+i*.0065),.449) for sg in(1,-1) for i in range(8)]; f.add(np.array(Q),np.tile(lin('#ffcf4a'),(len(Q),1)),30,.0155); f.lin=np.arange(n0,n0+len(Q))
-    f.PC=None; f.chiudi(OS,A(.86,0,.50),1.10,((.26,.40),(.26,.40))); f.lx=float(f.P[f.lin,0].min())
-    f.ferro=np.where((np.abs(f.c-fe).sum(1)<.02)&((f.parte==30)|(f.parte==31)))[0]
-    d=np.stack([seg(f.P,OS[o][1],OS[o][2])[0] for o in('bacino','coda1','coda2','coda3','coda4')],1); w=np.exp(-(d-d.min(1,keepdims=True))/.035); w[w<.02]=0; w/=w.sum(1,keepdims=True); m=f.parte==1; f.W[m]=0; f.W[np.ix_(m,[f.IX[o] for o in('bacino','coda1','coda2','coda3','coda4')])]=w[m]; return f
-PK=dict(T=.95,S=.40,d=.62); VELK=PK['S']/(PK['d']*PK['T'])
-def cammina_k(t,forza=1.,T=None):
-    """passo del varano: corpo che ondeggia, zampe in diagonale"""
-    T=T or PK['T']; o={}; f0=t/T
-    for k,f in dict(ps=0,ad=.04,pd=.5,**{'as':.54}).items():
-        p=(f0+f)%1; d=PK['d']
-        if p<d: q=p/d; x=PK['S']*(.5-q); z=0; a=-.4*max(0,(q-.75)/.25)**2
-        else: q=(p-d)/(1-d); e=q*q*(3-2*q); x=PK['S']*(-.5+e); z=.095*math.sin(math.pi*q); a=-.4*(1-q)**1.5+.2*math.sin(math.pi*q)
-        o[k]=dict(x=x*forza,z=z*forza,a=a*forza)
-    w=2*math.pi*f0; o.update(t=t,dz=.012*math.sin(2*w)*forza,piega=.24*math.sin(w)*forza,colloz=-.14*math.sin(w)*forza,testaz=-.09*math.sin(w)*forza,codaamp=.24*forza+.04,codav=2*math.pi/T,roll=.04*math.sin(w)*forza); return o
-fermo_k=lambda t:dict(t=t,dz=.006*math.sin(t*2.2),codaamp=.12,codav=1.5,collo=-.05+.03*math.sin(t*1.4),testaz=.06*math.sin(t*1.1),lingua=max(0,math.sin(t*3.3))**.5*(math.sin(t*3.3)>.2))
+            for st in(0,1):
+                w=.470*max(0,1-abs((x0+.06)/1.12)**5)**.5-.045*st; n1=math.sin(x0*23+sg)+.6*math.sin(x0*51+st*2); L0=(.44 if abs(x0)<.75 else .34)+.055*n1+.05*r.random()-.07*st; z0=1.02+.10*max(0,x0-.4); n=int(L0/(V*.92)); c0=[S_,M_,M_,L_][r.integers(0,4)]
+                for i in range(n): u=i/n; Q.append((x0+.012*math.sin(u*5+x0*30),sg*(w+.022*math.sin(math.pi*u)-.05*u),z0-i*V*.92)); C.append((c0*(1-u*.35)+L_*u*.35)*(.80+.35*r.random()))
+    for x0 in np.arange(.60,1.02,.030):
+        for y0 in np.arange(-.20,.21,.034):
+            if r.random()<.35: continue
+            n=int((.30+.08*math.sin(x0*40+y0*30)+.10*r.random())/(V*.92)); z0=1.12+.42*(x0-.6)
+            for i in range(n): u=i/n; Q.append((x0,y0*(1-.3*u),z0-i*V*.92)); C.append((M_*(1-u*.4)+L_*u*.4)*(.72+.40*r.random()))
+    f.add(np.array(Q),np.clip(np.array(C),0,1),0,V*.98)
+    # testa alta a cupola
+    V=.022; P=griglia((.62,-.38,1.00),(1.54,.38,2.18),V); x,y,z=P[...,0],P[...,1],P[...,2]; ay=abs(y); Pa=np.stack([x,ay,z],-1); nf=n_(P,38); ng=n_(P,8,2); pelo=rumore(x*44+20,y*44+20,z*8+20)
+    sk=ell(P,(1.00,0,1.62),(.300,.255,.330)); du=ell(P,(.985,0,1.86),(.200,.190,.235)); fr=cono(P,A(1.06,0,1.76),A(1.29,0,1.42),.200,.172,1.0); ba=cono(P,A(1.24,0,1.48),A(1.36,0,1.22),.180,.142,1.0); gu=ell(Pa,(1.08,.155,1.36),(.18,.115,.20)); zi=ell(Pa,(1.10,.170,1.60),(.13,.085,.10)); ma=ell(Pa,(1.235,.140,1.250),(.100,.085,.095)); so=ell(Pa,(1.165,.195,1.645),(.080,.055,.034)); F=np.minimum.reduce([sk,du,fr,ba,gu,zi,ma,so]); on=(F<=1)&(z>1.10)
+    col=manto(z-.30,pelo,ng); q=(z>1.86)&(pelo>.5); col[q]=col[q]*1.25; e=np.hypot(x-1.178,(z-1.575)*1.15); la=ay>.17; q=la&(e<.085); col[q]=(lin('#5a3a28')*(.7+.5*nf[...,None]))[q]; col[la&(e<.050)]=lin('#20140e'); col[la&(e<.036)]=lin('#120b08'); col[la&(e<.028)]=lin('#d08a2e'); col[la&(e<.0145)]=lin('#050302'); col[la&(np.hypot(x-1.190,z-1.590)<.013)]=lin('#ffffff')
+    k=pelle(on); f.add(P[k],col[k],30,V); q=np.argwhere(k&(la==0)|k&(e>.11)&(z>1.25)); q=q[r.random(len(q))<.26]; t=tuple(q.T); p=P[t]; d=p-A(1.02,0,1.62); d/=np.linalg.norm(d,axis=1)[:,None]+1e-6
+    for h in(1,2,3): m=(r.random(len(p))<(1,.7,.5)[h-1])&((h<2)|(p[:,2]>1.72)|(p[:,2]<1.45)); f.add((p+d*V*.7*h+A(0,0,-V*.35*h*h))[m],np.clip(col[t]*(1.10+.12*h),0,1)[m],30,V*.9)
+    # ciuffo in cima
+    Q=[];C=[]
+    for i in range(150):
+        a=r.uniform(0,6.28); q=.13*math.sqrt(r.random()); c0=A(.97+q*math.cos(a),q*math.sin(a),2.06); n=r.integers(4,9)
+        for h in range(n): Q.append(c0+A(-.018*h+.004*h*math.cos(a),.007*h*math.sin(a),V*.9*h-.0012*h*h*3)); C.append((M_ if i%3 else L_)*(.7+.05*h))
+    f.add(np.array(Q),np.clip(np.array(C),0,1),30,V)
+    # labbro sotto, col pelo
+    P=griglia((.98,-.12,.94),(1.32,.12,1.24),V*.9); x,y,z=P[...,0],P[...,1],P[...,2]; nf=n_(P,38); on=(cono(P,A(1.06,0,1.19),A(1.235,0,1.095),.095,.050,1.)<=1); col=lin('#6a4126')*(.70+.55*nf[...,None]); col[(z>1.135+(1.24-x)*.3)&(abs(y)<.05)]=lin('#b8606a'); k=pelle(on); f.add(P[k],col[k],31,V*.95)
+    # proboscide pelosa
+    V=.0205; P=griglia((1.12,-.19,.10),(1.60,.19,1.52),V); x,y,z=P[...,0],P[...,1],P[...,2]; F=np.full(x.shape,9.); nf=n_(P,40); nm=n_(P,12,4); pelo=rumore(x*40+20,y*40+20,z*9+20)
+    for i in range(NT): F=np.minimum(F,cono(P,T_[i],T_[i+1],RT[i],RT[i+1],1.0))
+    on=(F<=1)&(z>.155)&(z<1.46); h=np.clip((z-.3)/1.0,0,1)[...,None]; col=lin('#8a5a3a')*(1-h)+lin('#6b3f22')*h; k=np.clip((pelo-.55)*3,0,1)[...,None]; col=col*(1-k*.5)+L_*k*.5; an=abs(np.sin(z*62+1.1*nm+(x-1.4)*6)); col[an<.26]*=.58; col=col*(.74+.50*nf[...,None]); pu=z<.20; col[pu]=(lin('#8d6a62')*(.8+.4*nf[...,None]))[pu]; col[(z<.18)&(np.minimum(np.hypot(x-1.43,y-.018),np.hypot(x-1.43,y+.018))<.014)]=lin('#2a1a18'); k=pelle(on); f.add(P[k],col[k],50,V*1.08)
+    f.add(np.array([(1.43+a*V,b*V,.150-c*V) for a,b in((2,0),(2,1),(2,-1),(-2,0)) for c in(0,1)]),np.tile(lin('#8d6a62'),(8,1)),50,V)
+    # zanne enormi a spirale
+    V=.0205; Q=[];C=[];U=[]
+    for sg in(1,-1): spirale(Q,C,U,ZK(sg),.068,118,V,lin('#cdb588'),lin('#fff3d8'))
+    n0=sum(len(q[0]) for q in f.L); f.add(np.array(Q),np.clip(np.array(C),0,1),30,V*1.08); f.zan=(n0,len(Q),np.array(U))
+    # orecchie piccole e pelose
+    V=.0235
+    for sg,pm in((1,51),(-1,52)):
+        Q=[];C=[]
+        for i in range(0,13):
+            for j in range(-15,6):
+                u=i*V; w=j*V
+                if ((u-.12)/.155)**2+((w+.11)/.215)**2>1+.10*math.sin(i*2.3+j): continue
+                for s_ in(0,1): Q.append((.945-u*.97,sg*(.245+.42*u+s_*V),1.60+w)); C.append((S_ if s_==0 else M_)*(.75+.5*r.random()))
+        f.add(np.array(Q),np.array(C),pm,V*1.08)
+    f.chiudi(OS,((.86,1.18),(.82,1.12)),.08); return f
 if __name__=='__main__':
-    b=Boa(); print('boa',len(b.c)); k=komodo(); print('komodo',len(k.P),k.P.min(0).round(2),k.P.max(0).round(2),len(k.ferro)); print(len(Boa(2.2,True).c),len(komodo(1.8,True).P))
+    q=mammut(); print(len(q.P),q.P.min(0).round(2),q.P.max(0).round(2),np.abs(q.W.sum(1)-1).max()); v,K=q.vertici(fermo_e(.3)); print(v.shape)
+    import felini; D=felini.felino('smilo'); print(len(D[0]),D[0].min(0).round(2),D[0].max(0).round(2))

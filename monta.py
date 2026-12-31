@@ -72,40 +72,39 @@ def linea(d,p,q,c,k):
     for col,l in((NE,20),(c,9)):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
-# apertura: subito due colpi dello scontro (morso alle spire e frustata con la coda), poi il cartello con la sfida
-APRE=[876+i for i in range(28)]+[1101+i for i in range(30)]
-BATT=json.load(open('battiti.json'))
+# apertura: subito due colpi dello scontro (salto sulla schiena e zannata), poi il cartello con la sfida
+_f=lambda n,parola,j=0:round((inizio(n)['a']+quando(n,parola,j))*FPS)
+APRE=[_f('scontro','back')-9+i for i in range(27)]+[_f('lotta','smash')-13+i for i in range(31)]
 def fonte(k): return APRE[k] if k<len(APRE) else k
+def fulmine(d,x,y,q,c): pix(d,x,y,["0001110","0011100","0111000","1111110","0011100","0111000","1100000"],q,c)
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CP,CA=(168,226,84),(255,166,77)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CP,CA=(255,166,77),(255,221,51); GH=(150,220,255)
     def tit(s,a,c,y=240,fino=99):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     if n=='chi':
         testo(d,540,250,120,'WHO WINS?',GI)
-        if k>=len(APRE): targa(d,540,425,'ANACONDA',CP,1,60); testo(d,250,800,120,'VS',RO); targa(d,540,1370,'KOMODO DRAGON',CA,1,60)
+        if k>=len(APRE): targa(d,700,425,'WOOLLY MAMMOTH',CP,1,60); testo(d,200,760,120,'VS',RO); targa(d,390,1370,'SABER-TOOTH',GH,1,60)
     elif n=='squadra':
-        a=quando(n,'snake')-.08; b=quando(n,'dragon')-.08; e=max(b+.55,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI)
-        if t>a: x=1+.16*math.exp(-(t-a)*7); targa(d,700,440,'TEAM SNAKE',CP,ease((t-a)/.18),72 if x>1.05 else 60)
-        if t>b: x=1+.16*math.exp(-(t-b)*7); targa(d,380,1370,'TEAM DRAGON',CA,ease((t-b)/.18),72 if x>1.05 else 60)
+        a=quando(n,'mammoth')-.08; b=quando(n,'saber')-.08; e=max(b+.55,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI)
+        if t>a: x=1+.16*math.exp(-(t-a)*7); targa(d,700,425,'TEAM MAMMOTH',CP,ease((t-a)/.18),72 if x>1.05 else 60)
+        if t>b: x=1+.16*math.exp(-(t-b)*7); targa(d,390,1370,'TEAM SABER-TOOTH',GH,ease((t-b)/.18),72 if x>1.05 else 60)
         if t>e:
-            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; X,Y=270,760; numero(d,X,Y+5,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((X-R,Y-R,X+R,Y+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((X-R+5,Y-R+5,X+R-5,Y+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
-    elif n=='ana': b=quando(n,'heaviest')-.1; e=quando(n,'big')-.1; tit('GREEN ANACONDA',.2,CP,240,b); tit('HEAVIEST SNAKE ON EARTH',b,GI,240,e); tit('HEAVIER THAN A MAN!',e,CP)
-    elif n=='stretta':
-        a=quando(n,'wraps')-.1; b=quando(n,'squeezes')-.08; e=quando(n,'stops')-.05; tit('NO VENOM',.1,GI,240,a); tit('IT WRAPS...',a,CP,240,b); tit('IT SQUEEZES...',b,CP,240,e); tit('BLOOD STOPS',e,RO)
-        if t>a+.25: u=min([t-z for z in BATT if z<=t] or [9]); pul=0 if t>e else math.exp(-u*9); pix(d,540,430,CUORE,int(20+7*pul),RO if t<e else (128,134,150))
-    elif n=='kom':
-        a=quando(n,'biggest')-.1; b=quando(n,'three')-.12; tit('KOMODO DRAGON',.2,CA,240,a); tit('BIGGEST LIZARD ALIVE',a,GI)
-        if t>b: misura(d,g('k.coda')[0],g('k.naso')[0],1130,'UP TO 3 M / 10 FT',BI,(t-b)/.45)
-    elif n=='ferro': a=quando(n,'real')-.1; b=quando(n,'bite')-.1; tit('LOOK AT THOSE TEETH',.15,CA,240,a); tit('REAL IRON TIPS!',a,(255,140,40),240,b); tit('+ VENOM',b,(166,245,46))
-    elif n=='scontro': a=quando(n,'attacks')-.08; b=quando(n,'bites')+.06; tit('WHAT IF THEY FOUGHT?',.1,BI,240,a); tit('DRAGON ATTACKS!',a,CA,240,b); tit('CHOMP!',b,RO)
-    elif n=='lotta': a=quando(n,'strikes')-.1; b=quando(n,'neck')+.02; e=quando(n,'spins')-.1; f_=quando(n,'tail')+.02; tit('ANACONDA STRIKES BACK!',a,CP,240,b); tit('RIGHT ON THE NECK!',b,RO,240,e); tit('DRAGON SPINS...',e,CA,240,f_); tit('TAIL WHIP!',f_,RO)
-    elif n=='spire': a=quando(n,'once')+.05; b=quando(n,'twice')+.05; e=quando(n,'squeezes')-.05; tit('IT WRAPS AROUND...',.1,CP,240,a); tit('ONCE...',a,GI,240,b); tit('TWICE...',b,GI,240,e); tit('SQUEEZE!',e,RO)
+            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; X,Y=200,740; numero(d,X,Y+5,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((X-R,Y-R,X+R,Y+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((X-R+5,Y-R+5,X+R-5,Y+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
+    elif n=='mam': b=quando(n,'heavy')-.15; e=quando(n,'hair')-.15; tit('WOOLLY MAMMOTH',.2,CP,240,b); tit('HEAVY AS AN ELEPHANT',b,GI,240,e); tit('HAIR ALMOST 1 METER LONG!',e,CP)
+    elif n=='zanne':
+        b=quando(n,'four')-.10; tit('LOOK AT THOSE TUSKS',.1,CP,240,b); tit('OVER 4 METERS / 13 FT!',b,GI)
+    elif n=='smi': b=quando(n,'not')-.10; e=quando(n,'arms')-.10; tit('SABER-TOOTH CAT',.15,GH,240,b); tit('NOT A TIGER!',b,RO,240,e); tit('SUPER STRONG ARMS',e,GI)
+    elif n=='fauci':
+        a=quando(n,'eighteen')-.10; b=quando(n,'mouth')-.10; e=quando(n,'twice')-.10; tit('LOOK AT THOSE FANGS',.1,GH,240,a); tit('18 CM / 7 INCHES!',a,GI,240,b); tit('OPEN WIDE...',b,GH,240,e); tit('ALMOST 2X A LION!',e,RO)
+    elif n=='scontro': a=quando(n,'attacks')-.08; b=quando(n,'back')+.02; tit('WHAT IF THEY FOUGHT?',.1,BI,240,a); tit('FROM BEHIND...',a,GH,240,b); tit('ON ITS BACK!',b,RO)
+    elif n=='lotta': a=quando(n,'throws')+.05; b=quando(n,'leaps')-.05; e=quando(n,'smash')+.03; tit('HOLD ON...',.05,CP,240,a); tit('THROWN OFF!',a,RO,240,b); tit('CAT LEAPS AGAIN...',b,GH,240,e); tit('TUSK SMASH!',e,RO)
+    elif n=='attacco': a=quando(n,'charges')-.10; b=quando(n,'grabs')+.12; tit('MAMMOTH CHARGES!',a,CP,240,b); tit('RIGHT ON THE FACE!',b,RO)
     elif n=='vero':
-        a=quando(n,'females')-.1; b=quando(n,'babies')-.1; e=quando(n,'male',1)-.35; f_=quando(n,'scientists')-.1; tit('CRAZY FACT',.1,BI,240,a); tit('FEMALES CAN DO THIS...',a,GI,240,b); tit('HAVE BABIES...',b,GI,240,e); tit('WITH NO MALE!',e,RO,240,f_); tit('PROVEN BY DNA TESTS',f_,(120,240,255))
+        a=quando(n,'last')-.1; b=quando(n,'when')-.1; e=quando(n,'already')-.1; tit('CRAZY FACT',.1,BI,240,a); tit('THE LAST MAMMOTHS...',a,GI,240,b); tit('EGYPT, 4,500 YEARS AGO',b,GI,240,e); tit('MAMMOTHS STILL ALIVE!',e,RO)
     elif n=='vince':
-        b=quando(n,'anaconda')-.04; e=quando(n,'did')-.10
+        b=quando(n,'mammoth')-.04; e=quando(n,'did')-.10
         if t<b: testo(d,540,250,120,'WHO WINS?',GI)
-        else: testo(d,540,250,140,'ANACONDA',GI); testo(d,540,360,60,'WINS!',BI)
+        else: testo(d,540,250,140,'MAMMOTH',GI); testo(d,540,360,60,'WINS!',BI)
         if t>e: targa(d,540,1350,'DID YOU PICK RIGHT?',BI,ease((t-e)/.2),60)
     fl=PUN.get(fonte(k),{}).get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))

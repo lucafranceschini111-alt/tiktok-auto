@@ -2,187 +2,172 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.478041666666667,
+  "b": 3.380625,
   "frasi": [
    [
-    "Anaconda versus Komodo dragon.",
+    "Woolly mammoth versus saber-tooth cat.",
     0.25,
-    2.0589166666666667
+    1.9615
    ],
    [
     "Who would really win?",
-    2.178916666666667,
-    3.0080416666666667
+    2.0815,
+    2.910625
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 3.478041666666667,
-  "b": 7.204083333333333,
+  "a": 3.380625,
+  "b": 7.327958333333335,
   "frasi": [
    [
     "Pick your side now!",
-    3.478041666666667,
-    4.381833333333334
+    3.380625,
+    4.284416666666667
    ],
    [
-    "Team snake... or team dragon?",
-    4.531833333333333,
-    6.154083333333333
+    "Team mammoth... or team saber-tooth?",
+    4.434416666666667,
+    6.277958333333334
    ]
   ]
  },
  {
-  "n": "ana",
-  "a": 7.204083333333333,
-  "b": 12.747625,
+  "n": "mam",
+  "a": 7.327958333333335,
+  "b": 12.526083333333334,
   "frasi": [
    [
-    "This is the green anaconda, the heaviest snake on Earth.",
-    7.204083333333333,
-    9.980416666666667
+    "This is the woolly mammoth.",
+    7.327958333333335,
+    8.416541666666667
    ],
    [
-    "A big female can weigh more than a grown man!",
-    10.100416666666666,
-    12.227625
+    "As heavy as an elephant... and covered in hair almost a meter long!",
+    8.566541666666668,
+    12.026083333333334
    ]
   ]
  },
  {
-  "n": "stretta",
-  "a": 12.747625,
-  "b": 18.02975,
+  "n": "zanne",
+  "a": 12.526083333333334,
+  "b": 15.357125,
   "frasi": [
    [
-    "It has no venom.",
-    12.747625,
-    13.642833333333332
-   ],
-   [
-    "It wraps around its prey... and squeezes until the blood stops moving!",
-    13.762833333333333,
-    17.30975
+    "And its tusks could grow over four meters long!",
+    12.526083333333334,
+    14.637125000000001
    ]
   ]
  },
  {
-  "n": "kom",
-  "a": 18.02975,
-  "b": 22.489916666666666,
+  "n": "smi",
+  "a": 15.357125,
+  "b": 21.032791666666668,
   "frasi": [
    [
-    "Now, the Komodo dragon.",
-    18.02975,
-    19.25375
-   ],
-   [
-    "The biggest lizard alive... up to three meters long!",
-    19.37375,
-    21.969916666666666
+    "Now, the saber-tooth. It's not a tiger... and its arms were stronger than any cat alive today.",
+    15.357125,
+    20.562791666666666
    ]
   ]
  },
  {
-  "n": "ferro",
-  "a": 22.489916666666666,
-  "b": 26.575958333333332,
+  "n": "fauci",
+  "a": 21.032791666666668,
+  "b": 27.53954166666667,
   "frasi": [
    [
-    "Its teeth are tipped with real iron...",
-    22.489916666666666,
-    24.223541666666666
-   ],
-   [
-    "and its bite is loaded with venom!",
-    24.343541666666667,
-    25.955958333333335
+    "Its fangs were eighteen centimeters long... and its mouth opened almost twice as wide as a lion's!",
+    21.032791666666668,
+    26.86954166666667
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 26.575958333333332,
-  "b": 31.96095833333333,
+  "a": 27.53954166666667,
+  "b": 33.058416666666666,
   "frasi": [
    [
     "So, what if they fought?",
-    26.575958333333332,
-    27.582083333333333
+    27.53954166666667,
+    28.54566666666667
    ],
    [
-    "The dragon attacks first... and bites the snake!",
-    27.93208333333333,
-    30.21095833333333
+    "The cat attacks from behind... and jumps on its back!",
+    28.84566666666667,
+    31.458416666666672
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 31.96095833333333,
-  "b": 39.390541666666664,
+  "a": 33.058416666666666,
+  "b": 40.034333333333336,
   "frasi": [
    [
-    "But the anaconda strikes back... right on the neck!",
-    31.96095833333333,
-    34.431
+    "But the mammoth throws it off!",
+    33.058416666666666,
+    34.337875
    ],
    [
-    "The dragon spins... and whips it with its tail!",
-    35.181,
-    37.34054166666667
+    "The cat leaps again... and the tusks smash it away!",
+    35.337875,
+    37.83433333333333
    ]
   ]
  },
  {
-  "n": "spire",
-  "a": 39.390541666666664,
-  "b": 43.73075,
+  "n": "attacco",
+  "a": 40.034333333333336,
+  "b": 44.04358333333334,
   "frasi": [
    [
-    "Now the snake wraps around it... once... twice... and squeezes!",
-    39.390541666666664,
-    42.610749999999996
+    "Now the mammoth charges... and the cat grabs its face!",
+    40.034333333333336,
+    42.82358333333334
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 43.73075,
-  "b": 51.583958333333335,
+  "a": 44.04358333333334,
+  "b": 50.265375000000006,
   "frasi": [
    [
-    "But here's the crazy part. Females of both species can have babies... with no male at all!",
-    43.73075,
-    48.962666666666664
+    "But here's the crazy part.",
+    44.04358333333334,
+    45.30650000000001
    ],
    [
-    "Scientists proved it, with DNA tests.",
-    49.08266666666667,
-    51.113958333333336
+    "The last mammoths were still alive... when the pyramids were already built!",
+    45.426500000000004,
+    49.245375
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 51.583958333333335,
-  "b": 57.18366666666667,
+  "a": 50.265375000000006,
+  "b": 55.40745833333334,
   "frasi": [
    [
     "So, who wins?",
-    51.583958333333335,
-    52.41125
+    50.265375000000006,
+    51.09266666666667
    ],
    [
-    "Anaconda!",
-    52.96125,
-    53.60670833333333
+    "Mammoth!",
+    51.64266666666667,
+    52.15041666666667
    ],
    [
-    "Its squeeze beats venom. Did you pick right?",
-    54.156708333333334,
-    56.18366666666667
+    "It was just too big. Did you pick right?",
+    52.70041666666667,
+    54.40745833333334
    ]
   ]
  }
