@@ -57,6 +57,7 @@ ORS_E=["00000111111000","00111111111110","01111111110110","11111111111111","1111
 CUORE=["0110110","1111111","1111111","0111110","0011100","0001000"]; COR=["1000001","1010101","1111111","1111111","1111111"]
 CAI=["00000000000000","00110000000000","01111000000000","11111111111111","11111111101010","11111110000000","11111111111111","01100011000000"]
 PES_=["00000000000","01110000110","11111101110","10111111100","11111111100","11111101110","01110000110"]
+IMPR=[''.join('1' if (lambda q:q<8.3 and int(q+.5)%2==0 and not((x+2*y)%11==3 and 2<q))(math.hypot(x-8,(y-(10 if y<10 else 10))*(.86 if y<10 else .74))) else '0' for x in range(17)) for y in range(22)]
 def pix(d,x,y,M,q,c):
     w,h=len(M[0])*q,len(M)*q
     for o,cc in((5,NE),(0,c)):
@@ -72,39 +73,40 @@ def linea(d,p,q,c,k):
     for col,l in((NE,20),(c,9)):
         d.line((*p,*e),fill=col+(255,),width=l)
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
-# apertura: subito due colpi dello scontro (salto sulla schiena e zannata), poi il cartello con la sfida
+# apertura: subito due colpi dello scontro (salto dal ramo e zampate), poi il cartello con la sfida
 _f=lambda n,parola,j=0:round((inizio(n)['a']+quando(n,parola,j))*FPS)
-APRE=[_f('scontro','back')-9+i for i in range(27)]+[_f('lotta','smash')-13+i for i in range(31)]
+APRE=[_f('scontro','knocks')-10+i for i in range(27)]+[_f('lotta','left')-12+i for i in range(31)]
 def fonte(k): return APRE[k] if k<len(APRE) else k
 def fulmine(d,x,y,q,c): pix(d,x,y,["0001110","0011100","0111000","1111110","0011100","0111000","1100000"],q,c)
 def grafica(im,k,T):
-    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CP,CA=(255,166,77),(255,221,51); GH=(150,220,255)
+    d=ImageDraw.Draw(im,'RGBA'); q=next((q for q in J if T<q['b']),J[-1]); n=q['n']; t=T-q['a']; P=PUN.get(k,{}); g=lambda a:P.get(a,[540,900,1]); CL,CI_=(255,190,70),(205,175,255)
     def tit(s,a,c,y=240,fino=99):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     if n=='chi':
         testo(d,540,250,120,'WHO WINS?',GI)
-        if k>=len(APRE): targa(d,700,425,'WOOLLY MAMMOTH',CP,1,60); testo(d,200,760,120,'VS',RO); targa(d,390,1370,'SABER-TOOTH',GH,1,60)
+        if k>=len(APRE): targa(d,730,425,'LEOPARD',CL,1,60); testo(d,250,760,120,'VS',RO); targa(d,350,1370,'SPOTTED HYENA',CI_,1,60)
     elif n=='squadra':
-        a=quando(n,'mammoth')-.08; b=quando(n,'saber')-.08; e=max(b+.55,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI)
-        if t>a: x=1+.16*math.exp(-(t-a)*7); targa(d,700,425,'TEAM MAMMOTH',CP,ease((t-a)/.18),72 if x>1.05 else 60)
-        if t>b: x=1+.16*math.exp(-(t-b)*7); targa(d,390,1370,'TEAM SABER-TOOTH',GH,ease((t-b)/.18),72 if x>1.05 else 60)
+        a=quando(n,'leopard')-.08; b=quando(n,'hyena')-.08; e=max(b+.55,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI)
+        if t>a: x=1+.16*math.exp(-(t-a)*7); targa(d,730,425,'TEAM LEOPARD',CL,ease((t-a)/.18),72 if x>1.05 else 60)
+        if t>b: x=1+.16*math.exp(-(t-b)*7); targa(d,350,1370,'TEAM HYENA',CI_,ease((t-b)/.18),72 if x>1.05 else 60)
         if t>e:
-            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; X,Y=200,740; numero(d,X,Y+5,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((X-R,Y-R,X+R,Y+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((X-R+5,Y-R+5,X+R-5,Y+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
-    elif n=='mam': b=quando(n,'heavy')-.15; e=quando(n,'hair')-.15; tit('WOOLLY MAMMOTH',.2,CP,240,b); tit('HEAVY AS AN ELEPHANT',b,GI,240,e); tit('HAIR ALMOST 1 METER LONG!',e,CP)
-    elif n=='zanne':
-        b=quando(n,'four')-.10; tit('LOOK AT THOSE TUSKS',.1,CP,240,b); tit('OVER 4 METERS / 13 FT!',b,GI)
-    elif n=='smi': b=quando(n,'not')-.10; e=quando(n,'arms')-.10; tit('SABER-TOOTH CAT',.15,GH,240,b); tit('NOT A TIGER!',b,RO,240,e); tit('SUPER STRONG ARMS',e,GI)
-    elif n=='fauci':
-        a=quando(n,'eighteen')-.10; b=quando(n,'mouth')-.10; e=quando(n,'twice')-.10; tit('LOOK AT THOSE FANGS',.1,GH,240,a); tit('18 CM / 7 INCHES!',a,GI,240,b); tit('OPEN WIDE...',b,GH,240,e); tit('ALMOST 2X A LION!',e,RO)
-    elif n=='scontro': a=quando(n,'attacks')-.08; b=quando(n,'back')+.02; tit('WHAT IF THEY FOUGHT?',.1,BI,240,a); tit('FROM BEHIND...',a,GH,240,b); tit('ON ITS BACK!',b,RO)
-    elif n=='lotta': a=quando(n,'throws')+.05; b=quando(n,'leaps')-.05; e=quando(n,'smash')+.03; tit('HOLD ON...',.05,CP,240,a); tit('THROWN OFF!',a,RO,240,b); tit('CAT LEAPS AGAIN...',b,GH,240,e); tit('TUSK SMASH!',e,RO)
-    elif n=='attacco': a=quando(n,'charges')-.10; b=quando(n,'grabs')+.12; tit('MAMMOTH CHARGES!',a,CP,240,b); tit('RIGHT ON THE FACE!',b,RO)
+            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; X,Y=250,720; numero(d,X,Y+5,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((X-R,Y-R,X+R,Y+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((X-R+5,Y-R+5,X+R-5,Y+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
+    elif n=='leo':
+        a=quando(n,'silent')-.1; b=quando(n,'every')-.1; e=quando(n,'fingerprints')-.35; tit('LEOPARD',.15,CL,240,a); tit('SILENT HUNTER',a,GI,240,b); tit('EVERY COAT IS UNIQUE',b,CL,240,e); tit('LIKE YOUR FINGERPRINTS!',e,GI)
+        if t>e: pix(d,540,430,IMPR,round(11*pop(t-e)),BI)
+    elif n=='albero': a=quando(n,'heavier')-.1; b=quando(n,'straight')-.1; tit('STRONG CLIMBER',.1,CL,240,a); tit('HEAVIER THAN ITSELF!',a,GI,240,b); tit('STRAIGHT UP A TREE!',b,RO)
+    elif n=='iena': a=quando(n,'laughing')-.15; b=quando(n,'usually')-.1; tit('SPOTTED HYENA',.15,CI_,240,a); tit('HA HA HA?',a,GI,240,b); tit('NOPE... NERVOUS!',b,RO)
+    elif n=='osso': a=quando(n,'strong')-.1; b=quando(n,'crushes')+.10; tit('LOOK AT THAT BITE',.1,CI_,240,a); tit('SUPER STRONG JAWS',a,GI,240,b); tit('BONE CRUSHER!',b,CI)
+    elif n=='scontro': tl=quando(n,'jumps')+.42; b=quando(n,'knocks'); tit('WHAT IF THEY FOUGHT?',.1,BI,240,quando(n,'leopard')-.1); tit('FROM THE TREE...',quando(n,'leopard')-.1,CL,240,b); tit('KNOCKDOWN!',b,CI)
+    elif n=='lotta': a=quando(n,'back')+.03; b=quando(n,'leopard')-.1; e=quando(n,'left')+.03; f=quando(n,'right')+.27; tit('NOT OVER YET...',.05,CI_,240,a); tit('HYENA BITES BACK!',a,CI,240,b); tit('CLAWS OUT!',b,CL,240,e); tit('LEFT!',e,GI,240,f); tit('RIGHT!',f,GI,240,f+.75); tit('BOOM!',f+.75,CI)
+    elif n=='attacco': b=quando(n,'other')+.02; e=quando(n,'nobody')-.1; tit('FULL SPEED...',.05,GI,240,b); tit('CRASH!',b,CI,240,e); tit('NOBODY BACKS DOWN!',e,BI)
     elif n=='vero':
-        a=quando(n,'last')-.1; b=quando(n,'when')-.1; e=quando(n,'already')-.1; tit('CRAZY FACT',.1,BI,240,a); tit('THE LAST MAMMOTHS...',a,GI,240,b); tit('EGYPT, 4,500 YEARS AGO',b,GI,240,e); tit('MAMMOTHS STILL ALIVE!',e,RO)
+        a=quando(n,'look')-.1; b=quando(n,'but',1)-.05; e=quando(n,'closer')-.1; tit('CRAZY FACT',.1,BI,240,a); tit('LOOKS LIKE A DOG...',a,GI,240,b); tit('NOT A DOG!',b,RO,240,e); tit('CLOSER TO CATS!',e,GI)
+        if t>e+.3: x0,y0=g('i.fronte')[:2]; x1,y1=g('c.fronte')[:2]; pix(d,(x0+x1)/2+40,min(y0,y1)-90-12*math.sin(t*5),CUORE,round(15*pop(t-e-.3)),RO)
     elif n=='vince':
-        b=quando(n,'mammoth')-.04; e=quando(n,'did')-.10
+        b=quando(n,'hyena')-.04; e=quando(n,'did')-.10
         if t<b: testo(d,540,250,120,'WHO WINS?',GI)
-        else: testo(d,540,250,140,'MAMMOTH',GI); testo(d,540,360,60,'WINS!',BI)
+        else: testo(d,540,250,140,'HYENA',GI); testo(d,540,360,60,'WINS!',BI)
         if t>e: targa(d,540,1350,'DID YOU PICK RIGHT?',BI,ease((t-e)/.2),60)
     fl=PUN.get(fonte(k),{}).get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))

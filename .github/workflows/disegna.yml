@@ -1,7 +1,7 @@
-name: Disegna mammut sciabola
+name: Disegna leopardo iena
 on:
   push:
-    branches: [duello-mammut-sciabola]
+    branches: [duello-leopardo-iena]
 permissions:
   contents: write
 jobs:

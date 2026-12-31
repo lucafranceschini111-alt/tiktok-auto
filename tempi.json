@@ -2,172 +2,177 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.380625,
+  "b": 2.8808333333333334,
   "frasi": [
    [
-    "Woolly mammoth versus saber-tooth cat.",
+    "Leopard versus hyena.",
     0.25,
-    1.9615
+    1.4617083333333334
    ],
    [
     "Who would really win?",
-    2.0815,
-    2.910625
+    1.5817083333333333,
+    2.410833333333333
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 3.380625,
-  "b": 7.327958333333335,
+  "a": 2.8808333333333334,
+  "b": 6.589791666666667,
   "frasi": [
    [
     "Pick your side now!",
-    3.380625,
-    4.284416666666667
+    2.8808333333333334,
+    3.784625
    ],
    [
-    "Team mammoth... or team saber-tooth?",
-    4.434416666666667,
-    6.277958333333334
+    "Team leopard... or team hyena?",
+    3.934625,
+    5.539791666666667
    ]
   ]
  },
  {
-  "n": "mam",
-  "a": 7.327958333333335,
-  "b": 12.526083333333334,
+  "n": "leo",
+  "a": 6.589791666666667,
+  "b": 12.433625,
   "frasi": [
    [
-    "This is the woolly mammoth.",
-    7.327958333333335,
-    8.416541666666667
+    "This is the leopard. A silent hunter...",
+    6.589791666666667,
+    8.457833333333333
    ],
    [
-    "As heavy as an elephant... and covered in hair almost a meter long!",
-    8.566541666666668,
-    12.026083333333334
+    "and every leopard's spots are unique, just like your fingerprints!",
+    8.577833333333334,
+    11.863625
    ]
   ]
  },
  {
-  "n": "zanne",
-  "a": 12.526083333333334,
-  "b": 15.357125,
+  "n": "albero",
+  "a": 12.433625,
+  "b": 16.545083333333334,
   "frasi": [
    [
-    "And its tusks could grow over four meters long!",
-    12.526083333333334,
-    14.637125000000001
+    "It can even carry prey heavier than itself... straight up a tree!",
+    12.433625,
+    15.725083333333332
    ]
   ]
  },
  {
-  "n": "smi",
-  "a": 15.357125,
-  "b": 21.032791666666668,
+  "n": "iena",
+  "a": 16.545083333333334,
+  "b": 22.41241666666667,
   "frasi": [
    [
-    "Now, the saber-tooth. It's not a tiger... and its arms were stronger than any cat alive today.",
-    15.357125,
-    20.562791666666666
+    "Now, the spotted hyena.",
+    16.545083333333334,
+    17.703500000000002
+   ],
+   [
+    "It sounds like it's laughing... but that usually means it's nervous!",
+    17.823500000000003,
+    21.142458333333337
    ]
   ]
  },
  {
-  "n": "fauci",
-  "a": 21.032791666666668,
-  "b": 27.53954166666667,
+  "n": "osso",
+  "a": 22.41241666666667,
+  "b": 26.246791666666667,
   "frasi": [
    [
-    "Its fangs were eighteen centimeters long... and its mouth opened almost twice as wide as a lion's!",
-    21.032791666666668,
-    26.86954166666667
+    "And its bite is so strong... it crushes bones like snacks!",
+    22.41241666666667,
+    25.47679166666667
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 27.53954166666667,
-  "b": 33.058416666666666,
+  "a": 26.246791666666667,
+  "b": 32.24695833333333,
   "frasi": [
    [
     "So, what if they fought?",
-    27.53954166666667,
-    28.54566666666667
+    26.246791666666667,
+    27.252916666666668
    ],
    [
-    "The cat attacks from behind... and jumps on its back!",
-    28.84566666666667,
-    31.458416666666672
+    "The leopard jumps from a tree... and knocks the hyena down!",
+    27.55291666666667,
+    30.646958333333334
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 33.058416666666666,
-  "b": 40.034333333333336,
+  "a": 32.24695833333333,
+  "b": 39.543083333333335,
   "frasi": [
    [
-    "But the mammoth throws it off!",
-    33.058416666666666,
-    34.337875
+    "But the hyena gets up, and bites back!",
+    32.24695833333333,
+    34.086
    ],
    [
-    "The cat leaps again... and the tusks smash it away!",
-    35.337875,
-    37.83433333333333
+    "The leopard answers with its claws... left, right!",
+    35.036,
+    37.39308333333334
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 40.034333333333336,
-  "b": 44.04358333333334,
+  "a": 39.543083333333335,
+  "b": 43.599583333333335,
   "frasi": [
    [
-    "Now the mammoth charges... and the cat grabs its face!",
-    40.034333333333336,
-    42.82358333333334
+    "Now they crash into each other... and nobody backs down!",
+    39.543083333333335,
+    42.379583333333336
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 44.04358333333334,
-  "b": 50.265375000000006,
+  "a": 43.599583333333335,
+  "b": 49.35541666666667,
   "frasi": [
    [
     "But here's the crazy part.",
-    44.04358333333334,
-    45.30650000000001
+    43.599583333333335,
+    44.862500000000004
    ],
    [
-    "The last mammoths were still alive... when the pyramids were already built!",
-    45.426500000000004,
-    49.245375
+    "Hyenas look like dogs... but they're actually closer to cats!",
+    44.9825,
+    48.33541666666667
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 50.265375000000006,
-  "b": 55.40745833333334,
+  "a": 49.35541666666667,
+  "b": 55.188416666666676,
   "frasi": [
    [
     "So, who wins?",
-    50.265375000000006,
-    51.09266666666667
+    49.35541666666667,
+    50.18270833333334
    ],
    [
-    "Mammoth!",
-    51.64266666666667,
-    52.15041666666667
+    "Hyena!",
+    50.732708333333335,
+    51.299458333333334
    ],
    [
-    "It was just too big. Did you pick right?",
-    52.70041666666667,
-    54.40745833333334
+    "The leopard escapes up a tree. Did you pick right?",
+    51.84945833333334,
+    54.18841666666667
    ]
   ]
  }
