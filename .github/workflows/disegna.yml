@@ -1,7 +1,7 @@
-name: Disegna lupo puma
+name: Disegna tasso ghiottone
 on:
   push:
-    branches: [duello-lupo-puma]
+    branches: [duello-tasso-ghiottone]
 permissions:
   contents: write
 jobs:

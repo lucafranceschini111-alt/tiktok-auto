@@ -2,177 +2,177 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 2.78175,
+  "b": 3.1754166666666666,
   "frasi": [
    [
-    "Wolf versus cougar.",
+    "Honey badger versus wolverine.",
     0.25,
-    1.362625
+    1.7562916666666666
    ],
    [
     "Who would really win?",
-    1.482625,
-    2.31175
+    1.8762916666666667,
+    2.705416666666667
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 2.78175,
-  "b": 6.343375,
+  "a": 3.1754166666666666,
+  "b": 7.325833333333334,
   "frasi": [
    [
     "Pick your side now!",
-    2.78175,
-    3.685541666666667
+    3.1754166666666666,
+    4.079208333333333
    ],
    [
-    "Team wolf... or team cougar?",
-    3.835541666666667,
-    5.293375
+    "Team honey badger... or team wolverine?",
+    4.229208333333333,
+    6.275833333333333
    ]
   ]
  },
  {
-  "n": "lupo",
-  "a": 6.343375,
-  "b": 11.681666666666665,
+  "n": "tasso",
+  "a": 7.325833333333334,
+  "b": 12.407874999999999,
   "frasi": [
    [
-    "This is the gray wolf. A marathon runner...",
-    6.343375,
-    8.541166666666667
+    "This is the honey badger.",
+    7.325833333333334,
+    8.452875
    ],
    [
-    "it can travel up to thirty miles in a single day!",
-    8.661166666666666,
-    11.111666666666666
+    "Guinness World Records named it the most fearless animal on Earth!",
+    8.572875,
+    11.837875
    ]
   ]
  },
  {
-  "n": "ulula",
-  "a": 11.681666666666665,
-  "b": 16.472041666666666,
+  "n": "pelle",
+  "a": 12.407874999999999,
+  "b": 17.819499999999998,
   "frasi": [
    [
-    "And its howl? Other wolves can hear it from over six miles away!",
-    11.681666666666665,
-    14.852041666666665
+    "Grab it by the neck... and it spins around inside its own loose skin, and bites you back!",
+    12.407874999999999,
+    17.249499999999998
    ]
   ]
  },
  {
-  "n": "puma",
-  "a": 16.472041666666666,
-  "b": 20.589166666666664,
+  "n": "ghio",
+  "a": 17.819499999999998,
+  "b": 22.568874999999995,
   "frasi": [
    [
-    "Now, the cougar.",
-    16.472041666666666,
-    17.283291666666667
+    "Now, the wolverine.",
+    17.819499999999998,
+    18.74225
    ],
    [
-    "For its size, it has the biggest back legs of any cat!",
-    17.433291666666666,
-    19.989166666666666
+    "It can smell a meal buried under twenty feet of snow!",
+    18.892249999999997,
+    21.468874999999997
    ]
   ]
  },
  {
-  "n": "salto",
-  "a": 20.589166666666664,
-  "b": 25.058416666666663,
+  "n": "morso",
+  "a": 22.568874999999995,
+  "b": 26.97395833333333,
   "frasi": [
    [
-    "So it can jump eighteen feet... straight up! Like jumping onto a roof!",
-    20.589166666666664,
-    24.188416666666665
+    "And its jaws can crush frozen meat... and even solid bone!",
+    22.568874999999995,
+    26.103958333333328
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 25.058416666666663,
-  "b": 31.569374999999997,
+  "a": 26.97395833333333,
+  "b": 34.685,
   "frasi": [
    [
     "So, what if they fought?",
-    25.058416666666663,
-    26.064541666666663
+    26.97395833333333,
+    27.98008333333333
    ],
    [
-    "The wolf charges... but the cougar leaps, and lands right on top of it!",
-    26.364541666666664,
-    29.969374999999996
+    "The honey badger charges first... but the wolverine leaps, and lands right on top of it!",
+    28.28008333333333,
+    33.184999999999995
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 31.569374999999997,
-  "b": 38.62766666666667,
+  "a": 34.685,
+  "b": 42.78908333333334,
   "frasi": [
    [
-    "But the wolf gets up, and bites back!",
-    31.569374999999997,
-    33.23945833333333
+    "But the honey badger twists around, and bites back!",
+    34.685,
+    37.074000000000005
    ],
    [
-    "The cougar answers with its claws... left, right!",
-    34.189458333333334,
-    36.477666666666664
+    "The wolverine answers with its claws... left, right!",
+    38.024,
+    40.63908333333333
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 38.62766666666667,
-  "b": 43.07654166666667,
+  "a": 42.78908333333334,
+  "b": 47.816125,
   "frasi": [
    [
-    "Full speed... they crash into each other, and nobody backs down!",
-    38.62766666666667,
-    41.85654166666667
+    "They crash into each other... and roll away in a ball of teeth and claws!",
+    42.78908333333334,
+    46.54616666666667
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 43.07654166666667,
-  "b": 51.049458333333334,
+  "a": 47.816125,
+  "b": 54.392541666666666,
   "frasi": [
    [
     "But here's the crazy part.",
-    43.07654166666667,
-    44.33945833333334
+    47.816125,
+    49.07904166666667
    ],
    [
-    "Cougar, puma, mountain lion... it's all the same animal! It has forty names... a world record!",
-    44.45945833333334,
-    50.02945833333334
+    "These two monsters belong to the same family... as the tiny, cute weasel!",
+    49.199041666666666,
+    53.37254166666666
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 51.049458333333334,
-  "b": 57.2015,
+  "a": 54.392541666666666,
+  "b": 62.01416666666667,
   "frasi": [
    [
     "So, who wins?",
-    51.049458333333334,
-    51.87675
+    54.392541666666666,
+    55.219833333333334
    ],
    [
-    "Cougar!",
-    52.42675,
-    52.936458333333334
+    "Wolverine! It's bigger, and stronger.",
+    55.61983333333333,
+    57.330041666666666
    ],
    [
-    "But if the whole pack shows up... run! Did you pick right?",
-    53.48645833333333,
-    56.201499999999996
+    "But the honey badger? It gets right back up! Did you pick right?",
+    57.730041666666665,
+    60.86416666666666
    ]
   ]
  }
