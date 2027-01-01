@@ -1,7 +1,7 @@
-name: Disegna leopardo iena
+name: Disegna lupo puma
 on:
   push:
-    branches: [duello-leopardo-iena]
+    branches: [duello-lupo-puma]
 permissions:
   contents: write
 jobs:

@@ -2,177 +2,177 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 2.8808333333333334,
+  "b": 2.78175,
   "frasi": [
    [
-    "Leopard versus hyena.",
+    "Wolf versus cougar.",
     0.25,
-    1.4617083333333334
+    1.362625
    ],
    [
     "Who would really win?",
-    1.5817083333333333,
-    2.410833333333333
+    1.482625,
+    2.31175
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 2.8808333333333334,
-  "b": 6.589791666666667,
+  "a": 2.78175,
+  "b": 6.343375,
   "frasi": [
    [
     "Pick your side now!",
-    2.8808333333333334,
-    3.784625
+    2.78175,
+    3.685541666666667
    ],
    [
-    "Team leopard... or team hyena?",
-    3.934625,
-    5.539791666666667
+    "Team wolf... or team cougar?",
+    3.835541666666667,
+    5.293375
    ]
   ]
  },
  {
-  "n": "leo",
-  "a": 6.589791666666667,
-  "b": 12.433625,
+  "n": "lupo",
+  "a": 6.343375,
+  "b": 11.681666666666665,
   "frasi": [
    [
-    "This is the leopard. A silent hunter...",
-    6.589791666666667,
-    8.457833333333333
+    "This is the gray wolf. A marathon runner...",
+    6.343375,
+    8.541166666666667
    ],
    [
-    "and every leopard's spots are unique, just like your fingerprints!",
-    8.577833333333334,
-    11.863625
+    "it can travel up to thirty miles in a single day!",
+    8.661166666666666,
+    11.111666666666666
    ]
   ]
  },
  {
-  "n": "albero",
-  "a": 12.433625,
-  "b": 16.545083333333334,
+  "n": "ulula",
+  "a": 11.681666666666665,
+  "b": 16.472041666666666,
   "frasi": [
    [
-    "It can even carry prey heavier than itself... straight up a tree!",
-    12.433625,
-    15.725083333333332
+    "And its howl? Other wolves can hear it from over six miles away!",
+    11.681666666666665,
+    14.852041666666665
    ]
   ]
  },
  {
-  "n": "iena",
-  "a": 16.545083333333334,
-  "b": 22.41241666666667,
+  "n": "puma",
+  "a": 16.472041666666666,
+  "b": 20.589166666666664,
   "frasi": [
    [
-    "Now, the spotted hyena.",
-    16.545083333333334,
-    17.703500000000002
+    "Now, the cougar.",
+    16.472041666666666,
+    17.283291666666667
    ],
    [
-    "It sounds like it's laughing... but that usually means it's nervous!",
-    17.823500000000003,
-    21.142458333333337
+    "For its size, it has the biggest back legs of any cat!",
+    17.433291666666666,
+    19.989166666666666
    ]
   ]
  },
  {
-  "n": "osso",
-  "a": 22.41241666666667,
-  "b": 26.246791666666667,
+  "n": "salto",
+  "a": 20.589166666666664,
+  "b": 25.058416666666663,
   "frasi": [
    [
-    "And its bite is so strong... it crushes bones like snacks!",
-    22.41241666666667,
-    25.47679166666667
+    "So it can jump eighteen feet... straight up! Like jumping onto a roof!",
+    20.589166666666664,
+    24.188416666666665
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 26.246791666666667,
-  "b": 32.24695833333333,
+  "a": 25.058416666666663,
+  "b": 31.569374999999997,
   "frasi": [
    [
     "So, what if they fought?",
-    26.246791666666667,
-    27.252916666666668
+    25.058416666666663,
+    26.064541666666663
    ],
    [
-    "The leopard jumps from a tree... and knocks the hyena down!",
-    27.55291666666667,
-    30.646958333333334
+    "The wolf charges... but the cougar leaps, and lands right on top of it!",
+    26.364541666666664,
+    29.969374999999996
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 32.24695833333333,
-  "b": 39.543083333333335,
+  "a": 31.569374999999997,
+  "b": 38.62766666666667,
   "frasi": [
    [
-    "But the hyena gets up, and bites back!",
-    32.24695833333333,
-    34.086
+    "But the wolf gets up, and bites back!",
+    31.569374999999997,
+    33.23945833333333
    ],
    [
-    "The leopard answers with its claws... left, right!",
-    35.036,
-    37.39308333333334
+    "The cougar answers with its claws... left, right!",
+    34.189458333333334,
+    36.477666666666664
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 39.543083333333335,
-  "b": 43.599583333333335,
+  "a": 38.62766666666667,
+  "b": 43.07654166666667,
   "frasi": [
    [
-    "Now they crash into each other... and nobody backs down!",
-    39.543083333333335,
-    42.379583333333336
+    "Full speed... they crash into each other, and nobody backs down!",
+    38.62766666666667,
+    41.85654166666667
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 43.599583333333335,
-  "b": 49.35541666666667,
+  "a": 43.07654166666667,
+  "b": 51.049458333333334,
   "frasi": [
    [
     "But here's the crazy part.",
-    43.599583333333335,
-    44.862500000000004
+    43.07654166666667,
+    44.33945833333334
    ],
    [
-    "Hyenas look like dogs... but they're actually closer to cats!",
-    44.9825,
-    48.33541666666667
+    "Cougar, puma, mountain lion... it's all the same animal! It has forty names... a world record!",
+    44.45945833333334,
+    50.02945833333334
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 49.35541666666667,
-  "b": 55.188416666666676,
+  "a": 51.049458333333334,
+  "b": 57.2015,
   "frasi": [
    [
     "So, who wins?",
-    49.35541666666667,
-    50.18270833333334
+    51.049458333333334,
+    51.87675
    ],
    [
-    "Hyena!",
-    50.732708333333335,
-    51.299458333333334
+    "Cougar!",
+    52.42675,
+    52.936458333333334
    ],
    [
-    "The leopard escapes up a tree. Did you pick right?",
-    51.84945833333334,
-    54.18841666666667
+    "But if the whole pack shows up... run! Did you pick right?",
+    53.48645833333333,
+    56.201499999999996
    ]
   ]
  }
