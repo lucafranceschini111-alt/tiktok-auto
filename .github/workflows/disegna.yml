@@ -1,7 +1,7 @@
-name: Disegna tasso ghiottone
+name: Disegna spino giga
 on:
   push:
-    branches: [duello-tasso-ghiottone]
+    branches: [duello-spino-giga]
 permissions:
   contents: write
 jobs:

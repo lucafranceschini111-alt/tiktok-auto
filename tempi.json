@@ -2,177 +2,177 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.1754166666666666,
+  "b": 3.6333333333333333,
   "frasi": [
    [
-    "Honey badger versus wolverine.",
+    "Spinosaurus versus Giganotosaurus.",
     0.25,
-    1.7562916666666666
+    2.314208333333333
    ],
    [
     "Who would really win?",
-    1.8762916666666667,
-    2.705416666666667
+    2.4342083333333333,
+    3.263333333333333
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 3.1754166666666666,
-  "b": 7.325833333333334,
+  "a": 3.6333333333333333,
+  "b": 7.284291666666666,
   "frasi": [
    [
     "Pick your side now!",
-    3.1754166666666666,
-    4.079208333333333
+    3.6333333333333333,
+    4.537125
    ],
    [
-    "Team honey badger... or team wolverine?",
-    4.229208333333333,
-    6.275833333333333
+    "Team Spino... or team Giga?",
+    4.687125,
+    6.284291666666666
    ]
   ]
  },
  {
-  "n": "tasso",
-  "a": 7.325833333333334,
-  "b": 12.407874999999999,
+  "n": "giga",
+  "a": 7.284291666666666,
+  "b": 12.661333333333335,
   "frasi": [
    [
-    "This is the honey badger.",
-    7.325833333333334,
-    8.452875
+    "This is Giganotosaurus.",
+    7.284291666666666,
+    8.543916666666666
    ],
    [
-    "Guinness World Records named it the most fearless animal on Earth!",
-    8.572875,
-    11.837875
+    "Forty five feet long... and maybe as fast as thirty miles an hour!",
+    8.663916666666667,
+    12.241333333333333
    ]
   ]
  },
  {
-  "n": "pelle",
-  "a": 12.407874999999999,
-  "b": 17.819499999999998,
+  "n": "denti",
+  "a": 12.661333333333335,
+  "b": 16.373250000000002,
   "frasi": [
    [
-    "Grab it by the neck... and it spins around inside its own loose skin, and bites you back!",
-    12.407874999999999,
-    17.249499999999998
+    "Its teeth were flat blades... made to slice through giant prey!",
+    12.661333333333335,
+    15.903250000000002
    ]
   ]
  },
  {
-  "n": "ghio",
-  "a": 17.819499999999998,
-  "b": 22.568874999999995,
+  "n": "spino",
+  "a": 16.373250000000002,
+  "b": 20.718750000000004,
   "frasi": [
    [
-    "Now, the wolverine.",
-    17.819499999999998,
-    18.74225
+    "Now, Spinosaurus.",
+    16.373250000000002,
+    17.438833333333335
    ],
    [
-    "It can smell a meal buried under twenty feet of snow!",
-    18.892249999999997,
-    21.468874999999997
+    "Even longer! With a sail as tall as a grown man!",
+    17.588833333333337,
+    20.168750000000003
    ]
   ]
  },
  {
-  "n": "morso",
-  "a": 22.568874999999995,
-  "b": 26.97395833333333,
+  "n": "fiume",
+  "a": 20.718750000000004,
+  "b": 25.638208333333335,
   "frasi": [
    [
-    "And its jaws can crush frozen meat... and even solid bone!",
-    22.568874999999995,
-    26.103958333333328
+    "It had crocodile jaws for giant fish... and a tail like a huge paddle!",
+    20.718750000000004,
+    25.068208333333338
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 26.97395833333333,
-  "b": 34.685,
+  "a": 25.638208333333335,
+  "b": 34.654375,
   "frasi": [
    [
     "So, what if they fought?",
-    26.97395833333333,
-    27.98008333333333
+    25.638208333333335,
+    26.644333333333336
    ],
    [
-    "The honey badger charges first... but the wolverine leaps, and lands right on top of it!",
-    28.28008333333333,
-    33.184999999999995
+    "Spinosaurus slashes first, with its huge claws... but Giganotosaurus charges, and slams right into it!",
+    26.894333333333336,
+    33.404375
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 34.685,
-  "b": 42.78908333333334,
+  "a": 34.654375,
+  "b": 41.54533333333333,
   "frasi": [
    [
-    "But the honey badger twists around, and bites back!",
-    34.685,
-    37.074000000000005
+    "But Spinosaurus snaps back, and grabs its neck!",
+    34.654375,
+    37.09375
    ],
    [
-    "The wolverine answers with its claws... left, right!",
-    38.024,
-    40.63908333333333
+    "Giga breaks free... and bites. Once! Twice!",
+    37.69375,
+    39.89533333333333
    ]
   ]
  },
  {
   "n": "attacco",
-  "a": 42.78908333333334,
-  "b": 47.816125,
+  "a": 41.54533333333333,
+  "b": 47.3555,
   "frasi": [
    [
-    "They crash into each other... and roll away in a ball of teeth and claws!",
-    42.78908333333334,
-    46.54616666666667
+    "Then Spino spins around... and whips it with that giant tail! Giga goes down!",
+    41.54533333333333,
+    45.9855
    ]
   ]
  },
  {
   "n": "vero",
-  "a": 47.816125,
-  "b": 54.392541666666666,
+  "a": 47.3555,
+  "b": 54.38595833333333,
   "frasi": [
    [
     "But here's the crazy part.",
-    47.816125,
-    49.07904166666667
+    47.3555,
+    48.61841666666667
    ],
    [
-    "These two monsters belong to the same family... as the tiny, cute weasel!",
-    49.199041666666666,
-    53.37254166666666
+    "The very first Spinosaurus bones... were destroyed by bombs, in World War Two!",
+    48.738416666666666,
+    53.46595833333333
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 54.392541666666666,
-  "b": 62.01416666666667,
+  "a": 54.38595833333333,
+  "b": 62.45587499999999,
   "frasi": [
    [
     "So, who wins?",
-    54.392541666666666,
-    55.219833333333334
+    54.38595833333333,
+    55.213249999999995
    ],
    [
-    "Wolverine! It's bigger, and stronger.",
-    55.61983333333333,
-    57.330041666666666
+    "On land... Giganotosaurus! Stronger legs, deadlier bite.",
+    55.56325,
+    58.668
    ],
    [
-    "But the honey badger? It gets right back up! Did you pick right?",
-    57.730041666666665,
-    60.86416666666666
+    "But in deep water? Spino! Did you pick right?",
+    59.017999999999994,
+    61.30587499999999
    ]
   ]
  }

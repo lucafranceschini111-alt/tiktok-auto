@@ -75,7 +75,7 @@ def linea(d,p,q,c,k):
         for z in(p,e): d.line((*(z-w*(1.2 if col==NE else 1)),*(z+w*(1.2 if col==NE else 1))),fill=col+(255,),width=l)
 # apertura: subito due colpi dello scontro (salto dal ramo e zampate), poi il cartello con la sfida
 _f=lambda n,parola,j=0:round((inizio(n)['a']+quando(n,parola,j))*FPS)
-APRE=[_f('scontro','lands')+3-12+i for i in range(29)]+[_f('lotta','left')+1-12+i for i in range(29)]
+APRE=[_f('scontro','slams')+4-12+i for i in range(29)]+[_f('attacco','tail')+1-12+i for i in range(29)]
 def fonte(k): return APRE[k] if k<len(APRE) else k
 def fulmine(d,x,y,q,c): pix(d,x,y,["0001110","0011100","0111000","1111110","0011100","0111000","1100000"],q,c)
 def grafica(im,k,T):
@@ -84,37 +84,36 @@ def grafica(im,k,T):
         if a<t<fino: targa(d,540,y,s,c,ease((t-a)/.25),60)
     if n=='chi':
         testo(d,540,250,120,'WHO WINS?',GI)
-        if k>=len(APRE): targa(d,735,465,'WOLVERINE',CL,1,60); testo(d,215,740,120,'VS',RO); targa(d,300,1000,'HONEY BADGER',BI,1,60)
+        if k>=len(APRE): targa(d,760,385,'GIGANOTOSAURUS',CL,1,60); testo(d,215,560,120,'VS',RO); targa(d,745,1235,'SPINOSAURUS',BI,1,60)
     elif n=='squadra':
-        a=quando(n,'wolverine')-.08; b=quando(n,'badger')-.35; e=max(a+.55,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI)
-        if t>a: targa(d,735,465,'TEAM WOLVERINE',CL,ease((t-a)/.18),72 if math.exp(-(t-a)*7)>.31 else 60)
-        if t>b: targa(d,300,1000,'TEAM BADGER',BI,ease((t-b)/.18),72 if math.exp(-(t-b)*7)>.31 else 60)
+        a=quando(n,'giga')-.08; b=quando(n,'spino')-.08; e=max(a+.5,q['b']-q['a']-1.56); tit('PICK YOUR SIDE!',.05,GI)
+        if t>a: targa(d,760,385,'TEAM GIGA',CL,ease((t-a)/.18),72 if math.exp(-(t-a)*7)>.31 else 60)
+        if t>b: targa(d,745,1235,'TEAM SPINO',BI,ease((t-b)/.18),72 if math.exp(-(t-b)*7)>.31 else 60)
         if t>e:
-            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; X,Y=215,715; numero(d,X,Y+5,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((X-R,Y-R,X+R,Y+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((X-R+5,Y-R+5,X+R-5,Y+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
-    elif n=='tasso':
-        a=quando(n,'guinness')-.1; b=quando(n,'fearless')-.1; tit('HONEY BADGER',.1,BI,240,a); tit('GUINNESS SAYS...',a,CI,240,b); tit('MOST FEARLESS ANIMAL!',b,GI)
-        if t>b+.1: pix(d,540,350,COR,round(13*pop(t-b-.1)),GI)
-    elif n=='pelle':
-        a=quando(n,'spins')-.1; b=quando(n,'loose')-.1; e=quando(n,'bites')-.06; tit('GRAB ITS NECK...',.1,BI,240,a); tit('IT SPINS INSIDE!',a,CI,240,b); tit('SUPER LOOSE SKIN!',b,GI,240,e); tit('BITES BACK!',e,RO)
-    elif n=='ghio':
-        a=quando(n,'smell')-.1; b=quando(n,'buried')+.25; tit('WOLVERINE',.1,CL,240,a); tit('SUPER NOSE!',a,CI,240,b); tit('20 FEET OF SNOW!',b,GI)
-        e=quando(n,'twenty')-.05
-        if t>e and 'l.sotto' in P: x0,y0=g('l.sotto')[:2]; x1,y1=g('l.sopra')[:2]; misurav(d,max(70,x1),y1,y0,'20 FT','6 m',GI,(t-e)/.7,1)
-    elif n=='morso':
-        a=quando(n,'frozen')-.02; b=quando(n,'even')-.1; e=quando(n,'bone')+.06; tit('FROZEN MEAT?',.1,CI,240,a); tit('CRUNCH!',a,GI,240,b); tit('SOLID BONE?',b,BI,240,e); tit('CRACK!',e,RO)
-    elif n=='scontro': tl=quando(n,'leaps')-.30; b=quando(n,'lands')+.10; c_=quando(n,'charges')-.3; tit('WHAT IF THEY FOUGHT?',.1,BI,240,c_); tit('THE BADGER CHARGES!',c_,CI_,240,tl); tit('BIG LEAP...',tl,CL,240,b); tit('DIRECT HIT!',b,CI)
-    elif n=='lotta': z_=quando(n,'twists')-.1; a=quando(n,'back')+.03; b=quando(n,'wolverine')-.1; e=quando(n,'left')+.03; f=quando(n,'right')+.27; tit('NOT OVER YET...',.05,CI_,240,z_); tit('TWISTS AROUND!',z_,GI,240,a); tit('BITES BACK!',a,CI,240,b); tit('CLAWS OUT!',b,CL,240,e); tit('LEFT!',e,GI,240,f); tit('RIGHT!',f,GI,240,f+.75); tit('BOOM!',f+.75,CI)
-    elif n=='attacco': b=quando(n,'each')+.10; e=quando(n,'roll')-.1; f=quando(n,'ball')-.1; tit('FULL SPEED...',.05,GI,240,b); tit('CRASH!',b,CI,240,e); tit('NOBODY LETS GO!',e,BI,240,f); tit('TEETH AND CLAWS!',f,GI)
+            f=min(2,int((t-e)/.52)); v=(t-e)/.52-f; X,Y=215,560; numero(d,X,Y+5,104,str(3-f),BI if v>.25 else GI); R=112; z=max(0,1-v); d.arc((X-R,Y-R,X+R,Y+R),-90,-90+360*z,fill=NE+(255,),width=26); d.arc((X-R+5,Y-R+5,X+R-5,Y+R-5),-90,-90+360*z,fill=GI+(255,),width=16)
+    elif n=='giga':
+        a=quando(n,'forty')-.1; b=quando(n,'maybe')-.1; e=quando(n,'thirty')-.05; tit('GIGANOTOSAURUS',.1,CL,240,a); tit('LONGER THAN A BUS!',a,GI,240,b); tit('HOW FAST?',b,BI,240,e); tit('30 MILES PER HOUR!',e,CI)
+        if a+.15<t<b+.1 and 'g.coda' in P: y=max(g('g.piedes')[1],g('g.pieded')[1])+70; misura(d,g('g.coda')[0],g('g.naso')[0],y,'45 FT / 14 m',GI,(t-a-.15)/.6)
+    elif n=='denti':
+        a=quando(n,'flat')-.1; b=quando(n,'slice')+.08; tit('LOOK AT THOSE TEETH...',.1,CL,240,a); tit('FLAT BLADES!',a,GI,240,b); tit('SLICE!',b,RO)
+    elif n=='spino':
+        a=quando(n,'even')-.1; b=quando(n,'sail')-.15; e=quando(n,'grown')-.1; tit('SPINOSAURUS',.1,CI_,240,a); tit('EVEN LONGER!',a,GI,240,b); tit('GIANT SAIL!',b,CI,240,e); tit('AS TALL AS A MAN!',e,GI)
+        if a+.1<t<b and 's.coda' in P: y=g('s.centro')[1]+230; misura(d,g('s.coda')[0],g('s.naso')[0],y,'UP TO 50 FT / 15 m',GI,(t-a-.1)/.5)
+        if t>b+.45 and 's.vela' in P: x0,y0=g('s.velag')[:2]; x1,y1=g('s.vela')[:2]; X=x1-300; misurav(d,X,y0,y1,'6 FT','1.8 m',GI,min(.69,(t-b-.45)/.5),-1)
+        if t>e+.05 and 's.vela' in P: h=abs(y0-y1); q_=max(4,round(h/8*min(1,pop(t-e-.05)))); pix(d,X-95,max(y0,y1)-4*q_,OMO,q_,CI); numero(d,max(170,X-70),min(y0,y1)-64,34,'6 FT',GI)
+    elif n=='fiume':
+        a=quando(n,'crocodile')-.1; b=quando(n,'fish')+.06; e=quando(n,'tail')-.1; f=quando(n,'huge')-.1; tit('SECRET WEAPONS...',.05,CI_,240,a); tit('CROCODILE JAWS!',a,GI,240,b); tit('SNAP!',b,RO,240,e); tit('AND THE TAIL?',e,BI,240,f); tit('A GIANT PADDLE!',f,GI)
+    elif n=='scontro': h1=quando(n,'slashes')+.16; h2=quando(n,'claws')-.10; c_=quando(n,'giganoto')-.1; b=quando(n,'slams')+.14; tit('WHAT IF THEY FOUGHT?',.1,BI,240,h1); tit('SLASH!',h1,GI,240,h1+.9); tit('HUGE CLAWS...',h1+.9,CI_,240,h2); tit('SLASH AGAIN!',h2,GI,240,c_); tit('GIGA CHARGES...',c_,CL,240,b); tit('DIRECT HIT!',b,CI)
+    elif n=='lotta': a=quando(n,'grabs')+.06; z_=quando(n,'breaks')-.1; b=quando(n,'once')+.06; e=quando(n,'twice')+.22; tit('NOT OVER YET...',.05,CI_,240,a); tit('GRABS THE NECK!',a,CI,240,z_); tit('GIGA BREAKS FREE!',z_,CL,240,b); tit('ONE!',b,GI,240,e); tit('TWO!',e,GI,240,e+.7); tit('BRUTAL BITES!',e+.7,CI)
+    elif n=='attacco': a=quando(n,'spins')-.1; b=quando(n,'whips')-.1; e=quando(n,'tail')+.02; f=quando(n,'down')+.06; tit('WAIT...',.05,CI_,240,a); tit('IT SPINS AROUND...',a,BI,240,b); tit('GIANT TAIL...',b,CI_,240,e); tit('WHAM!',e,GI,240,f); tit('GIGA IS DOWN!',f,CI)
     elif n=='vero':
-        N=[quando(n,'monsters')-.10,quando(n,'same')-.10,quando(n,'weasel')-.10]; tit('CRAZY FACT',.1,BI,240,N[1]); tit('SAME FAMILY!',N[1],GI,240,N[2]); tit('THE TINY WEASEL!',N[2],CI)
-        if N[0]<t<N[1]+.5:
-            for nm,cc,ky,x in(('HONEY BADGER',BI,'i',270),('WOLVERINE',CL,'l',800)): y=g(ky+'.fronte')[1]; targa(d,x,y-95,nm,cc,ease((t-N[0])/.15),52)
-        if t>N[2]+.05: x,y=g('d.fronte')[:2]; pix(d,x,y-85,CUORE,round(9*pop(t-N[2]-.05)),RO)
+        N=[quando(n,'first')-.10,quando(n,'destroyed')-.10,quando(n,'bombs')+.10,quando(n,'world')-.05]; tit('CRAZY FACT',.1,BI,240,N[0]); tit('THE VERY FIRST BONES',N[0],GI,240,N[1]); tit('MUNICH, 1944',N[1],CI,240,N[2]); tit('BOOM!',N[2],RO,240,N[2]+.9); tit('GONE FOREVER!',N[2]+.9,GI)
     elif n=='vince':
-        b=quando(n,'wolverine')-.04; e=quando(n,'did')-.10; p_=quando(n,'gets')-.05
+        b=quando(n,'giganoto')+.02; w=quando(n,'water')-.3; z_=quando(n,'spino')-.02; e=quando(n,'did')+.05
         if t<b: testo(d,540,250,120,'WHO WINS?',GI)
-        else: testo(d,540,250,140,'WOLVERINE',GI); testo(d,540,360,60,'WINS!',BI)
-        if p_<t<e: targa(d,540,1350,'...BUT THE BADGER IS BACK!',CI_,ease((t-p_)/.2),52)
+        elif t<w: testo(d,540,250,120,'GIGANOTOSAURUS',GI); testo(d,540,360,60,'WINS ON LAND!',BI)
+        elif t<z_: tit('IN DEEP WATER?',w,CI)
+        else: tit('SPINOSAURUS!',z_,CI)
         if t>e: targa(d,540,1350,'DID YOU PICK RIGHT?',BI,ease((t-e)/.2),60)
     fl=PUN.get(fonte(k),{}).get('flash',0)
     if fl: d.rectangle((0,0,1080,1920),fill=(255,255,255,int(105*min(1,fl))))

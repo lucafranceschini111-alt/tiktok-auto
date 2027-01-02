@@ -24,7 +24,7 @@ class Dino(Forma):
         for l,sg in(('s',1),('d',-1)):
             for tipo,ossa,tr,pg,sx in(('a',('omero','avam','mano'),'torace',-1,s.sole[0]),('p',('femore','tibia','piede'),'bacino',1,s.sole[1])):
                 n1,n2,n3=[o+l for o in ossa]; z=g(tipo+l) or dict(x=0,z=0,a=0); a0=J[tr]+R[tr]@(OS[n1][1]-OS[tr][1])
-                if tipo=='a' and s.bipede: q=z.get('fk',(0,0,0)); R[n1]=R[tr]@ry(q[0]); J[n1]=a0; J[n2]=a0+R[n1]@(OS[n2][1]-OS[n1][1]); R[n2]=R[n1]@ry(q[1]); J[n3]=J[n2]+R[n2]@(OS[n3][1]-OS[n2][1]); R[n3]=R[n2]@ry(q[2]); continue
+                if tipo=='a' and s.bipede: q=z.get('fk',(0,0,0)); R[n1]=R[tr]@rx((q[3] if len(q)>3 else 0)*sg)@ry(q[0]); J[n1]=a0; J[n2]=a0+R[n1]@(OS[n2][1]-OS[n1][1]); R[n2]=R[n1]@ry(q[1]); J[n3]=J[n2]+R[n2]@(OS[n3][1]-OS[n2][1]); R[n3]=R[n2]@ry(q[2]); continue
                 yw=g('piedi_yaw',0); Q=rz(yw); v1=(OS[n2][1]-OS[n1][1])[[0,2]]; v2=(OS[n3][1]-OS[n2][1])[[0,2]]
                 suolo=np.array([sx+z.get('x',0),z.get('z',0)]); pol=OS[n3][1][[0,2]]-np.array([sx,0]); aa=z.get('a',0); ca,sa=math.cos(aa),math.sin(aa); pu=suolo+np.array([pol[0]*ca-pol[1]*sa,pol[0]*sa+pol[1]*ca]); k,e=ik(a0[[0,2]],pu,np.hypot(*v1),np.hypot(*v2),pg); dy=OS[n3][1][1]+z.get('y',0)-a0[1]
                 R[n1],R[n2],R[n3]=ry(ang(k-a0[[0,2]])-ang(v1)),ry(ang(e-k)-ang(v2)),ry(aa); J[n1],J[n2],J[n3]=a0,A(k[0],a0[1]+dy*.6,k[1]),A(e[0],a0[1]+dy,e[1])
