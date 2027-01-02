@@ -1,7 +1,7 @@
-name: Disegna spino giga
+name: Disegna dunk scorpione
 on:
   push:
-    branches: [duello-spino-giga]
+    branches: [duello-dunk-scorpione]
 permissions:
   contents: write
 jobs:

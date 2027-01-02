@@ -2,177 +2,118 @@
  {
   "n": "chi",
   "a": 0.0,
-  "b": 3.6333333333333333,
+  "b": 3.4235,
   "frasi": [
    [
-    "Spinosaurus versus Giganotosaurus.",
-    0.25,
-    2.314208333333333
+    "Dunkleosteus versus the giant sea scorpion.",
+    0.1,
+    2.5387916666666666
    ],
    [
-    "Who would really win?",
-    2.4342083333333333,
-    3.263333333333333
+    "Who wins?",
+    2.6387916666666666,
+    3.2235
    ]
   ]
  },
  {
   "n": "squadra",
-  "a": 3.6333333333333333,
-  "b": 7.284291666666666,
+  "a": 3.4235,
+  "b": 6.358583333333333,
   "frasi": [
    [
-    "Pick your side now!",
-    3.6333333333333333,
-    4.537125
-   ],
-   [
-    "Team Spino... or team Giga?",
-    4.687125,
-    6.284291666666666
+    "Pick your side! Team Dunk... or team Scorpion?",
+    3.4235,
+    5.708583333333333
    ]
   ]
  },
  {
-  "n": "giga",
-  "a": 7.284291666666666,
-  "b": 12.661333333333335,
+  "n": "dunk",
+  "a": 6.358583333333333,
+  "b": 9.699791666666666,
   "frasi": [
    [
-    "This is Giganotosaurus.",
-    7.284291666666666,
-    8.543916666666666
-   ],
-   [
-    "Forty five feet long... and maybe as fast as thirty miles an hour!",
-    8.663916666666667,
-    12.241333333333333
+    "Dunkleosteus! No teeth... just giant blades of bone!",
+    6.358583333333333,
+    9.449791666666666
    ]
   ]
  },
  {
-  "n": "denti",
-  "a": 12.661333333333335,
-  "b": 16.373250000000002,
+  "n": "scorp",
+  "a": 9.699791666666666,
+  "b": 12.825999999999999,
   "frasi": [
    [
-    "Its teeth were flat blades... made to slice through giant prey!",
-    12.661333333333335,
-    15.903250000000002
-   ]
-  ]
- },
- {
-  "n": "spino",
-  "a": 16.373250000000002,
-  "b": 20.718750000000004,
-  "frasi": [
-   [
-    "Now, Spinosaurus.",
-    16.373250000000002,
-    17.438833333333335
-   ],
-   [
-    "Even longer! With a sail as tall as a grown man!",
-    17.588833333333337,
-    20.168750000000003
-   ]
-  ]
- },
- {
-  "n": "fiume",
-  "a": 20.718750000000004,
-  "b": 25.638208333333335,
-  "frasi": [
-   [
-    "It had crocodile jaws for giant fish... and a tail like a huge paddle!",
-    20.718750000000004,
-    25.068208333333338
+    "The scorpion! Longer than a man... with eighteen inch claws!",
+    9.699791666666666,
+    12.576
    ]
   ]
  },
  {
   "n": "scontro",
-  "a": 25.638208333333335,
-  "b": 34.654375,
+  "a": 12.825999999999999,
+  "b": 16.962416666666666,
   "frasi": [
    [
-    "So, what if they fought?",
-    25.638208333333335,
-    26.644333333333336
-   ],
-   [
-    "Spinosaurus slashes first, with its huge claws... but Giganotosaurus charges, and slams right into it!",
-    26.894333333333336,
-    33.404375
+    "They charge! Claws grab the face... but slide right off the armor!",
+    12.825999999999999,
+    16.262416666666667
    ]
   ]
  },
  {
   "n": "lotta",
-  "a": 34.654375,
-  "b": 41.54533333333333,
+  "a": 16.962416666666666,
+  "b": 21.247,
   "frasi": [
    [
-    "But Spinosaurus snaps back, and grabs its neck!",
-    34.654375,
-    37.09375
-   ],
-   [
-    "Giga breaks free... and bites. Once! Twice!",
-    37.69375,
-    39.89533333333333
+    "Dunk slams it into the seabed! It flips... and whips back with its tail!",
+    16.962416666666666,
+    20.547
    ]
   ]
  },
  {
-  "n": "attacco",
-  "a": 41.54533333333333,
-  "b": 47.3555,
+  "n": "presa",
+  "a": 21.247,
+  "b": 25.387125,
   "frasi": [
    [
-    "Then Spino spins around... and whips it with that giant tail! Giga goes down!",
-    41.54533333333333,
-    45.9855
-   ]
-  ]
- },
- {
-  "n": "vero",
-  "a": 47.3555,
-  "b": 54.38595833333333,
-  "frasi": [
-   [
-    "But here's the crazy part.",
-    47.3555,
-    48.61841666666667
-   ],
-   [
-    "The very first Spinosaurus bones... were destroyed by bombs, in World War Two!",
-    48.738416666666666,
-    53.46595833333333
+    "Then it finds the weak spot. No armor back there! The claws dig in!",
+    21.247,
+    24.687125
    ]
   ]
  },
  {
   "n": "vince",
-  "a": 54.38595833333333,
-  "b": 62.45587499999999,
+  "a": 25.387125,
+  "b": 32.21804166666667,
   "frasi": [
    [
-    "So, who wins?",
-    54.38595833333333,
-    55.213249999999995
+    "Crazy part? Dunk's mouth opens in one fiftieth of a second... and sucks prey in. Crunch!",
+    25.387125,
+    30.52766666666667
    ],
    [
-    "On land... Giganotosaurus! Stronger legs, deadlier bite.",
-    55.56325,
-    58.668
-   ],
+    "Dunkleosteus wins!",
+    30.62766666666667,
+    31.76804166666667
+   ]
+  ]
+ },
+ {
+  "n": "fine",
+  "a": 32.21804166666667,
+  "b": 34.10508333333334,
+  "frasi": [
    [
-    "But in deep water? Spino! Did you pick right?",
-    59.017999999999994,
-    61.30587499999999
+    "Now send this to a friend, and ask them...",
+    32.21804166666667,
+    34.00508333333334
    ]
   ]
  }
